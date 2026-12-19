@@ -135,17 +135,13 @@ dialog > * + * { margin-top: 14px; }
 .figur { display: block; overflow: hidden; pointer-events: none; }
 .figur g, .figur ellipse { stroke-width: 6; }
 .kopf .figur g, .kopf .figur ellipse, .fuss .figur g, .fuss .figur ellipse { stroke-width: 11; }
-.figur .f-pupille { stroke: none; animation: schauen 7s ease-in-out infinite; }
-.figur .f-pupille.r { --w: -35px; }
+.figur .f-pupille { stroke: none; }
 .f-leib { transform-origin: 320px 745px; animation: atmen 3.4s ease-in-out infinite; }
 .f-augen { transform-origin: 487px 215px; animation: blinzeln 4.6s linear infinite; }
-.f-brauen { animation: brauen 7s ease-in-out infinite; }
 .jubel .f-leib { animation: jubeln .62s ease-in-out 4, atmen 3.4s ease-in-out 2.5s infinite; }
 .oje .f-leib { animation: wiegen 3s ease-in-out infinite; }
 @keyframes atmen { 50% { transform: scale(1.008, .978) rotate(-.7deg); } }
 @keyframes wiegen { 25% { transform: rotate(-2.2deg); } 75% { transform: rotate(1.4deg); } }
 @keyframes jubeln { 0%, 100% { transform: scale(1.03, .9); } 45% { transform: scale(.97, 1.035) rotate(-2deg); } }
 @keyframes blinzeln { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.06); } }
-@keyframes schauen { 0%, 52%, 82%, 100% { transform: none; } 58%, 76% { transform: translateX(var(--w, -48px)); } }
-@keyframes brauen { 0%, 52%, 82%, 100% { transform: none; } 58%, 76% { transform: translateY(-13px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
