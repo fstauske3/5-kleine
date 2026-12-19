@@ -16,7 +16,8 @@ function leseCode(t) {
 const lies = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) ?? sonst; } catch { return sonst; } };
 const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privater Modus */ } };
 let code = leseCode(lies("5k-code", "") || ""), stand, verzeichnis;
-const ladeStand = () => stand = lies("5k-stand-" + code, { xp: 0, sets: {}, tage: [] });
+// sets: Ergebnisse im Lernpfad, taeglich: Ergebnisse der 5 Kleinen, tage: Übungstage für die Serie
+const ladeStand = () => stand = { xp: 0, sets: {}, tage: [], taeglich: {}, ...lies("5k-stand-" + code, {}) };
 const sichere = () => schreib("5k-stand-" + code, stand);
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -54,7 +55,8 @@ function zeigeLogin() {
   };
 }
 
-/* ---------- Startseite ---------- */
+/* ---------- Startseite mit den Reitern Heute und Lernpfade ---------- */
+let reiter = "heute", bereich = null, gezeigt = "";
 async function start() {
   if (!code) return zeigeLogin();
   ladeStand();
@@ -66,29 +68,110 @@ function meldung(t) {
   app.innerHTML = `<div class="ende"><h2>${esc(t)}</h2>${figur("oje")}<button class="knopf">Nochmal versuchen</button></div>`;
   $("button").onclick = start;
 }
-function zeigeStart(alleZeigen = false) {
-  const k = verzeichnis.kurse[KURS[code[0]]], jetzt = heute();
-  const alle = k.tage.filter(t => t.datum <= jetzt).sort((a, b) => b.datum.localeCompare(a.datum));
-  const tage = alleZeigen ? alle : alle.slice(0, 7);
-  // Solange es kaum vergangene Tage gibt, zeigt der Pfad die nächsten als gesperrt an.
-  const bald = tage.length < 2 ? k.tage.filter(t => t.datum > jetzt).sort((a, b) => a.datum.localeCompare(b.datum)).slice(0, 2) : [];
-  const versatz = [0, 46, 78, 46, 0, 46, 78];
-  const gestern = new Date(); gestern.setDate(gestern.getDate() - 1);
-  const tagname = d => d === jetzt ? "Heute" : d === iso(gestern) ? "Gestern" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-  app.innerHTML = `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><button id="abmelden">Abmelden</button></div>
-  <div class="reihe"><div><h1>${esc(k.name)}</h1><p><span class="marker">${esc(k.thema)}</span></p></div>${figur()}</div></header>
-  <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[t.datum]; return `<li class="${i ? "" : "heute"} ${s ? "fertig" : ""}" style="--v:${versatz[i % 7]}">
-    <button class="punkt" data-d="${esc(t.datum)}" aria-label="${esc(t.titel)} starten">${s ? "✓" : "5"}</button><div><b>${esc(t.titel)}</b><span class="leise">${tagname(t.datum)}${s ? `, ${s.richtig} von ${s.von} auf Anhieb` : ""}</span></div></li>`; }).join("")}${bald.map((t, i) => `<li class="bald" style="--v:${versatz[tage.length + i]}"><span class="punkt" aria-hidden="true"><svg viewBox="0 0 24 24" width="26"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg></span><div><b>${esc(t.titel)}</b><span class="leise">Ab ${tagname(t.datum)}</span></div></li>`).join("")}</ul>
-  ${tage.length < alle.length ? '<button class="aeltere">Ältere Tage anzeigen</button>' : ""}
-  <div class="mix">${tage.length ? `<button class="knopf" id="mix">Wiederholungsmix starten</button><p class="leise" style="text-align:center">Fünf zufällige Aufgaben aus allen bisherigen Tagen</p>` : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>`;
-  if (!alleZeigen) scrollTo(0, 0);
-  if ($(".aeltere")) $(".aeltere").onclick = () => zeigeStart(true);
-  const lade = async f => { try { await f(); } catch (e) { console.error(e); meldung("Diese Aufgaben lassen sich gerade nicht laden."); } };
-  const pfad = t => `${KURS[code[0]]}/${t}.json`;
-  $$("button.punkt").forEach(b => b.onclick = () => lade(async () => uebung((await hole(pfad(b.dataset.d))).aufgaben, b.dataset.d)));
-  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(alle.map(t => pfad(t.datum))), null));
-  $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + code.slice(0, 4) + "-" + code.slice(4) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; schreib("5k-code", ""); zeigeLogin(); });
+const pfad = t => `${KURS[code[0]]}/${t}.json`;
+const lade = async f => { try { await f(); } catch (e) { console.error(e); meldung("Diese Aufgaben lassen sich gerade nicht laden."); } };
+const plusTage = (s, n) => { const d = datum(s); d.setDate(d.getDate() + n); return iso(d); };
+
+// Alle Sets bis zu einem Tag, das älteste zuerst. Fehlt der Themenbereich, gilt der des vorigen Sets.
+function setsBis(tag) {
+  let b = "Analysis";
+  return [...verzeichnis.kurse[KURS[code[0]]].tage].sort((x, y) => x.datum.localeCompare(y.datum))
+    .map(t => ({ ...t, bereich: b = t.bereich || b })).filter(t => t.datum <= tag);
 }
+
+/* Die 5 Kleinen des Tages: 3 aktuelle Aufgaben und 2 aus älteren Inhalten.
+   Die Auswahl hängt nur von Kurs und Datum ab, ist also für den ganzen Kurs gleich. Sie wandert
+   Tag für Tag durch eine feste, gemischte Reihenfolge, damit sich Aufgaben erst spät wiederholen. */
+const streuwert = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ h >>> 13) >>> 0; };
+const tagNummer = s => { const [j, m, t] = s.split("-").map(Number); return Math.round(Date.UTC(j, m - 1, t) / 864e5) - 20788; };
+function auswahl(sets, menge, tag) {
+  const vorrat = sets.flatMap(s => [0, 1, 2, 3, 4].map(i => ({ s, i, w: streuwert(KURS[code[0]] + s.datum + i) }))).sort((a, b) => a.w - b.w);
+  const n = vorrat.length, ab = n ? ((menge * tagNummer(tag)) % n + n) % n : 0;
+  return Array.from({ length: Math.min(menge, n) }, (_, k) => vorrat[(ab + k) % n]);
+}
+function tagesPlan(tag) {
+  const alle = setsBis(tag), letztes = alle[alle.length - 1];
+  if (!letztes) return [];
+  const selber = alle.filter(s => s.bereich === letztes.bereich);
+  let neu = letztes.datum === tag ? [letztes] : selber.slice(-5); // ohne neues Set: aus den letzten fünf
+  const grenze = plusTage(tag, -14);
+  let alt = alle.filter(s => !neu.includes(s) && (s.bereich !== letztes.bereich || s.datum < grenze));
+  if (!alt.length) { // noch wenig Material: frühere Sets desselben Bereichs, möglichst nicht das von gestern
+    if (neu.length > 1) neu = neu.slice(Math.floor(neu.length / 2));
+    const frueher = selber.filter(s => !neu.includes(s)), ohneGestern = frueher.filter(s => s.datum < plusTage(tag, -1));
+    alt = ohneGestern.length ? ohneGestern : frueher;
+  }
+  return [...auswahl(neu, alt.length ? 3 : 5, tag), ...auswahl(alt, 2, tag).map(x => ({ ...x, alt: true }))];
+}
+async function tagesKleine(tag) {
+  const plan = tagesPlan(tag), dateien = {};
+  await Promise.all([...new Set(plan.map(x => x.s.datum))].map(async d => dateien[d] = (await hole(pfad(d))).aufgaben));
+  const aus = plan.map(x => ({ ...dateien[x.s.datum][x.i], rueckblick: x.alt ? x.s.titel : "" })).filter(a => a.typ);
+  if (!aus.length) throw new Error("Keine Aufgaben für " + tag);
+  return aus;
+}
+
+// Von Rot (nichts richtig) bis Grün (alles richtig)
+const STUFEN = ["#ff8f8f", "#ffb07c", "#ffd071", "#fff06a", "#d2ef7b", "#8ce38a"];
+const kreis = s => `style="background:${STUFEN[Math.round(s.richtig / s.von * 5)]}"`;
+
+const kopf = mitFigur => {
+  const k = verzeichnis.kurse[KURS[code[0]]];
+  return `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><button id="abmelden">Abmelden</button></div>
+  <div class="reihe"><div><h1>${esc(k.name)}</h1><p><span class="marker">${esc(k.thema)}</span></p></div>${mitFigur ? figur() : ""}</div></header>`;
+};
+const leisteUnten = () => `<nav class="reiter" aria-label="Bereiche der App">${[
+  ["heute", "Heute", '<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/>'],
+  ["pfade", "Lernpfade", '<circle cx="6" cy="19" r="2.600"/><circle cx="18" cy="5" r="2.600"/><path d="M9 19h7a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h7"/>']
+].map(([id, name, bild]) => `<button data-r="${id}"${reiter === id ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${bild}</svg>${name}</button>`).join("")}</nav>`;
+
+function zeigeStart(alleZeigen = false) {
+  gezeigt = heute();
+  reiter === "heute" ? zeigeHeute() : zeigePfade(alleZeigen);
+  if (!alleZeigen) scrollTo(0, 0);
+  $$(".reiter button").forEach(b => b.onclick = () => { reiter = b.dataset.r; zeigeStart(); });
+  $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + code.slice(0, 4) + "-" + code.slice(4) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; bereich = null; schreib("5k-code", ""); zeigeLogin(); });
+}
+
+function zeigeHeute() {
+  const tag = heute(), s = stand.taeglich[tag], plan = tagesPlan(tag), alt = plan.filter(x => x.alt).length;
+  const montag = plusTage(tag, -((datum(tag).getDay() + 6) % 7));
+  const woche = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((name, i) => {
+    const d = plusTage(montag, i), da = stand.tage.includes(d);
+    return `<li class="${da ? "da" : ""} ${d === tag ? "jetzt" : ""}"><i role="img" aria-label="${da ? "geübt" : "nicht geübt"}">${da ? "✓" : ""}</i>${name}</li>`;
+  }).join("");
+  app.innerHTML = `${kopf(false)}<main class="tag">${figur(s ? "jubel" : "")}<div class="zettel">${s
+    ? `<div class="tagesstand"><span class="punkt" ${kreis(s)}>${s.richtig}</span><div><h2>Geschafft!</h2><p>${s.richtig} von ${s.von} auf Anhieb. Morgen warten neue Aufgaben auf dich.</p></div></div><button class="knopf blau" id="weiter">Weiter üben</button>`
+    : plan.length ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>${alt ? `${plan.length - alt} aktuelle Aufgaben und ${alt} zur Wiederholung` : "Fünf aktuelle Aufgaben"}</p><button class="knopf" id="los">Los geht’s</button>`
+    : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>
+  <ol class="woche" aria-label="Diese Woche">${woche}</ol></main>${leisteUnten()}`;
+  if ($("#los")) $("#los").onclick = () => lade(async () => { const t = heute(); uebung(await tagesKleine(t), { tag: t }); });
+  if ($("#weiter")) $("#weiter").onclick = () => { reiter = "pfade"; zeigeStart(); };
+  // Heute und morgen schon laden, damit es unterwegs auch ohne Netz klappt
+  if (navigator.serviceWorker?.controller) [tag, plusTage(tag, 1)].forEach(t => tagesKleine(t).catch(() => {}));
+}
+
+function zeigePfade(alleZeigen) {
+  const tag = heute(), gestern = plusTage(tag, -1);
+  // Das Set von heute steckt in den 5 Kleinen und kommt erst morgen in den Lernpfad.
+  const offen = setsBis(tag).filter(t => t.datum < tag || stand.sets[t.datum]).reverse();
+  const bereiche = [...new Set(offen.map(t => t.bereich))];
+  if (!bereiche.includes(bereich)) bereich = bereiche[0];
+  const alle = offen.filter(t => t.bereich === bereich), tage = alleZeigen ? alle : alle.slice(0, 7);
+  const versatz = [0, 46, 78, 46, 0, 46, 78];
+  const tagname = d => d === tag ? "Heute" : d === gestern ? "Gestern" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  app.innerHTML = `${kopf(true)}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b)}</button>`).join("")}</div>
+  <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[t.datum]; return `<li style="--v:${versatz[i % 7]}">
+    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-d="${esc(t.datum)}" aria-label="${esc(t.titel)}, ${s ? `${s.richtig} von ${s.von} richtig` : "noch nicht gemacht"}">${s ? s.richtig : ""}</button><div><b>${esc(t.titel)}</b><span class="leise">${tagname(t.datum)}</span></div></li>`; }).join("")}</ul>
+  ${tage.length < alle.length ? '<button class="aeltere">Ältere Tage anzeigen</button>' : ""}
+  <div class="mix">${offen.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen</p>` : "<p>Morgen kommt hier dein erstes Set dazu.</p>"}</div>${leisteUnten()}`;
+  $$(".bereiche button").forEach((b, i) => b.onclick = () => { bereich = bereiche[i]; zeigeStart(); });
+  if ($(".aeltere")) $(".aeltere").onclick = () => zeigeStart(true);
+  $$("button.punkt").forEach(b => b.onclick = () => lade(async () => uebung((await hole(pfad(b.dataset.d))).aufgaben, { set: b.dataset.d })));
+  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(offen.map(t => pfad(t.datum))), {}));
+}
+// Bleibt die App über Nacht offen, gibt es beim nächsten Hinsehen die neuen Aufgaben.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && code && $(".reiter") && gezeigt !== heute()) start(); });
 // Fünf Aufgaben aus möglichst verschiedenen Tagen. Tage, die offline fehlen, werden übersprungen.
 async function mix(pfade) {
   const aus = [], proTag = Math.ceil(5 / pfade.length);
@@ -118,7 +201,8 @@ function zahlAus(t) {
 }
 const alsText = v => String(Math.round(v * 1000) / 1000).replace(".", ",").replace("-", "−");
 
-function uebung(aufgaben, set) {
+// ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für den Mix
+function uebung(aufgaben, { tag, set }) {
   const schlange = aufgaben.map(a => ({ a, neu: true })), von = aufgaben.length;
   let fertig = 0, richtig = 0, xp = 0, taste = null;
 
@@ -127,7 +211,7 @@ function uebung(aufgaben, set) {
     const { a, neu } = schlange[0];
     let pruefe = null, geprueft = false;
     app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div></div>
-    <main class="aufgabe">${neu ? "" : '<p class="leise">Noch einmal, jetzt klappt es!</p>'}<div class="frage">${satz(a.frage)}</div>${a.plot ? plot(a.plot) : ""}<div class="feld" style="display:contents"></div></main>
+    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Noch einmal, jetzt klappt es!</p>'}<div class="frage">${satz(a.frage)}</div>${a.plot ? plot(a.plot) : ""}<div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });
@@ -219,7 +303,10 @@ function uebung(aufgaben, set) {
     if (schon) xp = Math.ceil(xp / 2); // Wiederholung bringt halbe Punkte
     stand.xp += xp;
     if (set && (!schon || schon.richtig < richtig)) stand.sets[set] = { richtig, von };
-    if (!stand.tage.includes(heute())) stand.tage.push(heute());
+    if (tag) { // nur die 5 Kleinen des Tages zählen für die Serie
+      stand.taeglich[tag] = { richtig, von };
+      if (!stand.tage.includes(tag)) stand.tage.push(tag);
+    }
     sichere();
     app.innerHTML = `<div class="ende"><h1><span class="marker">${perfekt ? "Alles auf Anhieb!" : "Geschafft!"}</span></h1>${figur("jubel")}
     <div class="ergebnis"><div><b>+${xp}</b>Punkte</div><div><b>${richtig}/${von}</b>auf Anhieb</div><div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div></div><button class="knopf">Fertig</button></div>`;
