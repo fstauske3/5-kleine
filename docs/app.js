@@ -37,25 +37,15 @@ async function hole(pfad) {
   return r.json();
 }
 
-/* ---------- Fünfi, der Würfel ---------- */
-const fuenfi = (froh = true) => `<svg class="fuenfi" viewBox="0 0 200 200" aria-hidden="true">
-<ellipse cx="100" cy="190" rx="58" ry="8" fill="#0003"/>
-<path d="M70 160v22M130 160v22" stroke="#d99a00" stroke-width="13" stroke-linecap="round"/>
-<path d="M30 100L10 ${froh ? 66 : 128}M170 100l20 ${froh ? -34 : 28}" stroke="#d99a00" stroke-width="13" stroke-linecap="round"/>
-<rect x="26" y="26" width="148" height="142" rx="36" fill="#d99a00"/><rect x="26" y="20" width="148" height="138" rx="36" fill="#ffc629"/>
-<g fill="#fff"><circle cx="66" cy="62" r="20"/><circle cx="134" cy="62" r="20"/></g>
-<g fill="#17233f"><circle cx="69" cy="64" r="11"/><circle cx="131" cy="64" r="11"/><circle cx="62" cy="128" r="10"/><circle cx="138" cy="128" r="10"/></g>
-<g fill="#fff"><circle cx="73" cy="60" r="4"/><circle cx="135" cy="60" r="4"/></g>
-<path d="${froh ? "M80 92q20 34 40 0z" : "M84 106q16-14 32 0"}" fill="${froh ? "#17233f" : "none"}" stroke="#17233f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-const flamme = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-3 1-6 3-10z" fill="#ff8a1f"/><path d="M12 12c2 2 4 3 4 6a4 4 0 0 1-8 0c0-3 3-3 4-6z" fill="#ffe08a"/></svg>`;
-const stern = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.3 7 7.7.9-5.700 5.200 1.500 7.600L12 18l-6.800 3.700 1.500-7.600L1 8.900 8.700 8z" fill="#ffc629"/></svg>`;
+const flamme = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-3 1-6 3-10z" fill="#ffa23d" stroke="#111" stroke-width="1.4"/><path d="M12 12c2 2 4 3 4 6a4 4 0 0 1-8 0c0-3 3-3 4-6z" fill="#ffe08a"/></svg>`;
+const stern = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.3 7 7.7.9-5.700 5.200 1.500 7.600L12 18l-6.800 3.700 1.500-7.600L1 8.900 8.700 8z" fill="#fff06a" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
 /* ---------- Anmeldung ---------- */
 function zeigeLogin() {
-  app.innerHTML = `<form class="login">${fuenfi()}<h1>5-Kleine</h1><p>Jeden Tag fünf kleine Matheaufgaben, passend zum Unterricht.</p>
-  <label for="code">Dein Login-Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="XXXX-XX">
-  <p class="fehler" role="alert"></p><button class="knopf gelb">Los geht’s</button>
-  <p class="klein">Dein Fortschritt bleibt nur auf diesem Gerät. Gib hier nie deinen Namen ein.</p></form>`;
+  app.innerHTML = `<form class="login"><h1><span class="marker">5-Kleine</span></h1><p>Jeden Tag fünf kleine Matheaufgaben, passend zum Unterricht.</p>
+  ${figur()}<div class="zettel"><label for="code">Dein Login-Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="XXXX-XX">
+  <p class="fehler" role="alert"></p><button class="knopf">Los geht’s</button>
+  <p class="klein">Dein Fortschritt bleibt nur auf diesem Gerät. Gib hier nie deinen Namen ein.</p></div></form>`;
   $("form").onsubmit = e => {
     e.preventDefault();
     const c = leseCode($("#code").value);
@@ -73,7 +63,7 @@ async function start() {
   zeigeStart();
 }
 function meldung(t) {
-  app.innerHTML = `<div class="ende">${fuenfi(false)}<h2>${esc(t)}</h2><button class="knopf gelb">Nochmal versuchen</button></div>`;
+  app.innerHTML = `<div class="ende"><h2>${esc(t)}</h2>${figur("oje")}<button class="knopf">Nochmal versuchen</button></div>`;
   $("button").onclick = start;
 }
 function zeigeStart() {
@@ -84,7 +74,7 @@ function zeigeStart() {
   const versatz = [0, 46, 78, 46, 0, 46, 78];
   const tagname = d => d === jetzt ? "Heute" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   app.innerHTML = `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><button id="abmelden">Abmelden</button></div>
-  <div class="reihe"><div><h1>${esc(k.name)}</h1><p>${esc(k.thema)}</p></div>${fuenfi()}</div></header>
+  <div class="reihe"><div><h1>${esc(k.name)}</h1><p><span class="marker">${esc(k.thema)}</span></p></div>${figur()}</div></header>
   <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[t.datum]; return `<li class="${i ? "" : "heute"} ${s ? "fertig" : ""}" style="--v:${versatz[i]}">
     <button class="punkt" data-d="${esc(t.datum)}" aria-label="${esc(t.titel)} starten">${s ? "✓" : "5"}</button><div><b>${esc(t.titel)}</b><span class="leise">${tagname(t.datum)}${s ? `, ${s.richtig} von ${s.von} auf Anhieb` : ""}</span></div></li>`; }).join("")}${bald.map((t, i) => `<li class="bald" style="--v:${versatz[tage.length + i]}"><span class="punkt" aria-hidden="true"><svg viewBox="0 0 24 24" width="26"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg></span><div><b>${esc(t.titel)}</b><span class="leise">Ab ${tagname(t.datum)}</span></div></li>`).join("")}</ul>
   <div class="mix">${tage.length ? `<button class="knopf" id="mix">Wiederholungsmix starten</button><p class="leise" style="text-align:center">Fünf zufällige Aufgaben aus den letzten Tagen</p>` : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>`;
@@ -138,7 +128,7 @@ function uebung(aufgaben, set) {
       $$("button", feld).forEach(b => b.disabled = true);
       const f = $(".fuss");
       f.className = "fuss " + (ok ? "ok" : "nein");
-      f.innerHTML = `<div role="status"><h2>${ok ? "Richtig!" : "Noch nicht ganz"}</h2>${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
+      f.innerHTML = `${figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? "Richtig!" : "Noch nicht ganz"}</span></h2>${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
       $("button", f).onclick = weiter;
       $("button", f).focus({ preventScroll: true });
     }
@@ -217,8 +207,8 @@ function uebung(aufgaben, set) {
     if (set && (!schon || schon.richtig < richtig)) stand.sets[set] = { richtig, von };
     if (!stand.tage.includes(heute())) stand.tage.push(heute());
     sichere();
-    app.innerHTML = `<div class="ende">${fuenfi()}<h1>${perfekt ? "Alles auf Anhieb!" : "Geschafft!"}</h1>
-    <div class="ergebnis"><div><b>+${xp}</b>Punkte</div><div><b>${richtig}/${von}</b>auf Anhieb</div><div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div></div><button class="knopf gelb">Fertig</button></div>`;
+    app.innerHTML = `<div class="ende"><h1><span class="marker">${perfekt ? "Alles auf Anhieb!" : "Geschafft!"}</span></h1>${figur("jubel")}
+    <div class="ergebnis"><div><b>+${xp}</b>Punkte</div><div><b>${richtig}/${von}</b>auf Anhieb</div><div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div></div><button class="knopf">Fertig</button></div>`;
     $("button").onclick = zeigeStart;
     scrollTo(0, 0);
   }
