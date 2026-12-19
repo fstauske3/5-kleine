@@ -79,6 +79,12 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .woche i { display: grid; place-items: center; width: 36px; height: 35px; margin: 0 auto 4px; border: 2px solid #8d8d8d; border-radius: 52% 48% 46% 54% / 47% 53% 48% 52%; background: var(--papier); font-style: normal; }
 .woche .da i { background: var(--gelb); border-color: var(--ink); }
 .woche .jetzt { text-decoration: underline; text-underline-offset: 3px; }
+.jahre { display: flex; margin: 18px 20px 0; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); overflow: hidden; }
+.jahre button { flex: 1; min-height: 46px; border: 0; background: none; font-size: 22px; }
+.jahre button + button { border-left: 2px solid var(--ink); }
+.jahre button[aria-pressed=true] { background: var(--blau); }
+.jahre button:focus-visible { outline-offset: -4px; }
+.jahre + .bereiche { padding-top: 12px; }
 .bereiche { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 20px 0; }
 .bereiche button { flex: 1 1 auto; min-height: 46px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); }
 .bereiche button[aria-pressed=true] { background: var(--gelb); }

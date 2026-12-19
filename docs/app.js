@@ -56,7 +56,7 @@ function zeigeLogin() {
 }
 
 /* ---------- Startseite mit den Reitern Heute und Lernpfade ---------- */
-let reiter = "heute", bereich = null, gezeigt = "";
+let reiter = "heute", jahrgang = null, bereich = null, gezeigt = "";
 async function start() {
   if (!code) return zeigeLogin();
   ladeStand();
@@ -68,14 +68,16 @@ function meldung(t) {
   app.innerHTML = `<div class="ende"><h2>${esc(t)}</h2>${figur("oje")}<button class="knopf">Nochmal versuchen</button></div>`;
   $("button").onclick = start;
 }
-const pfad = t => `${KURS[code[0]]}/${t}.json`;
+const pfad = (t, kurs = KURS[code[0]]) => `${kurs}/${t}.json`;
+// Lernpfade je Kurs: erst die früheren Jahrgänge, am Ende der eigene
+const PFADE = { E: ["E"], Q1gA: ["E", "Q1gA"], Q1eA: ["E", "Q1eA"], Q2gA: ["E", "Q1gA", "Q2gA"] };
 const lade = async f => { try { await f(); } catch (e) { console.error(e); meldung("Diese Aufgaben lassen sich gerade nicht laden."); } };
 const plusTage = (s, n) => { const d = datum(s); d.setDate(d.getDate() + n); return iso(d); };
 
 // Alle Sets bis zu einem Tag, das älteste zuerst. Fehlt der Themenbereich, gilt der des vorigen Sets.
-function setsBis(tag) {
+function setsBis(tag, kurs = KURS[code[0]]) {
   let b = "Analysis";
-  return [...verzeichnis.kurse[KURS[code[0]]].tage].sort((x, y) => x.datum.localeCompare(y.datum))
+  return [...verzeichnis.kurse[kurs].tage].sort((x, y) => x.datum.localeCompare(y.datum))
     .map(t => ({ ...t, bereich: b = t.bereich || b })).filter(t => t.datum <= tag);
 }
 
@@ -130,7 +132,7 @@ function zeigeStart(alleZeigen = false) {
   reiter === "heute" ? zeigeHeute() : zeigePfade(alleZeigen);
   if (!alleZeigen) scrollTo(0, 0);
   $$(".reiter button").forEach(b => b.onclick = () => { reiter = b.dataset.r; zeigeStart(); });
-  $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + code.slice(0, 4) + "-" + code.slice(4) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; bereich = null; schreib("5k-code", ""); zeigeLogin(); });
+  $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + code.slice(0, 4) + "-" + code.slice(4) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; jahrgang = bereich = null; schreib("5k-code", ""); zeigeLogin(); });
 }
 
 function zeigeHeute() {
@@ -153,22 +155,28 @@ function zeigeHeute() {
 
 function zeigePfade(alleZeigen) {
   const tag = heute(), gestern = plusTage(tag, -1);
+  const eigener = KURS[code[0]], jahre = PFADE[eigener];
+  if (!jahre.includes(jahrgang)) jahrgang = eigener;
+  const kurs = jahrgang;
+  // Ergebnisse aus früheren Jahrgängen stehen mit Kurs im Namen, weil sich die Daten überschneiden.
+  const name = d => kurs === eigener ? d : kurs + "/" + d;
   // Das Set von heute steckt in den 5 Kleinen und kommt erst morgen in den Lernpfad.
-  const offen = setsBis(tag).filter(t => t.datum < tag || stand.sets[t.datum]).reverse();
+  const offen = setsBis(tag, kurs).filter(t => t.datum < tag || stand.sets[name(t.datum)]).reverse();
   const bereiche = [...new Set(offen.map(t => t.bereich))];
   if (!bereiche.includes(bereich)) bereich = bereiche[0];
   const alle = offen.filter(t => t.bereich === bereich), tage = alleZeigen ? alle : alle.slice(0, 7);
   const versatz = [0, 46, 78, 46, 0, 46, 78];
   const tagname = d => d === tag ? "Heute" : d === gestern ? "Gestern" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-  app.innerHTML = `${kopf(true)}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b)}</button>`).join("")}</div>
-  <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[t.datum]; return `<li style="--v:${versatz[i % 7]}">
+  app.innerHTML = `${kopf(true)}${jahre.length > 1 ? `<div class="jahre" role="group" aria-label="Jahrgang">${jahre.map(j => `<button aria-pressed="${j === kurs}">${j.slice(0, 2)}</button>`).join("")}</div>` : ""}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b)}</button>`).join("")}</div>
+  <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[name(t.datum)]; return `<li style="--v:${versatz[i % 7]}">
     <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-d="${esc(t.datum)}" aria-label="${esc(t.titel)}, ${s ? `${s.richtig} von ${s.von} richtig` : "noch nicht gemacht"}">${s ? s.richtig : ""}</button><div><b>${esc(t.titel)}</b><span class="leise">${tagname(t.datum)}</span></div></li>`; }).join("")}</ul>
   ${tage.length < alle.length ? '<button class="aeltere">Ältere Tage anzeigen</button>' : ""}
-  <div class="mix">${offen.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen</p>` : "<p>Morgen kommt hier dein erstes Set dazu.</p>"}</div>${leisteUnten()}`;
+  <div class="mix">${offen.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen${jahre.length > 1 ? " von " + kurs.slice(0, 2) : ""}</p>` : "<p>Morgen kommt hier dein erstes Set dazu.</p>"}</div>${leisteUnten()}`;
+  $$(".jahre button").forEach((b, i) => b.onclick = () => { jahrgang = jahre[i]; zeigeStart(); });
   $$(".bereiche button").forEach((b, i) => b.onclick = () => { bereich = bereiche[i]; zeigeStart(); });
   if ($(".aeltere")) $(".aeltere").onclick = () => zeigeStart(true);
-  $$("button.punkt").forEach(b => b.onclick = () => lade(async () => uebung((await hole(pfad(b.dataset.d))).aufgaben, { set: b.dataset.d })));
-  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(offen.map(t => pfad(t.datum))), {}));
+  $$("button.punkt").forEach(b => b.onclick = () => lade(async () => uebung((await hole(pfad(b.dataset.d, kurs))).aufgaben, { set: name(b.dataset.d) })));
+  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(offen.map(t => pfad(t.datum, kurs))), {}));
 }
 // Bleibt die App über Nacht offen, gibt es beim nächsten Hinsehen die neuen Aufgaben.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && code && $(".reiter") && gezeigt !== heute()) start(); });
