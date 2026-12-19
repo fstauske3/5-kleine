@@ -1,0 +1,9 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Es ist $\\vec{a} \\times \\vec{b}=\\vektor{3;0;4}$ und $\\vec{c}=\\vektor{2;5;1}$. Berechne das Volumen des Spats.", "antwort": 10, "einheit": "VE", "erklaerung": "$V=|(\\vec{a} \\times \\vec{b}) \\circ \\vec{c}|=|6+0+4|=10$" },
+    { "typ": "zahl", "frage": "Ein Spat wird von $\\vektor{2;0;0}$, $\\vektor{0;3;0}$ und $\\vektor{1;1;4}$ aufgespannt. Berechne sein Volumen.", "antwort": 24, "einheit": "VE", "erklaerung": "Das Vektorprodukt der ersten beiden ist $\\vektor{0;0;6}$. Das Skalarprodukt mit dem dritten ergibt $6 \\cdot 4=24$." },
+    { "typ": "wahl", "frage": "Für drei Vektoren ergibt die Spatformel $V=0$. Keiner davon ist der Nullvektor. Was bedeutet das?", "optionen": ["Die drei Vektoren liegen in einer Ebene", "Die drei Vektoren stehen senkrecht aufeinander", "Die drei Vektoren sind gleich lang", "Der Spat ist ein Würfel"], "richtig": 0, "erklaerung": "Liegen alle drei in einer Ebene, ist der Körper flach. Er hat dann kein Volumen." },
+    { "typ": "zahl", "frage": "Ein Spat hat das Volumen 60 VE. Seine Grundfläche ist 12 FE groß. Wie hoch ist er?", "antwort": 5, "einheit": "LE", "erklaerung": "Aus $V=G \\cdot h$ folgt $h=\\frac{60}{12}=5$." },
+    { "typ": "paare", "frage": "Drei Vektoren spannen einen Spat mit 36 VE auf. Welches Volumen haben die Körper aus denselben Vektoren?", "paare": [["Spat", "36 VE"], ["dreiseitiges Prisma", "18 VE"], ["Pyramide mit Parallelogramm als Grundfläche", "12 VE"], ["dreiseitige Pyramide", "6 VE"]], "erklaerung": "Das Prisma ist die Hälfte, die Pyramide ein Drittel und die dreiseitige Pyramide ein Sechstel des Spats." }
+  ]
+}

@@ -1,11 +1,11 @@
 // Kleiner Formelsatz (TeX-Teilmenge -> MathML) und Funktionsgraphen. Keine externen Bibliotheken.
-// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{}
+// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{} \circ \times \vec{u} \vektor{1;2;3}
 "use strict";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function tex(s) {
-  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±" };
+  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±", circ: "∘", times: "×" };
   let i = 0;
   const mo = (z, a = "") => `<mo${a}>${esc(z)}</mo>`;
   const arg = () => {
@@ -27,6 +27,13 @@ function tex(s) {
         case "sqrt":
           if (s[i] === "[") { i++; const g = gruppe("]"); i++; return `<mroot>${arg()}<mrow>${g}</mrow></mroot>`; }
           return `<msqrt>${arg()}</msqrt>`;
+        case "vec": return `<mover accent="true">${arg()}<mo stretchy="true">→</mo></mover>`;
+        case "vektor": { // die Klammern zeichnet style.css, weil viele Handyschriften sie nicht strecken
+          let z = "";
+          do { i++; z += `<mtr><mtd>${gruppe(";}")}</mtd></mtr>`; } while (s[i] === ";");
+          i++;
+          return `<mtable>${z}</mtable>`;
+        }
         case "int": return mo("∫", ' largeop="true"');
         case "lim": return mo("lim", ' movablelimits="false"');
         case "text": { const e = s.indexOf("}", i), t = s.slice(i + 1, e); i = e + 1; return `<mtext>${esc(t)}</mtext>`; }
@@ -42,9 +49,9 @@ function tex(s) {
     if (c === "'") return mo("′");
     return mo(c === "-" ? "−" : c, /[()[\]|]/.test(c) ? ' stretchy="false"' : "");
   }
-  function gruppe(ende) {
+  function gruppe(ende = "") {
     let aus = "";
-    while (i < s.length && s[i] !== ende) {
+    while (i < s.length && !ende.includes(s[i])) {
       if (s[i] === " ") { i++; continue; }
       const start = i, basis = atom(), lim = s.startsWith("\\lim", start);
       let tief, hoch;

@@ -1,0 +1,9 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Welche Gerade ist die Lotgerade durch $P(5;-1;0)$ zur Ebene $E: 2x_1-2x_2+x_3=3$?", "optionen": ["$X=(5;-1;0)+t \\cdot \\vektor{2;-2;1}$", "$X=(2;-2;1)+t \\cdot \\vektor{5;-1;0}$", "$X=(5;-1;0)+t \\cdot \\vektor{2;2;1}$", "$X=(0;0;3)+t \\cdot \\vektor{2;-2;1}$"], "richtig": 0, "erklaerung": "Sie geht durch $P$ und hat den Normalenvektor der Ebene als Richtungsvektor." },
+    { "typ": "zahl", "frage": "Du setzt eine Lotgerade in die Ebenengleichung ein und erhältst $12+9t=3$. Bestimme $t$.", "antwort": -1, "erklaerung": "$9t=-9$, also $t=-1$. Das Minus heißt nur, dass du gegen die Richtung des Normalenvektors gehst." },
+    { "typ": "zahl", "frage": "Die Lotgerade $X=(1;4;6)+t \\cdot \\vektor{0;1;2}$ trifft die Ebene für $t=-2$. Wie lautet die dritte Koordinate des Lotfußpunkts?", "antwort": 2, "erklaerung": "$6+(-2) \\cdot 2=2$. Der Lotfußpunkt ist $(1;2;2)$." },
+    { "typ": "reihenfolge", "frage": "Wie bestimmst du den Abstand eines Punktes $P$ von einer Ebene mit dem Lotfußpunktverfahren?", "schritte": ["Stelle die Lotgerade durch $P$ auf", "Setze sie in die Ebenengleichung ein", "Löse nach $t$ auf", "Berechne mit $t$ den Lotfußpunkt $F$", "Berechne die Länge von $\\vec{PF}$"], "erklaerung": "Der kürzeste Weg zur Ebene verläuft senkrecht. Deshalb startest du mit dem Normalenvektor." },
+    { "typ": "zahl", "frage": "$P(2;1;5)$ wird an einer Ebene gespiegelt. Der Lotfußpunkt ist $F(3;1;2)$. Wie lautet die dritte Koordinate des Spiegelpunkts?", "antwort": -1, "erklaerung": "Von $P$ nach $F$ geht es in der dritten Koordinate um 3 nach unten. Noch einmal 3 nach unten: $2-3=-1$." }
+  ]
+}

@@ -66,9 +66,10 @@ function meldung(t) {
   app.innerHTML = `<div class="ende"><h2>${esc(t)}</h2>${figur("oje")}<button class="knopf">Nochmal versuchen</button></div>`;
   $("button").onclick = start;
 }
-function zeigeStart() {
+function zeigeStart(alleZeigen = false) {
   const k = verzeichnis.kurse[KURS[code[0]]], jetzt = heute();
-  const tage = k.tage.filter(t => t.datum <= jetzt).sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 7);
+  const alle = k.tage.filter(t => t.datum <= jetzt).sort((a, b) => b.datum.localeCompare(a.datum));
+  const tage = alleZeigen ? alle : alle.slice(0, 7);
   // Solange es kaum vergangene Tage gibt, zeigt der Pfad die nächsten als gesperrt an.
   const bald = tage.length < 2 ? k.tage.filter(t => t.datum > jetzt).sort((a, b) => a.datum.localeCompare(b.datum)).slice(0, 2) : [];
   const versatz = [0, 46, 78, 46, 0, 46, 78];
@@ -76,15 +77,27 @@ function zeigeStart() {
   const tagname = d => d === jetzt ? "Heute" : d === iso(gestern) ? "Gestern" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   app.innerHTML = `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><button id="abmelden">Abmelden</button></div>
   <div class="reihe"><div><h1>${esc(k.name)}</h1><p><span class="marker">${esc(k.thema)}</span></p></div>${figur()}</div></header>
-  <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[t.datum]; return `<li class="${i ? "" : "heute"} ${s ? "fertig" : ""}" style="--v:${versatz[i]}">
+  <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[t.datum]; return `<li class="${i ? "" : "heute"} ${s ? "fertig" : ""}" style="--v:${versatz[i % 7]}">
     <button class="punkt" data-d="${esc(t.datum)}" aria-label="${esc(t.titel)} starten">${s ? "✓" : "5"}</button><div><b>${esc(t.titel)}</b><span class="leise">${tagname(t.datum)}${s ? `, ${s.richtig} von ${s.von} auf Anhieb` : ""}</span></div></li>`; }).join("")}${bald.map((t, i) => `<li class="bald" style="--v:${versatz[tage.length + i]}"><span class="punkt" aria-hidden="true"><svg viewBox="0 0 24 24" width="26"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor"/></svg></span><div><b>${esc(t.titel)}</b><span class="leise">Ab ${tagname(t.datum)}</span></div></li>`).join("")}</ul>
-  <div class="mix">${tage.length ? `<button class="knopf" id="mix">Wiederholungsmix starten</button><p class="leise" style="text-align:center">Fünf zufällige Aufgaben aus den letzten Tagen</p>` : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>`;
-  scrollTo(0, 0);
+  ${tage.length < alle.length ? '<button class="aeltere">Ältere Tage anzeigen</button>' : ""}
+  <div class="mix">${tage.length ? `<button class="knopf" id="mix">Wiederholungsmix starten</button><p class="leise" style="text-align:center">Fünf zufällige Aufgaben aus allen bisherigen Tagen</p>` : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>`;
+  if (!alleZeigen) scrollTo(0, 0);
+  if ($(".aeltere")) $(".aeltere").onclick = () => zeigeStart(true);
   const lade = async f => { try { await f(); } catch (e) { console.error(e); meldung("Diese Aufgaben lassen sich gerade nicht laden."); } };
   const pfad = t => `${KURS[code[0]]}/${t}.json`;
   $$("button.punkt").forEach(b => b.onclick = () => lade(async () => uebung((await hole(pfad(b.dataset.d))).aufgaben, b.dataset.d)));
-  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(mische((await Promise.all(tage.map(t => hole(pfad(t.datum))))).flatMap(s => s.aufgaben)).slice(0, 5), null));
+  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(alle.map(t => pfad(t.datum))), null));
   $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + code.slice(0, 4) + "-" + code.slice(4) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; schreib("5k-code", ""); zeigeLogin(); });
+}
+// Fünf Aufgaben aus möglichst verschiedenen Tagen. Tage, die offline fehlen, werden übersprungen.
+async function mix(pfade) {
+  const aus = [], proTag = Math.ceil(5 / pfade.length);
+  for (const p of mische(pfade)) {
+    if (aus.length >= 5) break;
+    try { aus.push(...mische((await hole(p)).aufgaben).slice(0, proTag)); } catch (e) { console.warn(e); }
+  }
+  if (!aus.length) throw new Error("Keine Aufgaben für den Mix");
+  return mische(aus.slice(0, 5));
 }
 function frage(titel, text, ja, tun) {
   const d = document.createElement("dialog");
@@ -210,7 +223,7 @@ function uebung(aufgaben, set) {
     sichere();
     app.innerHTML = `<div class="ende"><h1><span class="marker">${perfekt ? "Alles auf Anhieb!" : "Geschafft!"}</span></h1>${figur("jubel")}
     <div class="ergebnis"><div><b>+${xp}</b>Punkte</div><div><b>${richtig}/${von}</b>auf Anhieb</div><div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div></div><button class="knopf">Fertig</button></div>`;
-    $("button").onclick = zeigeStart;
+    $("button").onclick = () => zeigeStart();
     scrollTo(0, 0);
   }
   document.onkeydown = e => {

@@ -1,0 +1,9 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was ist das Ergebnis von $\\vec{u} \\times \\vec{v}$, wenn $\\vec{u}$ und $\\vec{v}$ nicht kollinear sind?", "optionen": ["Ein Vektor, der orthogonal zu beiden ist", "Eine Zahl", "Ein Vektor, der kollinear zu $\\vec{u}$ ist", "Der Nullvektor"], "richtig": 0, "erklaerung": "Das Vektorprodukt liefert einen Vektor, das Skalarprodukt eine Zahl." },
+    { "typ": "wahl", "frage": "Berechne $\\vektor{1;0;2} \\times \\vektor{0;3;1}$.", "optionen": ["$\\vektor{-6;-1;3}$", "$\\vektor{-6;1;3}$", "$\\vektor{0;0;2}$", "$\\vektor{6;-1;3}$"], "richtig": 0, "erklaerung": "$0 \\cdot 1-2 \\cdot 3=-6$, $2 \\cdot 0-1 \\cdot 1=-1$ und $1 \\cdot 3-0 \\cdot 0=3$." },
+    { "typ": "zahl", "frage": "Es ist $\\vec{u} \\times \\vec{v}=\\vektor{2;-3;6}$. Wie groß ist der Flächeninhalt des Parallelogramms, das $\\vec{u}$ und $\\vec{v}$ aufspannen?", "antwort": 7, "einheit": "FE", "erklaerung": "Der Flächeninhalt ist der Betrag: $\\sqrt{4+9+36}=7$." },
+    { "typ": "reihenfolge", "frage": "Wie berechnest du den Flächeninhalt des Dreiecks $ABC$?", "schritte": ["Bilde $\\vec{AB}$ und $\\vec{AC}$", "Berechne $\\vec{AB} \\times \\vec{AC}$", "Bestimme den Betrag davon", "Halbiere das Ergebnis"], "erklaerung": "Der Betrag des Vektorprodukts gehört zum Parallelogramm. Das Dreieck ist die Hälfte davon." },
+    { "typ": "zahl", "frage": "Für ein Dreieck $ABC$ ist $\\vec{AB} \\times \\vec{AC}=\\vektor{0;6;8}$. Wie groß ist sein Flächeninhalt?", "antwort": 5, "einheit": "FE", "erklaerung": "$\\frac{1}{2} \\cdot \\sqrt{36+64}=\\frac{1}{2} \\cdot 10=5$" }
+  ]
+}

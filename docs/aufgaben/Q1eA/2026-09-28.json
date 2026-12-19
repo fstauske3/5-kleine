@@ -1,0 +1,9 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Berechne den Betrag des Normalenvektors $\\vektor{2;3;-6}$.", "antwort": 7, "erklaerung": "$\\sqrt{4+9+36}=\\sqrt{49}=7$" },
+    { "typ": "zahl", "frage": "Berechne den Abstand von $P(4;1;5)$ zur Ebene $E: x_1-2x_2+2x_3=3$.", "antwort": 3, "einheit": "LE", "erklaerung": "$\\frac{|4-2+10-3|}{\\sqrt{1+4+4}}=\\frac{9}{3}=3$" },
+    { "typ": "wahl", "frage": "Welchen Abstand hat der Ursprung von der Ebene $E: 3x_1+4x_3=10$?", "optionen": ["$2$", "$10$", "$5$", "$\\frac{10}{7}$"], "richtig": 0, "erklaerung": "$\\frac{|0-10|}{\\sqrt{9+16}}=\\frac{10}{5}=2$. Für $x_2$ steht im Normalenvektor eine 0." },
+    { "typ": "wahl", "frage": "Warum steht in der Abstandsformel $d=\\frac{|\\vec{AP} \\circ \\vec{n}|}{|\\vec{n}|}$ im Zähler ein Betrag?", "optionen": ["Je nach Seite der Ebene kann das Skalarprodukt negativ sein", "Sonst würde man durch 0 teilen", "Sonst wäre $\\vec{n}$ kein Normalenvektor", "Sonst läge $P$ in der Ebene"], "richtig": 0, "erklaerung": "Liegt $P$ auf der Seite, von der $\\vec{n}$ wegzeigt, ist das Skalarprodukt negativ. Ein Abstand ist das nie." },
+    { "typ": "zahl", "frage": "Die Ebenen $E: 2x_1+6x_2+3x_3=4$ und $F: 2x_1+6x_2+3x_3=25$ sind parallel. Berechne ihren Abstand.", "antwort": 3, "einheit": "LE", "erklaerung": "Nimm einen Punkt aus $F$ und setze ihn in die Abstandsformel für $E$ ein: $\\frac{|25-4|}{\\sqrt{4+36+9}}=\\frac{21}{7}=3$." }
+  ]
+}
