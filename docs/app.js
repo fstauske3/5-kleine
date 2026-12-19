@@ -70,9 +70,10 @@ function zeigeStart() {
   const k = verzeichnis.kurse[KURS[code[0]]], jetzt = heute();
   const tage = k.tage.filter(t => t.datum <= jetzt).sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 7);
   // Solange es kaum vergangene Tage gibt, zeigt der Pfad die nächsten als gesperrt an.
-  const bald = tage.length < 3 ? k.tage.filter(t => t.datum > jetzt).sort((a, b) => a.datum.localeCompare(b.datum)).slice(0, 2) : [];
+  const bald = tage.length < 2 ? k.tage.filter(t => t.datum > jetzt).sort((a, b) => a.datum.localeCompare(b.datum)).slice(0, 2) : [];
   const versatz = [0, 46, 78, 46, 0, 46, 78];
-  const tagname = d => d === jetzt ? "Heute" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  const gestern = new Date(); gestern.setDate(gestern.getDate() - 1);
+  const tagname = d => d === jetzt ? "Heute" : d === iso(gestern) ? "Gestern" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
   app.innerHTML = `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><button id="abmelden">Abmelden</button></div>
   <div class="reihe"><div><h1>${esc(k.name)}</h1><p><span class="marker">${esc(k.thema)}</span></p></div>${figur()}</div></header>
   <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[t.datum]; return `<li class="${i ? "" : "heute"} ${s ? "fertig" : ""}" style="--v:${versatz[i]}">

@@ -1,0 +1,17 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Gegeben ist $f(x)=(x+2) \\cdot e^x$. Berechne $f(0)$.", "antwort": 2,
+      "erklaerung": "$(0+2) \\cdot e^0=2 \\cdot 1=2$" },
+    { "typ": "wahl", "frage": "Leite die Schar $f_t(x)=x^2-6tx$ nach $x$ ab.",
+      "optionen": ["$f_t'(x)=2x-6t$", "$f_t'(x)=2x-6$", "$f_t'(x)=2x-6tx$", "$f_t'(x)=2x-6x$"], "richtig": 0,
+      "erklaerung": "Der Parameter $t$ wird wie eine feste Zahl behandelt. $6tx$ hat also die Ableitung $6t$." },
+    { "typ": "wahl", "frage": "Welche Lösungen hat die Gleichung $(x-1) \\cdot e^x=0$?",
+      "optionen": ["Nur $x=1$", "$x=0$ und $x=1$", "Nur $x=0$", "Keine Lösung"], "richtig": 0,
+      "erklaerung": "Ein Produkt ist 0, wenn ein Faktor 0 ist. $e^x$ wird nie 0, also muss $x-1=0$ sein." },
+    { "typ": "zahl", "frage": "Die Schar $f_t(x)=x^2-6tx$ hat ihre Tiefpunkte bei $x=3t$. Berechne die y-Koordinate des Tiefpunkts für $t=2$.", "antwort": -36,
+      "erklaerung": "Der Tiefpunkt liegt bei $x=6$. $f_2(6)=36-12 \\cdot 6=-36$." },
+    { "typ": "paare", "frage": "Finde zu jeder Funktion die Ableitung.",
+      "paare": [["$e^{3x}$", "$3e^{3x}$"], ["$e^{-x}$", "$-e^{-x}$"], ["$e^x+2$", "$e^x$"], ["$5e^x$", "$5e^x$"]],
+      "erklaerung": "Die Ableitung des Exponenten kommt als Faktor davor. Eine Zahl als Summand fällt weg, eine Zahl als Faktor bleibt." }
+  ]
+}

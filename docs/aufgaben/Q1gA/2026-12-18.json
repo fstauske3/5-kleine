@@ -1,0 +1,17 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Berechne $\\int_1^5 3 \\,dx$.", "antwort": 12,
+      "erklaerung": "Unter dem Graphen liegt ein Rechteck mit Breite 4 und Höhe 3." },
+    { "typ": "wahl", "frage": "Welche Funktion ist eine Stammfunktion von $f(x)=x^3$?",
+      "optionen": ["$F(x)=\\frac{1}{4}x^4$", "$F(x)=3x^2$", "$F(x)=x^4$", "$F(x)=\\frac{1}{3}x^4$"], "richtig": 0,
+      "erklaerung": "Exponent um 1 erhöhen und durch den neuen Exponenten teilen. $3x^2$ ist die Ableitung, nicht die Stammfunktion." },
+    { "typ": "zahl", "frage": "Bestimme $\\int_0^4 (4-x) \\,dx$ mithilfe der Zeichnung.", "plot": { "x": [0, 5], "y": [-1, 5], "graphen": [ { "poly": [4, -1] } ], "flaeche": [0, 4] }, "antwort": 8,
+      "erklaerung": "Die Fläche ist ein Dreieck: $\\frac{1}{2} \\cdot 4 \\cdot 4=8$." },
+    { "typ": "reihenfolge", "frage": "Berechne $\\int_1^3 (2x+1) \\,dx$. Bringe die Schritte in die richtige Reihenfolge.",
+      "schritte": ["$[x^2+x]_1^3$", "$(3^2+3)-(1^2+1)$", "$12-2$", "$10$"],
+      "erklaerung": "Erst die Stammfunktion, dann obere Grenze minus untere Grenze." },
+    { "typ": "wahl", "frage": "In einem Eimer sind 5 Liter Wasser. Für die Zuflussrate $r$ in Litern pro Minute gilt $\\int_0^{10} r(t) \\,dt=20$. Wie viel Wasser ist nach 10 Minuten im Eimer?",
+      "optionen": ["25 Liter", "20 Liter", "15 Liter", "100 Liter"], "richtig": 0,
+      "erklaerung": "Das Integral gibt nur an, was dazukommt. Der Anfangsbestand von 5 Litern gehört noch dazu." }
+  ]
+}

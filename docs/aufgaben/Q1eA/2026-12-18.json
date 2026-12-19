@@ -1,0 +1,17 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Berechne $\\int_0^2 3x^2 \\,dx$.", "antwort": 8,
+      "erklaerung": "Eine Stammfunktion ist $x^3$. Also $2^3-0^3=8$." },
+    { "typ": "zahl", "frage": "Bestimme $b>0$ so, dass $\\int_0^b x \\,dx=8$ gilt.", "antwort": 4,
+      "erklaerung": "$\\frac{1}{2}b^2=8$ ergibt $b^2=16$. Wegen $b>0$ ist $b=4$." },
+    { "typ": "wahl", "frage": "Welchem Wert nähert sich $5-\\frac{2}{b}$ für $b \\to \\infty$?",
+      "optionen": ["5", "3", "0", "Der Term wird unendlich groß"], "richtig": 0,
+      "erklaerung": "$\\frac{2}{b}$ wird für große $b$ beliebig klein. Übrig bleibt die 5." },
+    { "typ": "wahl", "frage": "$f(x)=x^2$ rotiert um die x-Achse. Wie groß ist die Querschnittsfläche des Körpers an der Stelle $x=2$?",
+      "optionen": ["$16\\pi$", "$4\\pi$", "$8\\pi$", "$2\\pi$"], "richtig": 0,
+      "erklaerung": "Der Radius ist $f(2)=4$. Die Kreisfläche ist also $\\pi \\cdot 4^2=16\\pi$." },
+    { "typ": "paare", "frage": "Welcher Körper entsteht bei Rotation um die x-Achse?",
+      "paare": [["$f(x)=3$ auf $[0;4]$", "Zylinder"], ["$f(x)=x$ auf $[0;3]$", "Kegel"], ["$f(x)=\\sqrt{4-x^2}$ auf $[-2;2]$", "Kugel"]],
+      "erklaerung": "Stell dir vor, wie sich der Radius verändert: Er ist konstant, wächst gleichmäßig oder folgt einem Halbkreis." }
+  ]
+}
