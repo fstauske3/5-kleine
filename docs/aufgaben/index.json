@@ -1,0 +1,40 @@
+{
+  "kurse": {
+    "E": {
+      "name": "E-Jahrgang",
+      "thema": "Änderungsraten und h-Methode",
+      "tage": [
+        { "datum": "2026-12-19", "titel": "Mittlere Änderungsrate" },
+        { "datum": "2026-12-20", "titel": "h gegen 0" },
+        { "datum": "2026-12-21", "titel": "Vom Mittel zum Moment" }
+      ]
+    },
+    "Q1gA": {
+      "name": "Q1 grundlegend",
+      "thema": "Integralrechnung",
+      "tage": [
+        { "datum": "2026-12-19", "titel": "Integral und Bestand" },
+        { "datum": "2026-12-20", "titel": "Der Hauptsatz" },
+        { "datum": "2026-12-21", "titel": "Flächen berechnen" }
+      ]
+    },
+    "Q1eA": {
+      "name": "Q1 erhöht",
+      "thema": "Integrale und Rotationskörper",
+      "tage": [
+        { "datum": "2026-12-19", "titel": "Obere Grenze gesucht" },
+        { "datum": "2026-12-20", "titel": "Rotationskörper" },
+        { "datum": "2026-12-21", "titel": "Bis ins Unendliche" }
+      ]
+    },
+    "Q2gA": {
+      "name": "Q2 grundlegend",
+      "thema": "Ortskurven und e-Funktionen",
+      "tage": [
+        { "datum": "2026-12-19", "titel": "Die Spur der Tiefpunkte" },
+        { "datum": "2026-12-20", "titel": "e-Funktionen ableiten" },
+        { "datum": "2026-12-21", "titel": "Ortskurven für Profis" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Berechne $\\int_0^3 2x \\,dx$.", "antwort": 9,
+      "erklaerung": "Eine Stammfunktion ist $x^2$. Also $3^2-0^2=9$." },
+    { "typ": "wahl", "frage": "Welche Funktion ist eine Stammfunktion von $f(x)=3x^2+4$?",
+      "optionen": ["$F(x)=x^3+4x$", "$F(x)=6x$", "$F(x)=x^3+4$", "$F(x)=3x^3+4x$"], "richtig": 0,
+      "erklaerung": "Probe durch Ableiten: $(x^3+4x)'=3x^2+4$." },
+    { "typ": "zahl", "frage": "Der Graph zeigt die Zuflussrate eines Tanks in m³ pro Stunde. Zu Beginn sind 10 m³ im Tank. Wie viel ist nach 6 Stunden darin?", "plot": { "x": [0, 7], "y": [-3, 5], "xname": "t", "yname": "m³/h", "graphen": [ { "punkte": [[0, 4], [3, 4], [6, -2]] } ], "flaeche": [0, 6] }, "antwort": 25, "einheit": "m³",
+      "erklaerung": "Bis $t=3$ kommen $3 \\cdot 4=12$ dazu, bis $t=5$ noch ein Dreieck mit 4. In der letzten Stunde fließt 1 ab. Zusammen: $10+12+4-1=25$." },
+    { "typ": "wahl", "frage": "Es gilt $\\int_0^4 f(x) \\,dx=0$, und $f$ ist nicht überall 0. Was folgt daraus?",
+      "optionen": ["Die Flächen über und unter der x-Achse sind in $[0;4]$ gleich groß", "$f$ hat in $[0;4]$ keine Nullstelle", "Es gibt keine Fläche zwischen Graph und x-Achse", "$f(4)=0$"], "richtig": 0,
+      "erklaerung": "Das Integral zählt Flächen unter der x-Achse negativ. Sie heben sich hier genau mit den Flächen darüber auf." },
+    { "typ": "zahl", "frage": "Bestimme $\\int_{-2}^2 x^3 \\,dx$ möglichst ohne zu rechnen.", "plot": { "x": [-2, 2], "y": [-8, 8], "graphen": [ { "poly": [0, 0, 0, 1] } ], "flaeche": [-2, 2] }, "antwort": 0,
+      "erklaerung": "Der Graph ist punktsymmetrisch zum Ursprung. Beide Flächen sind gleich groß, eine zählt negativ." }
+  ]
+}

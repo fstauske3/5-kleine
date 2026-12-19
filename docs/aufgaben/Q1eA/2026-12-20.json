@@ -1,0 +1,17 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Der Graph von $f$ rotiert zwischen $a$ und $b$ um die x-Achse. Wie berechnest du das Volumen?",
+      "optionen": ["$\\pi \\int_a^b (f(x))^2 \\,dx$", "$\\pi \\int_a^b f(x) \\,dx$", "$(\\pi \\int_a^b f(x) \\,dx)^2$", "$2\\pi \\int_a^b f(x) \\,dx$"], "richtig": 0,
+      "erklaerung": "Jede Scheibe ist ein Kreis mit Radius $f(x)$ und Flächeninhalt $\\pi (f(x))^2$. Das Integral summiert die Scheiben auf." },
+    { "typ": "wahl", "frage": "Welcher Körper entsteht, wenn $f(x)=2$ zwischen 0 und 5 um die x-Achse rotiert?",
+      "optionen": ["Zylinder mit Radius 2 und Höhe 5", "Zylinder mit Radius 5 und Höhe 2", "Kegel mit Radius 2 und Höhe 5", "Kugel mit Radius 2"], "richtig": 0,
+      "erklaerung": "Der Abstand zur x-Achse ist überall 2, das ist der Radius. Die Intervalllänge 5 ist die Höhe." },
+    { "typ": "zahl", "frage": "$f(x)=\\sqrt{x}$ rotiert zwischen 0 und 4 um die x-Achse. Das Volumen ist $V=k \\cdot \\pi$. Gib $k$ an.", "antwort": 8,
+      "erklaerung": "$V=\\pi \\int_0^4 x \\,dx=\\pi \\cdot [\\frac{1}{2}x^2]_0^4=8\\pi$" },
+    { "typ": "wahl", "frage": "$f(x)=x$ rotiert zwischen 0 und 3 um die x-Achse. Wie groß ist das Volumen?",
+      "optionen": ["$9\\pi$", "$27\\pi$", "$4,5\\pi$", "$3\\pi$"], "richtig": 0,
+      "erklaerung": "$V=\\pi \\int_0^3 x^2 \\,dx=\\pi \\cdot \\frac{27}{3}=9\\pi$. Mit $4,5\\pi$ wurde das Quadrieren vergessen." },
+    { "typ": "zahl", "frage": "Ein kegelförmiges Glas entsteht durch Rotation von $f(x)=\\frac{1}{2}x$ zwischen 0 und 6. Das Volumen ist $V=k \\cdot \\pi$. Gib $k$ an.", "plot": { "x": [0, 7], "y": [-1, 4], "graphen": [ { "poly": [0, 0.5] } ], "flaeche": [0, 6] }, "antwort": 18,
+      "erklaerung": "$V=\\pi \\int_0^6 \\frac{1}{4}x^2 \\,dx=\\pi \\cdot [\\frac{1}{12}x^3]_0^6=18\\pi$" }
+  ]
+}

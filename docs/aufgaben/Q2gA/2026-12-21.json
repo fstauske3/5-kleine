@@ -1,0 +1,18 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Die Schar $f_a(x)=(x-2a) \\cdot e^x$ hat ihre Tiefpunkte bei $x=2a-1$. Für welches $a$ liegt der Tiefpunkt bei $x=5$?", "antwort": 3,
+      "erklaerung": "$2a-1=5$ ergibt $2a=6$, also $a=3$." },
+    { "typ": "wahl", "frage": "Die Tiefpunkte einer Schar sind $T(a-1|-e^{a-1})$. Wie lautet die Ortskurve?",
+      "optionen": ["$y=-e^x$", "$y=-e^{x-1}$", "$y=-e^{x+1}$", "$y=e^x$"], "richtig": 0,
+      "erklaerung": "Aus $x=a-1$ folgt $a=x+1$. Eingesetzt: $y=-e^{(x+1)-1}=-e^x$." },
+    { "typ": "wahl", "frage": "Für $f_t(x)=x^3-3tx^2$ mit $t>0$ ist $T(2t|-4t^3)$ der Tiefpunkt. Welche Ortskurve gehört dazu?",
+      "optionen": ["$y=-\\frac{1}{2}x^3$", "$y=-4x^3$", "$y=-2x^3$", "$y=-\\frac{1}{8}x^3$"], "richtig": 0,
+      "erklaerung": "$t=\\frac{x}{2}$ einsetzen: $-4 \\cdot \\frac{x^3}{8}=-\\frac{1}{2}x^3$." },
+    { "typ": "wahl", "frage": "Für die Tiefpunkte einer Schar gilt $x=2t$, und es ist $t>0$. Für welche $x$ gilt dann die Ortskurve?",
+      "optionen": ["Nur für $x>0$", "Für alle $x$", "Nur für $x>2$", "Nur für $x<0$"], "richtig": 0,
+      "erklaerung": "Ist $t$ positiv, dann ist auch $x=2t$ positiv. Die Ortskurve ist nur dieser Teil des Graphen." },
+    { "typ": "wahl", "frage": "Warum kommt in der Gleichung der Ortskurve kein $t$ mehr vor?",
+      "optionen": ["Weil $t$ durch einen Ausdruck mit $x$ ersetzt wurde", "Weil man $t=0$ setzt", "Weil $t$ beim Ableiten wegfällt", "Weil alle Kurven denselben Tiefpunkt haben"], "richtig": 0,
+      "erklaerung": "Wie bei einer Spur im Schnee: Man sieht die ganze Bahn, aber nicht mehr, welcher Punkt zu welchem $t$ gehört." }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Multipliziere aus: $(2+h)^2$",
+      "optionen": ["$4+4h+h^2$", "$4+h^2$", "$4+2h+h^2$", "$2+4h+h^2$"], "richtig": 0,
+      "erklaerung": "Erste binomische Formel: $2^2+2 \\cdot 2 \\cdot h+h^2$. Den mittleren Teil vergisst man leicht." },
+    { "typ": "wahl", "frage": "Warum darf man in $\\frac{(3+h)^2-9}{h}$ nicht sofort $h=0$ einsetzen?",
+      "optionen": ["Weil man dann durch 0 teilen würde", "Weil $h$ immer größer als 1 ist", "Weil das Ergebnis negativ wäre", "Weil $h$ eine feste Zahl ist"], "richtig": 0,
+      "erklaerung": "Das $h$ muss erst aus dem Nenner verschwinden. Nach dem Kürzen bleibt $6+h$, und dann geht $h \\to 0$ problemlos." },
+    { "typ": "zahl", "frage": "Für $f(x)=x^2$ an der Stelle 4 vereinfacht sich der Differenzenquotient zu $8+h$. Welchem Wert nähert er sich für $h \\to 0$?", "antwort": 8,
+      "erklaerung": "Wird $h$ immer kleiner, bleibt nur die 8 übrig. Das ist die momentane Änderungsrate an der Stelle 4." },
+    { "typ": "zahl", "frage": "Bestimme mit der h-Methode die momentane Änderungsrate von $f(x)=3x^2$ an der Stelle 1.", "antwort": 6,
+      "erklaerung": "$\\frac{3(1+h)^2-3}{h}=\\frac{6h+3h^2}{h}=6+3h$. Für $h \\to 0$ ergibt sich 6." },
+    { "typ": "paare", "frage": "Was gehört zusammen?",
+      "paare": [["Steigung der Sekante", "mittlere Änderungsrate"], ["Steigung der Tangente", "momentane Änderungsrate"], ["$h \\to 0$", "Grenzwert bilden"], ["$f(b)-f(a)$", "Änderung der Funktionswerte"]],
+      "erklaerung": "Aus der Sekante wird die Tangente, wenn der zweite Punkt immer näher an den ersten rückt." }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Wo schneiden sich die Graphen von $f(x)=x^2$ und $g(x)=2x$?",
+      "optionen": ["Bei $x=0$ und $x=2$", "Nur bei $x=2$", "Bei $x=-2$ und $x=2$", "Bei $x=0$ und $x=4$"], "richtig": 0,
+      "erklaerung": "$x^2=2x$ führt auf $x(x-2)=0$. Wer durch $x$ teilt, verliert die Lösung 0." },
+    { "typ": "wahl", "frage": "Zwischen $a$ und $b$ verläuft $f$ oberhalb von $g$. Wie berechnest du die Fläche zwischen den Graphen?",
+      "optionen": ["$\\int_a^b (f(x)-g(x)) \\,dx$", "$\\int_a^b (g(x)-f(x)) \\,dx$", "$\\int_a^b (f(x)+g(x)) \\,dx$", "$\\int_a^b f(x) \\cdot g(x) \\,dx$"], "richtig": 0,
+      "erklaerung": "Obere Funktion minus untere Funktion. Das stimmt auch dann, wenn die Graphen unter der x-Achse liegen." },
+    { "typ": "zahl", "frage": "Berechne die gefärbte Fläche zwischen $g(x)=2x$ und $f(x)=x^2$. Du darfst einen Bruch eingeben.", "plot": { "x": [-1, 3], "y": [-1, 5], "graphen": [ { "poly": [0, 2] }, { "poly": [0, 0, 1] } ], "flaeche": [0, 2] }, "antwort": 1.3333333, "toleranz": 0.04, "loesung": "$\\frac{4}{3}$",
+      "erklaerung": "$\\int_0^2 (2x-x^2) \\,dx=[x^2-\\frac{1}{3}x^3]_0^2=4-\\frac{8}{3}=\\frac{4}{3}$" },
+    { "typ": "zahl", "frage": "Welche Fläche schließt $f(x)=4-x^2$ mit der x-Achse ein? Du darfst einen Bruch eingeben.", "plot": { "x": [-3, 3], "y": [-2, 5], "graphen": [ { "poly": [4, 0, -1] } ], "flaeche": [-2, 2] }, "antwort": 10.6666667, "toleranz": 0.07, "loesung": "$\\frac{32}{3}$",
+      "erklaerung": "Nullstellen sind $-2$ und $2$. $[4x-\\frac{1}{3}x^3]_{-2}^2=\\frac{16}{3}+\\frac{16}{3}=\\frac{32}{3} \\approx 10,67$" },
+    { "typ": "wahl", "frage": "In $[0;4]$ liegt der Graph von $f$ komplett unter der x-Achse, und es gilt $\\int_0^4 f(x) \\,dx=-8$. Wie groß ist die Fläche zwischen Graph und x-Achse?",
+      "optionen": ["8", "−8", "0", "16"], "richtig": 0,
+      "erklaerung": "Ein Flächeninhalt ist nie negativ. Man nimmt den Betrag des Integrals." }
+  ]
+}

@@ -1,0 +1,103 @@
+// Kleiner Formelsatz (TeX-Teilmenge -> MathML) und Funktionsgraphen. Keine externen Bibliotheken.
+// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{}
+"use strict";
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function tex(s) {
+  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±" };
+  let i = 0;
+  const mo = (z, a = "") => `<mo${a}>${esc(z)}</mo>`;
+  const arg = () => {
+    while (s[i] === " ") i++;
+    if (s[i] === "{") { i++; const g = gruppe("}"); i++; return `<mrow>${g}</mrow>`; }
+    return atom();
+  };
+  function atom() {
+    const c = s[i];
+    if (c === "{") return arg();
+    if (c === "\\") {
+      i++;
+      if (s[i] === ",") { i++; return '<mspace width="0.17em"></mspace>'; }
+      const n = /^[a-zA-Z]+/.exec(s.slice(i));
+      if (!n) throw new Error("Formel: " + s);
+      i += n[0].length;
+      switch (n[0]) {
+        case "frac": { const a = arg(), b = arg(); return `<mfrac>${a}${b}</mfrac>`; }
+        case "sqrt":
+          if (s[i] === "[") { i++; const g = gruppe("]"); i++; return `<mroot>${arg()}<mrow>${g}</mrow></mroot>`; }
+          return `<msqrt>${arg()}</msqrt>`;
+        case "int": return mo("∫", ' largeop="true"');
+        case "lim": return mo("lim", ' movablelimits="false"');
+        case "text": { const e = s.indexOf("}", i), t = s.slice(i + 1, e); i = e + 1; return `<mtext>${esc(t)}</mtext>`; }
+      }
+      const z = zeichen[n[0]];
+      if (!z) throw new Error("Unbekannter Befehl \\" + n[0]);
+      return z === "π" || z === "∞" ? `<mi>${z}</mi>` : mo(z);
+    }
+    const zahl = /^\d+(,\d+)?/.exec(s.slice(i));
+    if (zahl) { i += zahl[0].length; return `<mn>${zahl[0]}</mn>`; }
+    i++;
+    if (/[a-zA-Zα-ω]/.test(c)) return `<mi>${c}</mi>`;
+    if (c === "'") return mo("′");
+    return mo(c === "-" ? "−" : c, /[()[\]|]/.test(c) ? ' stretchy="false"' : "");
+  }
+  function gruppe(ende) {
+    let aus = "";
+    while (i < s.length && s[i] !== ende) {
+      if (s[i] === " ") { i++; continue; }
+      const start = i, basis = atom(), lim = s.startsWith("\\lim", start);
+      let tief, hoch;
+      while (s[i] === "_" || s[i] === "^") { if (s[i++] === "_") tief = arg(); else hoch = arg(); }
+      aus += lim && tief ? `<munder>${basis}${tief}</munder>`
+        : tief && hoch ? `<msubsup>${basis}${tief}${hoch}</msubsup>`
+        : tief ? `<msub>${basis}${tief}</msub>`
+        : hoch ? `<msup>${basis}${hoch}</msup>` : basis;
+    }
+    return aus;
+  }
+  const inhalt = gruppe();
+  return `<math><mrow displaystyle="true">${inhalt}</mrow></math>`;
+}
+
+// Text mit $Formeln$ zu sicherem HTML
+// Satzzeichen direkt nach einer Formel bleiben in derselben Zeile.
+const satz = t => String(t).split("$").map((x, k) => k % 2 ? tex(x) : esc(x)).join("")
+  .replace(/(<math>(?:(?!<\/math>).)*<\/math>)([.,:?!)]+)/g, '<span class="fest">$1$2</span>');
+
+// plot: {x:[von,bis], y:[von,bis], graphen:[{poly:[a0,a1,..], exp:k} | {punkte:[[x,y],..]}], flaeche:[von,bis], xname, yname}
+// flaeche färbt zwischen Graph 1 und Graph 2 (oder der x-Achse, wenn es nur einen gibt).
+function wert(g, x) {
+  if (g.punkte) {
+    const p = g.punkte, k = Math.max(1, p.findIndex(q => q[0] >= x));
+    const [a, b] = [p[k - 1], p[k]];
+    return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+  }
+  return g.poly.reduceRight((s, c) => s * x + c, 0) * Math.exp((g.exp || 0) * x);
+}
+function plot(p) {
+  const B = 340, H = 240, r = 26, [x0, x1] = p.x, [y0, y1] = p.y;
+  const X = x => r + (x - x0) / (x1 - x0) * (B - 2 * r), Y = y => H - r - (y - y0) / (y1 - y0) * (H - 2 * r);
+  const f2 = v => v.toFixed(1), farben = ["var(--link)", "var(--gelb-tief)"];
+  const schritt = d => d <= 10 ? 1 : d <= 20 ? 2 : d <= 50 ? 5 : 10;
+  const sx = schritt(x1 - x0), sy = schritt(y1 - y0);
+  let s = "";
+  for (let x = Math.ceil(x0 / sx) * sx; x <= x1; x += sx) s += `<path d="M${X(x)} ${r}V${H - r}" stroke="var(--linie)"/>` + (x ? `<text x="${X(x)}" y="${Math.min(H - 8, Y(Math.max(y0, 0)) + 15)}" text-anchor="middle">${x}</text>` : "");
+  for (let y = Math.ceil(y0 / sy) * sy; y <= y1; y += sy) s += `<path d="M${r} ${Y(y)}H${B - r}" stroke="var(--linie)"/>` + (y ? `<text x="${X(Math.max(x0, 0)) - 6}" y="${Y(y) + 4}" text-anchor="end">${y}</text>` : "");
+  const reihe = (g, a, b) => Array.from({ length: 121 }, (_, k) => a + (b - a) * k / 120).map(x => [x, wert(g, x)]);
+  if (p.flaeche) {
+    const [a, b] = p.flaeche, oben = reihe(p.graphen[0], a, b);
+    const unten = p.graphen[1] ? reihe(p.graphen[1], a, b).reverse() : [[b, 0], [a, 0]];
+    s += `<polygon points="${[...oben, ...unten].map(q => f2(X(q[0])) + "," + f2(Y(q[1]))).join(" ")}" fill="var(--gelb)" opacity=".45"/>`;
+  }
+  s += `<path d="M${r} ${Y(0)}H${B - r + 8}M${X(0)} ${H - r}V${r - 8}" stroke="var(--ink)" stroke-width="1.6"/>`;
+  p.graphen.forEach((g, k) => {
+    const a = g.punkte ? g.punkte[0][0] : x0, b = g.punkte ? g.punkte[g.punkte.length - 1][0] : x1;
+    const pts = g.punkte || reihe(g, a, b);
+    let d = "", an = false;
+    for (const [x, y] of pts) { const drin = y >= y0 - .01 && y <= y1 + .01; if (drin) d += (an ? "L" : "M") + f2(X(x)) + " " + f2(Y(y)); an = drin; }
+    s += `<path d="${d}" fill="none" stroke="${farben[k % 2]}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+  s += `<text x="${B - 4}" y="${Y(0) - 8}" text-anchor="end">${esc(p.xname || "x")}</text><text x="${X(0) + 8}" y="14">${esc(p.yname || "y")}</text>`;
+  return `<svg class="plot" viewBox="0 0 ${B} ${H}" role="img" aria-label="Graph zur Aufgabe">${s}</svg>`;
+}
