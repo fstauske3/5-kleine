@@ -17,7 +17,7 @@ function spieleNoten(ctx, name, ab = ctx.currentTime) {
     o.type = "triangle";
     o.frequency.value = hz;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(laut * .5, t + .012);
+    g.gain.linearRampToValueAtTime(laut, t + .012);
     g.gain.exponentialRampToValueAtTime(.0005, t + dauer);
     o.connect(g).connect(ctx.destination);
     o.start(t);
@@ -25,13 +25,17 @@ function spieleNoten(ctx, name, ab = ctx.currentTime) {
   }
 }
 let tonAn = true, tonWerk = null;
-function klang(name) {
-  if (!tonAn) return;
-  try { // Ohne Ton läuft die App einfach weiter
-    tonWerk ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (tonWerk.state === "running") spieleNoten(tonWerk, name);
-    else tonWerk.resume().then(() => spieleNoten(tonWerk, name)).catch(() => {});
-  } catch { /* kein Ton möglich */ }
+// Schon beim ersten Antippen starten, damit der Lautsprecher wach ist, wenn der erste kurze Klang kommt.
+async function weckeTon() {
+  tonWerk ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (tonWerk.state !== "running") await tonWerk.resume();
+  return tonWerk;
 }
+function klang(name) { // Ohne Ton läuft die App einfach weiter
+  if (tonAn) weckeTon().then(w => spieleNoten(w, name)).catch(() => {});
+}
+document.addEventListener("click", () => { if (tonAn) weckeTon().catch(() => {}); }, true);
+// Nach einem App-Wechsel bleibt der Ton auf manchen Handys hängen: beim nächsten Antippen neu anfangen.
+document.addEventListener("visibilitychange", () => { if (document.hidden && tonWerk) { tonWerk.close().catch(() => {}); tonWerk = null; } });
 const tonBild = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/>${tonAn ? '<path d="M15.500 9c1.600 1.800 1.600 4.200 0 6M18.200 6.500c3 3.200 3 7.800 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
 const tonKnopf = () => `<button class="ton" aria-label="${tonAn ? "Ton ausschalten" : "Ton einschalten"}">${tonBild()}</button>`;
