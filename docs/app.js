@@ -408,5 +408,13 @@ function uebung(aufgaben, { tag, set, hilfe }) {
 }
 
 start();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  const sw = navigator.serviceWorker;
+  let neueFassung = false;
+  // Neue Fassung der App: neu laden, aber nie mitten in einer Übung oder beim Nachsehen
+  const erneuere = () => { if (neueFassung && $(".reiter") && !document.querySelector("dialog")) { neueFassung = false; location.reload(); } };
+  if (sw.controller) sw.addEventListener("controllerchange", () => { neueFassung = true; erneuere(); });
+  app.addEventListener("click", () => setTimeout(erneuere));
+  sw.register("sw.js").then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+}
 }
