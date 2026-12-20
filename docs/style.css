@@ -92,9 +92,16 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .belohnung { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 8px 14px; min-height: 60px; border: 2px dashed #8d8d8d; border-radius: var(--rund); background: var(--papier); text-align: left; line-height: 1.2; }
 .belohnung .figur { width: 48px; flex: none; } .belohnung b, .belohnung .leise { display: block; }
 .schatten .figur { filter: brightness(0) opacity(.28); }
-.sockis .regal { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-.sockis .regal .karte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 12px 10px; text-align: center; line-height: 1.2; }
-.sockis .figur { width: 104px; margin: 0 auto; } .sockis .karte:disabled { border-style: dashed; border-color: #8d8d8d; opacity: 1; cursor: default; }
+.profil { display: grid; gap: 26px; padding: 22px 20px 28px; }
+.profil section { display: grid; gap: 10px; } .profil .code { justify-items: center; text-align: center; gap: 4px; }
+.profil .nummer { font-size: 42px; line-height: 1.2; letter-spacing: 3px; -webkit-user-select: all; user-select: all; }
+.profil .ergebnis { text-align: center; } .profil .ergebnis div { font-size: 17px; line-height: 1.2; }
+.letzte { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; padding: 0; text-align: center; font-size: 16px; }
+.letzte .punkt { display: grid; place-items: center; width: 38px; height: 36px; margin: 0 auto 4px; font-size: 20px; box-shadow: none; }
+.fortschritt { display: grid; gap: 7px; } .fortschritt .zeile { display: flex; justify-content: space-between; gap: 10px; } .fortschritt .balken { display: block; width: 100%; }
+.profil .regal { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.profil .regal .karte { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 12px 10px; text-align: center; line-height: 1.2; }
+.profil .regal .figur { width: 104px; margin: 0 auto; } .profil .karte:disabled { border-style: dashed; border-color: #8d8d8d; opacity: 1; cursor: default; }
 .jahre { display: flex; margin: 18px 20px 0; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); overflow: hidden; }
 .jahre button { flex: 1; min-height: 46px; border: 0; background: none; font-size: 22px; }
 .jahre button + button { border-left: 2px solid var(--ink); }
@@ -104,7 +111,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .bereiche { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 20px 0; }
 .bereiche button { flex: 1 1 auto; min-height: 46px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); }
 .bereiche button[aria-pressed=true] { background: var(--gelb); }
-.reiter { position: sticky; bottom: 0; z-index: 1; margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; padding-bottom: env(safe-area-inset-bottom); background: var(--papier); border-top: 2px solid var(--ink); }
+.reiter { position: sticky; bottom: 0; z-index: 1; margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); padding-bottom: env(safe-area-inset-bottom); background: var(--papier); border-top: 2px solid var(--ink); }
 .reiter button { display: grid; justify-items: center; gap: 1px; padding: 8px 0 7px; border: 0; background: none; font-size: 18px; line-height: 1.2; color: var(--leise); }
 .reiter button + button { border-left: 2px solid var(--ink); }
 .reiter svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

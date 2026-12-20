@@ -59,6 +59,7 @@ foreach ($auftrag in $auftraege) {
   }
 }
 foreach ($s in (Read-Json (Join-Path $ordner '..\sockis\index.json'))) {
+  if ($s.frei -and $s.name -and $s.farbe -match '^#[0-9a-f]{6}$') { continue } # anderes Shirt, für alle da
   $tag = [datetime]::MinValue
   if (-not [datetime]::TryParseExact($s.woche, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, 'None', [ref]$tag) -or $tag.DayOfWeek -ne 'Monday') { [void]$fehler.Add("Socki $($s.id): woche ist kein Montag") }
   if (-not $s.name -or -not (Test-Path (Join-Path $ordner "..\sockis\$($s.id).png"))) { [void]$fehler.Add("Socki $($s.id): Name oder Bild fehlt") }

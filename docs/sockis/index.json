@@ -1,3 +1,4 @@
 [
+  { "id": "rot", "name": "Roter Socki", "farbe": "#ff6f6f", "frei": true },
   { "id": "baustelle", "name": "Baustellen-Socki", "woche": "2026-12-21" }
 ]

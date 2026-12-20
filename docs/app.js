@@ -57,7 +57,7 @@ function zeigeLogin() {
   };
 }
 
-/* ---------- Startseite mit den Reitern Heute und Lernpfade ---------- */
+/* ---------- Startseite mit den Reitern Heute, Lernpfade und Profil ---------- */
 let reiter = "heute", jahrgang = null, bereich = null, gezeigt = "";
 async function start() {
   if (!code) return zeigeLogin();
@@ -69,15 +69,17 @@ async function start() {
   zeigeStart();
 }
 /* ---------- Sockis: Wer in einer Woche an allen 7 Tagen die 5 Kleinen macht, bekommt den Socki dieser Woche ---------- */
-const sockiBild = s => `sockis/${s.id}.png`;
+// farbe: klassischer Socki mit anderem Shirt, sonst ein gemaltes Bild. frei: ohne Wochenaufgabe für alle da
+const sockiBild = s => s.farbe || `sockis/${s.id}.png`;
 const sockiTage = s => stand.tage.filter(t => t >= s.woche && t <= plusTage(s.woche, 6)).length;
-const istFrei = s => sockiTage(s) >= 7;
+const istFrei = s => !!s.frei || sockiTage(s) >= 7;
 function zieheAn(id) {
   const s = sockis.find(s => s.id === id && istFrei(s));
   anzug = s ? esc(sockiBild(s)) : "";
 }
 const langesDatum = d => datum(d).toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 function sockiStatus(s, tag) {
+  if (s.frei) return "Für alle da";
   if (istFrei(s)) return "Freigeschaltet";
   const n = sockiTage(s), ende = plusTage(s.woche, 6);
   if (tag < s.woche) return `${s.woche === plusTage(tag, 1) ? "Ab morgen" : "Ab " + langesDatum(s.woche)}: 7 Tage mitmachen`;
@@ -86,25 +88,15 @@ function sockiStatus(s, tag) {
   return n + rest < 7 ? `${n} von 7 Tagen. Diese Woche reicht es leider nicht mehr.` : `${n} von 7 Tagen geschafft`;
 }
 function belohnung(tag) {
-  const bald = sockis.filter(s => plusTage(s.woche, 6) >= tag).sort((a, b) => a.woche.localeCompare(b.woche))[0];
-  if (!sockis.length) return "";
-  return `<button class="belohnung">${bald ? `<span class="${istFrei(bald) ? "" : "schatten"}">${figur("", esc(sockiBild(bald)))}</span><span><b>${esc(bald.name)}</b><span class="leise">${sockiStatus(bald, tag)}</span></span>` : "<span><b>Deine Sockis</b></span>"}</button>`;
+  const bald = sockis.filter(s => s.woche && plusTage(s.woche, 6) >= tag).sort((a, b) => a.woche.localeCompare(b.woche))[0];
+  if (!bald) return "";
+  return `<button class="belohnung"><span class="${istFrei(bald) ? "" : "schatten"}">${figur("", esc(sockiBild(bald)))}</span><span><b>${esc(bald.name)}</b><span class="leise">${sockiStatus(bald, tag)}</span></span></button>`;
 }
-function zeigeSockis() {
-  const d = document.createElement("dialog"), tag = heute();
-  d.className = "skript sockis";
-  const male = () => {
-    const karte = (id, name, status, bild, frei) => `<button class="karte" data-id="${esc(id)}" aria-pressed="${frei && (id ? anzug === bild : !anzug)}" ${frei ? "" : "disabled"}><span class="${frei ? "" : "schatten"}">${figur("", bild)}</span><b>${esc(name)}</b><span class="leise">${status}</span></button>`;
-    d.innerHTML = `<header><h2>Deine Sockis</h2><button aria-label="Schließen">✕</button></header>
-    <p>Mach eine Woche lang jeden Tag deine 5 Kleinen, von Montag bis Sonntag. Dann gehört dir der Socki dieser Woche.</p>
-    <div class="regal">${karte("", "Socki", "Von Anfang an dabei", "", true)}${sockis.filter(s => s.woche <= plusTage(tag, 7)).map(s => karte(s.id, s.name, sockiStatus(s, tag), esc(sockiBild(s)), istFrei(s))).join("")}</div>`;
-    $("header button", d).onclick = () => d.close();
-    $$(".regal .karte", d).forEach(k => k.onclick = () => { stand.socki = k.dataset.id; sichere(); zieheAn(stand.socki); male(); });
-  };
-  male();
-  document.body.append(d);
-  d.onclose = () => { d.remove(); zeigeStart(); };
-  d.showModal();
+// Alle Sockis zum Auswählen: freigeschaltete farbig, gesperrte als Schatten
+function regal() {
+  const tag = heute();
+  const karte = (id, name, status, skin, frei) => `<button class="karte" data-id="${esc(id)}" aria-pressed="${frei && anzug === skin}" ${frei ? "" : "disabled"}><span class="${frei ? "" : "schatten"}">${figur("", skin)}</span><b>${esc(name)}</b><span class="leise">${status}</span></button>`;
+  return karte("", "Socki", "Von Anfang an dabei", "", true) + sockis.filter(s => s.frei || s.woche <= plusTage(tag, 7)).map(s => karte(s.id, s.name, sockiStatus(s, tag), esc(sockiBild(s)), istFrei(s))).join("");
 }
 function zeigeGewinn(s) {
   klang("socki");
@@ -171,20 +163,20 @@ const prozent = s => Math.round(s.richtig / s.von * 100) + "\u202f%";
 
 const kopf = mitFigur => {
   const k = verzeichnis.kurse[KURS[code[0]]];
-  return `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><div class="rechts">${tonKnopf()}<button id="abmelden">Abmelden</button></div></div>
+  return `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><div class="rechts">${tonKnopf()}</div></div>
   <div class="reihe"><div><h1>${esc(k.name)}</h1><p><span class="marker">${esc(k.thema)}</span></p></div>${mitFigur ? figur() : ""}</div></header>`;
 };
 const leisteUnten = () => `<nav class="reiter" aria-label="Bereiche der App">${[
   ["heute", "Heute", '<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/>'],
-  ["pfade", "Lernpfade", '<circle cx="6" cy="19" r="2.600"/><circle cx="18" cy="5" r="2.600"/><path d="M9 19h7a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h7"/>']
+  ["pfade", "Lernpfade", '<circle cx="6" cy="19" r="2.600"/><circle cx="18" cy="5" r="2.600"/><path d="M9 19h7a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h7"/>'],
+  ["profil", "Profil", '<circle cx="12" cy="8" r="4.200"/><path d="M4 21c.500-5 3.500-7.500 8-7.500s7.500 2.500 8 7.500"/>']
 ].map(([id, name, bild]) => `<button data-r="${id}"${reiter === id ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${bild}</svg>${name}</button>`).join("")}</nav>`;
 
 function zeigeStart() {
   gezeigt = heute();
-  reiter === "heute" ? zeigeHeute() : zeigePfade();
+  ({ heute: zeigeHeute, pfade: zeigePfade, profil: zeigeProfil })[reiter]();
   scrollTo(0, 0);
   $$(".reiter button").forEach(b => b.onclick = () => { reiter = b.dataset.r; zeigeStart(); });
-  $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + code.slice(0, 4) + "-" + code.slice(4) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; jahrgang = bereich = null; schreib("5k-code", ""); zeigeLogin(); });
 }
 
 function zeigeHeute() {
@@ -200,10 +192,48 @@ function zeigeHeute() {
     : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>
   <ol class="woche" aria-label="Diese Woche">${woche}</ol>${belohnung(tag)}</main>${leisteUnten()}`;
   if ($("#los")) $("#los").onclick = () => lade(async () => { const t = heute(); uebung(await tagesKleine(t), { tag: t }); });
-  if ($(".belohnung")) $(".belohnung").onclick = zeigeSockis;
+  if ($(".belohnung")) $(".belohnung").onclick = () => { reiter = "profil"; zeigeStart(); $("#sockis").scrollIntoView(); };
   if ($("#weiter")) $("#weiter").onclick = () => { reiter = "pfade"; zeigeStart(); };
   // Heute und morgen schon laden, damit es unterwegs auch ohne Netz klappt
   if (navigator.serviceWorker?.controller) [tag, plusTage(tag, 1)].forEach(t => tagesKleine(t).catch(() => {}));
+}
+
+/* ---------- Profil: Code, Statistik, Sockis, Abmelden ---------- */
+function laengsteSerie() {
+  let best = 0, n = 0, vor = null;
+  for (const t of [...new Set(stand.tage)].map(tagNummer).sort((a, b) => a - b)) { n = t - 1 === vor ? n + 1 : 1; vor = t; best = Math.max(best, n); }
+  return best;
+}
+const mitStrich = c => c.slice(0, 4) + "-" + c.slice(4);
+function zeigeProfil() {
+  const tage = Object.keys(stand.taeglich).sort(), alle = { richtig: 0, von: 0 };
+  for (const t of tage) { alle.richtig += stand.taeglich[t].richtig; alle.von += stand.taeglich[t].von; }
+  const eigener = KURS[code[0]], pfade = [];
+  for (const kurs of PFADE[eigener]) for (const b of new Set(bausteineVon(kurs).map(x => x.bereich))) {
+    const liste = bausteineVon(kurs).filter(x => x.bereich === b), fertig = liste.map(x => stand.sets["skript/" + x.id]).filter(Boolean);
+    const summe = fertig.reduce((s, x) => ({ richtig: s.richtig + x.richtig, von: s.von + x.von }), { richtig: 0, von: 0 });
+    pfade.push({ kurs, b, n: fertig.length, von: liste.length, quote: fertig.length ? prozent(summe) : "" });
+  }
+  app.innerHTML = `${kopf(true)}<main class="profil">
+  <section class="zettel code"><h2>Dein Login-Code</h2><p class="nummer">${mitStrich(code)}</p><p class="leise">Schreib ihn dir auf. Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.</p></section>
+  <section><h2>Deine 5 Kleinen</h2>
+    <div class="ergebnis"><div><b>${alle.von ? prozent(alle) : "–"}</b>auf Anhieb</div><div><b>${new Set(stand.tage).size}</b>${new Set(stand.tage).size === 1 ? "Tag" : "Tage"} geübt</div><div><b>${laengsteSerie()}</b>längste Serie</div></div>
+    ${tage.length ? `<p class="leise">${alle.richtig} von ${alle.von} Aufgaben auf Anhieb richtig. Deine letzten Tage:</p><ol class="letzte">${tage.slice(-7).map(t => `<li><span class="punkt" ${kreis(stand.taeglich[t])}>${stand.taeglich[t].richtig}</span>${datum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</li>`).join("")}</ol>` : `<p class="leise">Sobald du deine ersten 5 Kleinen gemacht hast, siehst du hier deine Quote.</p>`}</section>
+  <section><h2>Deine Lernpfade</h2>${pfade.map((p, i) => `<button class="karte fortschritt" data-i="${i}"><span class="zeile"><b>${p.kurs.slice(0, 2)}: ${esc(p.b)}</b><span>${p.n} von ${p.von}</span></span><span class="balken"><i style="width:${p.n / p.von * 100}%"></i></span>${p.n ? `<span class="leise">${p.quote} der Aufgaben auf Anhieb richtig</span>` : ""}</button>`).join("")}</section>
+  <section id="sockis"><h2>Dein Socki</h2><p class="leise">Mach eine Woche lang jeden Tag deine 5 Kleinen, von Montag bis Sonntag. Dann gehört dir der Socki dieser Woche.</p><div class="regal"></div></section>
+  <button class="knopf hell" id="abmelden">Abmelden</button></main>${leisteUnten()}`;
+  const male = () => {
+    $(".regal").innerHTML = regal();
+    $$(".regal .karte").forEach(k => k.onclick = () => {
+      stand.socki = k.dataset.id; sichere(); zieheAn(stand.socki);
+      $(".kopf .figur").outerHTML = figur("jubel");
+      male();
+      $$(".regal .karte").find(x => x.dataset.id === stand.socki).focus({ preventScroll: true });
+    });
+  };
+  male();
+  $$(".fortschritt").forEach(k => k.onclick = () => { const p = pfade[k.dataset.i]; jahrgang = p.kurs; bereich = p.b; reiter = "pfade"; zeigeStart(); });
+  $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + mitStrich(code) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; jahrgang = bereich = null; schreib("5k-code", ""); zeigeLogin(); });
 }
 
 // Skriptseiten und Videos zu einem Baustein, auch während einer Übung
@@ -234,13 +264,14 @@ function zeigeSkript(b, danach) {
   d.showModal();
 }
 
+// Nur die Bausteine zum Skript, je Nummer einer. Die Tages-Sets gibt es allein in den 5 Kleinen.
+// Die eA-Themen sieht der grundlegende Q1-Kurs nicht.
+const bausteineVon = kurs => (verzeichnis.bausteine?.[kurs.slice(0, 2)] || []).filter(b => !b.ea || KURS[code[0]] !== "Q1gA");
 function zeigePfade() {
   const eigener = KURS[code[0]], jahre = PFADE[eigener];
   if (!jahre.includes(jahrgang)) jahrgang = eigener;
   const kurs = jahrgang;
-  // Nur die Bausteine zum Skript, je Nummer einer. Die Tages-Sets gibt es allein in den 5 Kleinen.
-  // Die eA-Themen sieht der grundlegende Q1-Kurs nicht.
-  const skript = (verzeichnis.bausteine?.[kurs.slice(0, 2)] || []).filter(b => !b.ea || eigener !== "Q1gA");
+  const skript = bausteineVon(kurs);
   const bereiche = [...new Set(skript.map(b => b.bereich))];
   if (!bereiche.includes(bereich)) bereich = bereiche[0];
   const versatz = [0, 46, 78, 46, 0, 46, 78];
