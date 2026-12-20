@@ -177,10 +177,10 @@ const leisteUnten = () => `<nav class="reiter" aria-label="Bereiche der App">${[
   ["pfade", "Lernpfade", '<circle cx="6" cy="19" r="2.600"/><circle cx="18" cy="5" r="2.600"/><path d="M9 19h7a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h7"/>']
 ].map(([id, name, bild]) => `<button data-r="${id}"${reiter === id ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${bild}</svg>${name}</button>`).join("")}</nav>`;
 
-function zeigeStart(alleZeigen = false) {
+function zeigeStart() {
   gezeigt = heute();
-  reiter === "heute" ? zeigeHeute() : zeigePfade(alleZeigen);
-  if (!alleZeigen) scrollTo(0, 0);
+  reiter === "heute" ? zeigeHeute() : zeigePfade();
+  scrollTo(0, 0);
   $$(".reiter button").forEach(b => b.onclick = () => { reiter = b.dataset.r; zeigeStart(); });
   $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + code.slice(0, 4) + "-" + code.slice(4) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; jahrgang = bereich = null; schreib("5k-code", ""); zeigeLogin(); });
 }
@@ -231,41 +231,30 @@ function zeigeSkript(b) {
   d.showModal();
 }
 
-function zeigePfade(alleZeigen) {
-  const tag = heute(), gestern = plusTage(tag, -1);
+function zeigePfade() {
   const eigener = KURS[code[0]], jahre = PFADE[eigener];
   if (!jahre.includes(jahrgang)) jahrgang = eigener;
   const kurs = jahrgang;
-  // Ergebnisse aus früheren Jahrgängen stehen mit Kurs im Namen, weil sich die Daten überschneiden.
-  const name = d => kurs === eigener ? d : kurs + "/" + d;
-  // Das Set von heute steckt in den 5 Kleinen und kommt erst morgen in den Lernpfad.
-  const offen = setsBis(tag, kurs).filter(t => t.pfad !== false && (t.datum < tag || stand.sets[name(t.datum)])).reverse();
-  // Bausteine zum Skript: je Nummer einer. Die eA-Themen sieht der grundlegende Q1-Kurs nicht.
+  // Nur die Bausteine zum Skript, je Nummer einer. Die Tages-Sets gibt es allein in den 5 Kleinen.
+  // Die eA-Themen sieht der grundlegende Q1-Kurs nicht.
   const skript = (verzeichnis.bausteine?.[kurs.slice(0, 2)] || []).filter(b => !b.ea || eigener !== "Q1gA");
-  const bereiche = [...new Set([...offen.map(t => t.bereich), ...skript.map(b => b.bereich)])];
+  const bereiche = [...new Set(skript.map(b => b.bereich))];
   if (!bereiche.includes(bereich)) bereich = bereiche[0];
-  const alle = offen.filter(t => t.bereich === bereich), tage = alleZeigen ? alle : alle.slice(0, 7);
   const versatz = [0, 46, 78, 46, 0, 46, 78];
-  const tagname = d => d === tag ? "Heute" : d === gestern ? "Gestern" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-  const punkte = [
-    ...skript.filter(b => b.bereich === bereich).map(b => ({ b, set: "skript/" + b.id, datei: `skript/${b.id}.json`, titel: (b.nr ? b.nr + ": " : "") + b.titel, unter: b.anzahl + " Aufgaben" })),
-    ...tage.map(t => ({ set: name(t.datum), datei: pfad(t.datum, kurs), titel: t.titel, unter: tagname(t.datum) }))
-  ];
+  const punkte = skript.filter(b => b.bereich === bereich).map(b => ({ b, set: "skript/" + b.id, datei: `skript/${b.id}.json`, titel: (b.nr ? b.nr + ": " : "") + b.titel, unter: b.anzahl + " Aufgaben" }));
   app.innerHTML = `${kopf(true)}${jahre.length > 1 ? `<div class="jahre" role="group" aria-label="Jahrgang">${jahre.map(j => `<button aria-pressed="${j === kurs}">${j.slice(0, 2)}</button>`).join("")}</div>` : ""}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b)}</button>`).join("")}</div>
   <ul class="pfad">${punkte.map((p, i) => { const s = stand.sets[p.set]; return `<li style="--v:${versatz[i % 7]}">
-    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${i}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b?.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span>${p.b ? `<button class="nachsehen" data-k="${i}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button>` : ""}</div></li>`; }).join("")}</ul>
-  ${tage.length < alle.length ? '<button class="aeltere">Ältere Tage anzeigen</button>' : ""}
-  <div class="mix">${offen.length + skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen${jahre.length > 1 ? " von " + kurs.slice(0, 2) : ""}</p>` : "<p>Morgen kommt hier dein erstes Set dazu.</p>"}</div>${leisteUnten()}`;
+    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${i}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span><button class="nachsehen" data-k="${i}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button></div></li>`; }).join("")}</ul>
+  <div class="mix">${skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen${jahre.length > 1 ? " von " + kurs.slice(0, 2) : ""}</p>` : "<p>Hier gibt es noch keine Bausteine.</p>"}</div>${leisteUnten()}`;
   $$(".jahre button").forEach((b, i) => b.onclick = () => { jahrgang = jahre[i]; zeigeStart(); });
   $$(".bereiche button").forEach((b, i) => b.onclick = () => { bereich = bereiche[i]; zeigeStart(); });
-  if ($(".aeltere")) $(".aeltere").onclick = () => zeigeStart(true);
   $$("button.punkt").forEach((k, i) => k.onclick = () => lade(async () => uebung((await hole(punkte[i].datei)).aufgaben, { set: punkte[i].set, hilfe: punkte[i].b })));
   $$(".nachsehen").forEach(k => k.onclick = () => zeigeSkript(punkte[k.dataset.k].b));
-  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix([...offen.map(t => pfad(t.datum, kurs)), ...skript.map(b => `skript/${b.id}.json`)]), {}));
+  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(skript.map(b => `skript/${b.id}.json`)), {}));
 }
 // Bleibt die App über Nacht offen, gibt es beim nächsten Hinsehen die neuen Aufgaben.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && code && $(".reiter") && gezeigt !== heute()) start(); });
-// Fünf Aufgaben aus möglichst verschiedenen Tagen. Tage, die offline fehlen, werden übersprungen.
+// Fünf Aufgaben aus möglichst verschiedenen Bausteinen. Dateien, die offline fehlen, werden übersprungen.
 async function mix(pfade) {
   const aus = [], proTag = Math.ceil(5 / pfade.length);
   for (const p of mische(pfade)) {

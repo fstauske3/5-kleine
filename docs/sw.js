@@ -1,5 +1,5 @@
 // Erst Netz, dann Zwischenspeicher: online immer aktuell, offline mit dem zuletzt geladenen Stand.
-const SPEICHER = "5-kleine-v4";
+const SPEICHER = "5-kleine-v5";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(["./", "style.css", "mathe.js", "figur.js", "app.js", "icon.svg", "schrift/patrick-hand.woff2"])));
   self.skipWaiting();
