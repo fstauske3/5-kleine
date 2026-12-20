@@ -1,0 +1,17 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "skript": "f8", "frage": "Gegeben ist $f(x)=(2x+1) \\cdot e^x$. Berechne $f'(0)$.", "antwort": 3,
+      "erklaerung": "Produktregel: $f'(x)=2 \\cdot e^x+(2x+1) \\cdot e^x=(2x+3) \\cdot e^x$. Mit $e^0=1$ ergibt sich $f'(0)=3$." },
+    { "typ": "paare", "skript": "f8", "frage": "Finde zu jeder Funktion die Ableitung.",
+      "paare": [["$(x+1) \\cdot e^x$", "$(x+2) \\cdot e^x$"], ["$(x-2) \\cdot e^x$", "$(x-1) \\cdot e^x$"], ["$x^2 \\cdot e^x$", "$(x^2+2x) \\cdot e^x$"], ["$e^x-x$", "$e^x-1$"]],
+      "erklaerung": "Bei den Produkten leitest du den ersten Faktor ab, addierst ihn zum ursprünglichen Faktor und klammerst $e^x$ aus. Bei der Differenz leitest du beide Teile einzeln ab." },
+    { "typ": "wahl", "skript": "f6", "frage": "Für $f(x)=(3-x) \\cdot e^x$ gilt $f'(x)=(2-x) \\cdot e^x$. Was folgt daraus?",
+      "optionen": ["$f$ hat einen Hochpunkt bei $x=2$", "$f$ hat einen Tiefpunkt bei $x=2$", "$f$ hat einen Hochpunkt bei $x=3$", "$f$ hat keinen Extrempunkt"], "richtig": 0,
+      "erklaerung": "$f'(x)=0$ gilt nur für $x=2$. Links davon ist $2-x$ positiv, rechts negativ. Der Graph steigt also erst und fällt dann." },
+    { "typ": "wahl", "skript": "s3", "frage": "Die Tiefpunkte der Schar $f_t(x)=x^2-2tx+t^2+t$ liegen bei $x=t$. Wie lautet die Ortskurve der Tiefpunkte?",
+      "optionen": ["$y=x$", "$y=x^2+x$", "$y=-x$", "$y=2x$"], "richtig": 0,
+      "erklaerung": "$f_t(t)=t^2-2t^2+t^2+t=t$. Die Tiefpunkte sind $T(t|t)$, und mit $t=x$ folgt $y=x$." },
+    { "typ": "zahl", "skript": "s3", "frage": "Gegeben ist die Schar $f_t(x)=e^x-t \\cdot x$. Für welches $t$ liegt der Tiefpunkt bei $x=0$?", "antwort": 1,
+      "erklaerung": "$f_t'(x)=e^x-t$. An der Stelle 0 muss $e^0-t=0$ gelten, also $t=1$." }
+  ]
+}

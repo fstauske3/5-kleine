@@ -1,0 +1,17 @@
+{
+  "aufgaben": [
+    { "typ": "reihenfolge", "skript": "i7", "frage": "$f(x)=x^2$ rotiert zwischen 0 und 2 um die x-Achse. Bringe die Schritte der Volumenberechnung in die richtige Reihenfolge.",
+      "schritte": ["$\\pi \\int_0^2 (x^2)^2 \\,dx$", "$\\pi \\int_0^2 x^4 \\,dx$", "$\\pi \\cdot [\\frac{1}{5}x^5]_0^2$", "$\\frac{32}{5}\\pi$"],
+      "erklaerung": "Erst den Radius $f(x)$ quadrieren und vereinfachen, dann die Stammfunktion bilden und die Grenzen einsetzen." },
+    { "typ": "zahl", "skript": "i3", "frage": "Bestimme $b>2$ so, dass $\\int_2^b (2x-1) \\,dx=10$ gilt.", "antwort": 4,
+      "erklaerung": "$[x^2-x]_2^b=b^2-b-2=10$, also $b^2-b-12=0$. Die Lösungen sind 4 und $-3$, und wegen $b>2$ ist $b=4$." },
+    { "typ": "wahl", "skript": "i6", "frage": "Was gilt für $\\int_1^{\\infty} \\frac{1}{\\sqrt{x}} \\,dx$?",
+      "optionen": ["Das Integral wird unendlich groß", "Der Wert ist 2", "Der Wert ist 0", "Der Wert ist 1"], "richtig": 0,
+      "erklaerung": "$[2\\sqrt{x}]_1^b=2\\sqrt{b}-2$ wächst für $b \\to \\infty$ über jede Grenze. Dass $\\frac{1}{\\sqrt{x}}$ gegen 0 geht, reicht nicht aus." },
+    { "typ": "zahl", "skript": "i6", "frage": "Berechne $\\int_3^{\\infty} \\frac{18}{x^3} \\,dx$.", "antwort": 1,
+      "erklaerung": "$[-\\frac{9}{x^2}]_3^b=-\\frac{9}{b^2}+1$. Für $b \\to \\infty$ bleibt 1." },
+    { "typ": "wahl", "skript": "i7", "frage": "$f(x)=\\sqrt{x+1}$ rotiert zwischen 0 und 3 um die x-Achse. Wie groß ist das Volumen?",
+      "optionen": ["$7,5\\pi$", "$4,5\\pi$", "$\\frac{14}{3}\\pi$", "$12\\pi$"], "richtig": 0,
+      "erklaerung": "$V=\\pi \\int_0^3 (x+1) \\,dx=\\pi \\cdot [\\frac{1}{2}x^2+x]_0^3=7,5\\pi$. Beim Quadrieren fällt die Wurzel weg, die $+1$ bleibt." }
+  ]
+}

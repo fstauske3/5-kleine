@@ -70,7 +70,8 @@
         { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Wie schnell ändert es sich?" },
         { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Mittlere Änderungsrate" },
         { "datum": "2026-12-20", "bereich": "Analysis", "titel": "h gegen 0" },
-        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Vom Mittel zum Moment" }
+        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Vom Mittel zum Moment" },
+        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Sekante und Tangente" }
       ]
     },
     "Q1gA": {
@@ -86,7 +87,8 @@
         { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Flächen und Stammfunktionen" },
         { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Integral und Bestand" },
         { "datum": "2026-12-20", "bereich": "Analysis", "titel": "Der Hauptsatz" },
-        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Flächen berechnen" }
+        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Flächen berechnen" },
+        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Integrale sicher anwenden" }
       ]
     },
     "Q1eA": {
@@ -106,7 +108,8 @@
         { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Grenzen und Körper" },
         { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Obere Grenze gesucht" },
         { "datum": "2026-12-20", "bereich": "Analysis", "titel": "Rotationskörper" },
-        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Bis ins Unendliche" }
+        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Bis ins Unendliche" },
+        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Grenzwerte und Volumen" }
       ]
     },
     "Q2gA": {
@@ -116,7 +119,8 @@
         { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Scharen und e-Funktionen" },
         { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Die Spur der Tiefpunkte" },
         { "datum": "2026-12-20", "bereich": "Analysis", "titel": "e-Funktionen ableiten" },
-        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Ortskurven für Profis" }
+        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Ortskurven für Profis" },
+        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Extrempunkte und Ortskurven" }
       ]
     }
   }
