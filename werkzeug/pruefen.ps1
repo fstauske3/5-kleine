@@ -4,7 +4,7 @@ $ordner = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\docs\aufgaben'))
 $fehler = New-Object Collections.ArrayList
 $script:anzahl = 0
 function Read-Json($p) { [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) | ConvertFrom-Json }
-$befehle = 'frac','sqrt','int','sum','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix'
+$befehle = 'frac','sqrt','int','sum','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix','binom','overline','cap','cup','sigma','mu','Omega'
 
 $index = Read-Json (Join-Path $ordner 'index.json')
 $auftraege = New-Object Collections.ArrayList

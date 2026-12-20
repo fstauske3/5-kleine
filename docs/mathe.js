@@ -1,11 +1,11 @@
 // Kleiner Formelsatz (TeX-Teilmenge -> MathML) und Funktionsgraphen. Keine externen Bibliotheken.
-// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \sum \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{} \circ \times \vec{u} \vektor{1;2;3} \matrix{1&2&5;0&1&3} (letzte Spalte = rechte Seite)
+// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \sum \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{} \circ \times \vec{u} \vektor{1;2;3} \matrix{1&2&5;0&1&3} (letzte Spalte = rechte Seite) \binom{n}{k} \overline{A} \cap \cup \sigma \mu \Omega
 "use strict";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function tex(s) {
-  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±", circ: "∘", times: "×" };
+  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±", circ: "∘", times: "×", cap: "∩", cup: "∪", sigma: "σ", mu: "μ", Omega: "Ω" };
   let i = 0;
   const mo = (z, a = "") => `<mo${a}>${esc(z)}</mo>`;
   const arg = () => {
@@ -28,6 +28,8 @@ function tex(s) {
           if (s[i] === "[") { i++; const g = gruppe("]"); i++; return `<mroot>${arg()}<mrow>${g}</mrow></mroot>`; }
           return `<msqrt>${arg()}</msqrt>`;
         case "vec": return `<mover accent="true">${arg()}<mo stretchy="true">→</mo></mover>`;
+        case "overline": return `<mover accent="true">${arg()}<mo stretchy="true">‾</mo></mover>`;
+        case "binom": { const a = arg(), b = arg(); return `<mtable class="binom"><mtr><mtd>${a}</mtd></mtr><mtr><mtd>${b}</mtd></mtr></mtable>`; }
         case "vektor": { // die Klammern zeichnet style.css, weil viele Handyschriften sie nicht strecken
           let z = "";
           do { i++; z += `<mtr><mtd>${gruppe(";}")}</mtd></mtr>`; } while (s[i] === ";");
@@ -51,7 +53,7 @@ function tex(s) {
       }
       const z = zeichen[n[0]];
       if (!z) throw new Error("Unbekannter Befehl \\" + n[0]);
-      return z === "π" || z === "∞" ? `<mi>${z}</mi>` : mo(z);
+      return /[π∞σμΩ]/.test(z) ? `<mi>${z}</mi>` : mo(z);
     }
     const zahl = /^\d+(,\d+)?/.exec(s.slice(i));
     if (zahl) { i += zahl[0].length; return `<mn>${zahl[0]}</mn>`; }
@@ -85,8 +87,11 @@ const satz = t => String(t).split("$").map((x, k) => k % 2 ? tex(x) : esc(x)).jo
   .replace(/(<math>(?:(?!<\/math>).)*<\/math>)([.,:?!)]+)/g, '<span class="fest">$1$2</span>');
 
 // plot: {x:[von,bis], y:[von,bis], graphen:[{poly:[a0,a1,..], exp:k} | {punkte:[[x,y],..]}], flaeche:[von,bis], xname, yname}
+// Statt punkte geht glocke:[mu,sigma] (Normalverteilung, Gipfel bei 1). ohney: ohne Zahlen an der y-Achse.
+// Eigene Darstellungen: tafel (Zeilen mit Formeln, erste Zeile und Spalte sind Köpfe), saeulen (Histogramm ab k = ab, farbig:[von,bis]), baum (zwei Stufen)
 // flaeche färbt zwischen Graph 1 und Graph 2 (oder der x-Achse, wenn es nur einen gibt).
 function wert(g, x) {
+  if (g.glocke) return Math.exp(-(((x - g.glocke[0]) / g.glocke[1]) ** 2) / 2);
   if (g.punkte) {
     const p = g.punkte, k = Math.max(1, p.findIndex(q => q[0] >= x));
     const [a, b] = [p[k - 1], p[k]];
@@ -113,7 +118,35 @@ function raum([a, b, c], name) {
   s += `<path d="M${z[0] - 6} ${z[1] - 6}l12 12m0 -12l-12 12" stroke="var(--gelb-tief)" stroke-width="3.5"/><text class="name" x="${z[0] + 16}" y="${z[1] - 4}">${esc(name)}</text>`;
   return `<svg class="plot raum" viewBox="0 0 340 240" role="img" aria-label="Schrägbild mit Punkt ${esc(name)}">${s}</svg>`;
 }
+// Tabelle, zum Beispiel Vierfeldertafel oder Wahrscheinlichkeitsverteilung. Ein Fragezeichen wird hervorgehoben.
+const tafel = z => `<table class="tafel">${z.map((r, i) => `<tr>${r.map((c, k) => { const art = i && k ? "td" : "th"; return `<${art}${c === "?" ? ' class="gesucht"' : ""}>${c === "" ? "" : satz("$" + c + "$")}</${art}>`; }).join("")}</tr>`).join("")}</table>`;
+// Histogramm: Säulen der Breite 1 um jeden Wert k
+function saeulen(p) {
+  const w = p.saeulen, ab = p.ab || 0, B = 340, H = 240, l = 46, u = 34, o = 30, st = Math.max(...w) > .3 ? .1 : .05, max = Math.ceil(Math.max(...w) / st - 1e-9) * st;
+  const b = (B - l - 26) / w.length, Y = v => H - u - v / max * (H - u - o);
+  let s = "";
+  for (let k = 1; k * st <= max + 1e-9; k++) s += `<path d="M${l} ${Y(k * st).toFixed(1)}H${B - 14}" stroke="var(--linie)"/><text x="${l - 6}" y="${(Y(k * st) + 5).toFixed(1)}" text-anchor="end">${(k * st).toFixed(2).replace(/0$/, "").replace(".", ",")}</text>`;
+  w.forEach((v, i) => {
+    const k = ab + i, an = p.farbig && k >= p.farbig[0] && k <= p.farbig[1];
+    s += `<rect x="${(l + i * b).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${b.toFixed(1)}" height="${(H - u - Y(v)).toFixed(1)}" fill="${an ? "var(--gelb)" : "var(--blau)"}" stroke="var(--ink)" stroke-width="1.6"/><text x="${(l + (i + .5) * b).toFixed(1)}" y="${H - u + 17}" text-anchor="middle">${k}</text>`;
+  });
+  s += `<path d="M${l} ${o - 14}V${H - u}H${B - 8}" fill="none" stroke="var(--ink)" stroke-width="1.8"/><text x="${B - 6}" y="${H - u + 17}" text-anchor="end">k</text><text x="${l + 6}" y="16">P(X=k)</text>`;
+  return `<svg class="plot" viewBox="0 0 ${B} ${H}" role="img" aria-label="Histogramm zur Aufgabe">${s}</svg>`;
+}
+// Baumdiagramm: namen [A, B], p [P(A), P(nicht A)], q [P_A(B), P_A(nicht B), P_nichtA(B), P_nichtA(nicht B)], und [vier Und-Wahrscheinlichkeiten]
+function baum(p) {
+  const [a, b] = p.namen, X = [20, 128, 236], y1 = [66, 186], y2 = [32, 94, 158, 220];
+  const name = (x, y, n, quer) => `<text class="name" x="${x}" y="${y + 7}" text-anchor="middle"${quer ? ' text-decoration="overline"' : ""}>${esc(n)}</text>`;
+  const ast = (x0, ya, x1, yb, t) => `<path d="M${x0} ${ya}L${x1} ${yb}" stroke="var(--ink)" stroke-width="1.8"/>${t === undefined || t === "" ? "" : `<text class="ast" x="${(x0 + x1) / 2}" y="${(ya + yb) / 2 + 5}" text-anchor="middle"${t === "?" ? ' font-weight="bold"' : ""}>${esc(t)}</text>`}`;
+  let s = y1.map((y, i) => ast(X[0], 126, X[1] - 16, y, p.p[i]) + name(X[1], y, a, i)).join("");
+  s += y2.map((y, i) => ast(X[1] + 16, y1[i >> 1], X[2] - 16, y, p.q[i]) + name(X[2], y, b, i % 2)).join("");
+  if (p.und) s += y2.map((y, i) => `<rect x="262" y="${y - 17}" width="68" height="34" rx="6" fill="${p.und[i] === "?" ? "var(--gelb)" : "none"}" stroke="var(--link)" stroke-width="1.8"/><text x="296" y="${y + 6}" text-anchor="middle">${esc(p.und[i])}</text>`).join("");
+  return `<svg class="plot baum" viewBox="0 0 340 252" role="img" aria-label="Baumdiagramm zur Aufgabe">${s}</svg>`;
+}
 function plot(p) {
+  if (p.tafel) return tafel(p.tafel);
+  if (p.saeulen) return saeulen(p);
+  if (p.baum) return baum(p.baum);
   if (p.raum) return raum(p.raum, p.name || "P");
   const B = 340, H = 240, r = 26, [x0, x1] = p.x, [y0, y1] = p.y;
   const X = x => r + (x - x0) / (x1 - x0) * (B - 2 * r), Y = y => H - r - (y - y0) / (y1 - y0) * (H - 2 * r);
@@ -122,7 +155,7 @@ function plot(p) {
   const sx = schritt(x1 - x0), sy = schritt(y1 - y0);
   let s = "";
   for (let x = Math.ceil(x0 / sx) * sx; x <= x1; x += sx) s += `<path d="M${X(x)} ${r}V${H - r}" stroke="var(--linie)"/>` + (x ? `<text x="${X(x)}" y="${Math.min(H - 8, Y(Math.max(y0, 0)) + 15)}" text-anchor="middle">${x}</text>` : "");
-  for (let y = Math.ceil(y0 / sy) * sy; y <= y1; y += sy) s += `<path d="M${r} ${Y(y)}H${B - r}" stroke="var(--linie)"/>` + (y ? `<text x="${X(Math.max(x0, 0)) - 6}" y="${Y(y) + 4}" text-anchor="end">${y}</text>` : "");
+  for (let y = Math.ceil(y0 / sy) * sy; y <= y1; y += sy) s += `<path d="M${r} ${Y(y)}H${B - r}" stroke="var(--linie)"/>` + (y && !p.ohney ? `<text x="${X(Math.max(x0, 0)) - 6}" y="${Y(y) + 4}" text-anchor="end">${y}</text>` : "");
   const reihe = (g, a, b) => Array.from({ length: 121 }, (_, k) => a + (b - a) * k / 120).map(x => [x, wert(g, x)]);
   if (p.flaeche) {
     const [a, b] = p.flaeche, oben = reihe(p.graphen[0], a, b);
