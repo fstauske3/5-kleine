@@ -172,7 +172,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .ende .figur { width: min(60vw, 240px); margin: 26px auto 0; }
 .ende .knopf { margin-top: 22px; }
 .ende .figur + .knopf { margin-top: 0; }
-.ergebnis { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--papier); border: 2px solid var(--ink); border-radius: var(--rund); }
+.ergebnis { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--papier); border: 2px solid var(--ink); border-radius: var(--rund); }
 .ergebnis div { padding: 12px 6px; font-size: 18px; }
 .ergebnis div + div { border-left: 2px solid var(--ink); }
 .ergebnis b { display: block; font-size: 34px; line-height: 1.15; }

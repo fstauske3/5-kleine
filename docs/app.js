@@ -18,7 +18,9 @@ const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
 let code = leseCode(lies("5k-code", "") || ""), stand, verzeichnis, sockis = [];
 // sets: Ergebnisse im Lernpfad, taeglich: Ergebnisse der 5 Kleinen, tage: Übungstage für die Serie
 tonAn = lies("5k-ton", true);
-const ladeStand = () => stand = { xp: 0, sets: {}, tage: [], taeglich: {}, ...lies("5k-stand-" + code, {}) };
+const ladeStand = () => stand = { sets: {}, tage: [], taeglich: {}, ...lies("5k-stand-" + code, {}) };
+// 1 XP je Aufgabe der 5 Kleinen, die auf Anhieb richtig war. Lernpfade und Mix zählen nicht.
+const xp = () => Object.values(stand.taeglich).reduce((s, t) => s + t.richtig, 0);
 const sichere = () => schreib("5k-stand-" + code, stand);
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -163,7 +165,7 @@ const prozent = s => Math.round(s.richtig / s.von * 100) + "\u202f%";
 
 const kopf = mitFigur => {
   const k = verzeichnis.kurse[KURS[code[0]]];
-  return `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><div class="rechts">${tonKnopf()}</div></div>
+  return `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Richtige Aufgaben in den 5 Kleinen">${stern}${xp()} XP</span></div><div class="rechts">${tonKnopf()}</div></div>
   <div class="reihe"><div><h1>${esc(k.name)}</h1><p><span class="marker">${esc(k.thema)}</span></p></div>${mitFigur ? figur() : ""}</div></header>`;
 };
 const leisteUnten = () => `<nav class="reiter" aria-label="Bereiche der App">${[
@@ -320,7 +322,7 @@ const alsText = v => String(Math.round(v * 1000) / 1000).replace(".", ",").repla
 // ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für den Mix. hilfe: Baustein mit Skript und Videos
 function uebung(aufgaben, { tag, set, hilfe }) {
   const schlange = aufgaben.map(a => ({ a, neu: true })), von = aufgaben.length;
-  let fertig = 0, richtig = 0, xp = 0, taste = null;
+  let fertig = 0, richtig = 0, taste = null;
 
   function weiter() {
     if (!schlange.length) return schluss();
@@ -340,7 +342,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       klang(ok ? "richtig" : "falsch");
       geprueft = true;
       schlange.shift();
-      if (ok) { fertig++; xp += neu ? 10 : 5; if (neu) richtig++; } else schlange.push({ a, neu: false });
+      if (ok) { fertig++; if (neu) richtig++; } else schlange.push({ a, neu: false });
       $(".balken i").style.width = fertig / von * 100 + "%";
       $$("button", feld).forEach(b => b.disabled = true);
       const f = $(".fuss");
@@ -432,13 +434,10 @@ function uebung(aufgaben, { tag, set, hilfe }) {
   function schluss() {
     taste = null;
     const perfekt = richtig === von;
-    if (perfekt) xp += 10;
     const schon = set && stand.sets[set];
-    if (schon) xp = Math.ceil(xp / 2); // Wiederholung bringt halbe Punkte
-    stand.xp += xp;
     if (set && (!schon || schon.richtig / schon.von < richtig / von)) stand.sets[set] = { richtig, von };
     const vorher = sockis.filter(istFrei);
-    if (tag) { // nur die 5 Kleinen des Tages zählen für die Serie
+    if (tag) { // nur die 5 Kleinen des Tages zählen für Serie und XP
       stand.taeglich[tag] = { richtig, von };
       if (!stand.tage.includes(tag)) stand.tage.push(tag);
     }
@@ -446,7 +445,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     const neu = sockis.find(s => istFrei(s) && !vorher.includes(s));
     klang(perfekt ? "perfekt" : richtig / von >= .6 ? "gut" : "weiter");
     app.innerHTML = `<div class="ende"><h1><span class="marker">${perfekt ? "Alles auf Anhieb!" : "Geschafft!"}</span></h1>${figur("jubel")}
-    <div class="ergebnis"><div><b>+${xp}</b>Punkte</div><div><b>${richtig}/${von}</b>auf Anhieb</div><div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div></div><button class="knopf">Fertig</button></div>`;
+    <div class="ergebnis">${tag ? `<div><b>+${richtig}</b>XP</div>` : ""}<div><b>${richtig}/${von}</b>auf Anhieb</div>${tag ? `<div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div>` : `<div><b>${prozent({ richtig, von })}</b>Quote</div>`}</div><button class="knopf">Fertig</button></div>`;
     $("button").onclick = () => neu ? zeigeGewinn(neu) : zeigeStart();
     scrollTo(0, 0);
   }
