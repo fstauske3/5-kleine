@@ -115,7 +115,8 @@ async function tagesKleine(tag) {
 
 // Von Rot (nichts richtig) bis Grün (alles richtig)
 const STUFEN = ["#ff8f8f", "#ffb07c", "#ffd071", "#fff06a", "#d2ef7b", "#8ce38a"];
-const kreis = s => `style="background:${STUFEN[Math.round(s.richtig / s.von * 5)]}"`;
+const kreis = s => `style="background:${STUFEN[Math.floor(s.richtig * 5 / s.von)]}"`;
+const prozent = s => Math.round(s.richtig / s.von * 100) + "\u202f%";
 
 const kopf = mitFigur => {
   const k = verzeichnis.kurse[KURS[code[0]]];
@@ -153,6 +154,34 @@ function zeigeHeute() {
   if (navigator.serviceWorker?.controller) [tag, plusTage(tag, 1)].forEach(t => tagesKleine(t).catch(() => {}));
 }
 
+const SKRIPTBEREICH = "Analytische Geometrie";
+// Skriptseiten und Videos zu einem Baustein, auch während einer Übung
+function zeigeSkript(b) {
+  const d = document.createElement("dialog");
+  d.className = "skript";
+  d.innerHTML = `<header><h2>${esc((b.nr ? b.nr + ": " : "") + b.titel)}</h2><button aria-label="Schließen">✕</button></header>
+  <p class="leise">Tippe auf die Seite, um sie zu vergrößern.</p>
+  ${b.seiten.map((s, i) => `<button class="blatt" aria-label="Skriptseite ${i + 1} vergrößern oder verkleinern"><img src="skript/${esc(s)}.jpg" alt="Skriptseite ${i + 1} zu ${esc(b.titel)}"></button>`).join("")}
+  ${b.videos ? `<h2>Videos</h2><p class="leise">Die Videos kommen von YouTube. Erst beim Antippen verbindet sich die App damit.</p>${b.videos.map(v => v.extern
+    ? `<a class="karte" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">▶ ${esc(v.titel)} <span class="leise">(öffnet YouTube)</span></a>`
+    : `<button class="karte film" data-v="${esc(v.id)}">▶ ${esc(v.titel)}</button>`).join("")}` : ""}
+  ${(b.links || []).map(l => `<a class="karte" href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.titel)}</a>`).join("")}`;
+  document.body.append(d);
+  d.onclose = () => d.remove();
+  $("header button", d).onclick = () => d.close();
+  $$(".blatt", d).forEach(k => k.onclick = e => {
+    const r = k.getBoundingClientRect(), x = e.detail ? (e.clientX - r.left + k.scrollLeft) / k.scrollWidth : 0, y = e.detail ? (e.clientY - r.top + k.scrollTop) / k.scrollHeight : 0;
+    if (k.classList.toggle("gross")) { k.scrollLeft = x * k.scrollWidth - k.clientWidth / 2; k.scrollTop = y * k.scrollHeight - k.clientHeight / 2; k.scrollIntoView({ block: "nearest" }); }
+  });
+  $$(".film", d).forEach(k => k.onclick = () => {
+    const v = k.dataset.v, f = document.createElement("div");
+    f.className = "video";
+    f.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0&playsinline=1" title="${esc(k.textContent)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">Bei YouTube öffnen</a>`;
+    k.replaceWith(f);
+  });
+  d.showModal();
+}
+
 function zeigePfade(alleZeigen) {
   const tag = heute(), gestern = plusTage(tag, -1);
   const eigener = KURS[code[0]], jahre = PFADE[eigener];
@@ -161,22 +190,29 @@ function zeigePfade(alleZeigen) {
   // Ergebnisse aus früheren Jahrgängen stehen mit Kurs im Namen, weil sich die Daten überschneiden.
   const name = d => kurs === eigener ? d : kurs + "/" + d;
   // Das Set von heute steckt in den 5 Kleinen und kommt erst morgen in den Lernpfad.
-  const offen = setsBis(tag, kurs).filter(t => t.datum < tag || stand.sets[name(t.datum)]).reverse();
-  const bereiche = [...new Set(offen.map(t => t.bereich))];
+  const offen = setsBis(tag, kurs).filter(t => t.pfad !== false && (t.datum < tag || stand.sets[name(t.datum)])).reverse();
+  // Bausteine zum Skript: je Nummer einer. Die eA-Themen sieht der grundlegende Q1-Kurs nicht.
+  const skript = (verzeichnis.bausteine?.[kurs.slice(0, 2)] || []).filter(b => !b.ea || eigener !== "Q1gA");
+  const bereiche = [...new Set([...offen.map(t => t.bereich), ...(skript.length ? [SKRIPTBEREICH] : [])])];
   if (!bereiche.includes(bereich)) bereich = bereiche[0];
   const alle = offen.filter(t => t.bereich === bereich), tage = alleZeigen ? alle : alle.slice(0, 7);
   const versatz = [0, 46, 78, 46, 0, 46, 78];
   const tagname = d => d === tag ? "Heute" : d === gestern ? "Gestern" : datum(d).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  const punkte = [
+    ...(bereich === SKRIPTBEREICH ? skript : []).map(b => ({ b, set: "skript/" + b.id, datei: `skript/${b.id}.json`, titel: (b.nr ? b.nr + ": " : "") + b.titel, unter: b.anzahl + " Aufgaben" })),
+    ...tage.map(t => ({ set: name(t.datum), datei: pfad(t.datum, kurs), titel: t.titel, unter: tagname(t.datum) }))
+  ];
   app.innerHTML = `${kopf(true)}${jahre.length > 1 ? `<div class="jahre" role="group" aria-label="Jahrgang">${jahre.map(j => `<button aria-pressed="${j === kurs}">${j.slice(0, 2)}</button>`).join("")}</div>` : ""}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b)}</button>`).join("")}</div>
-  <ul class="pfad">${tage.map((t, i) => { const s = stand.sets[name(t.datum)]; return `<li style="--v:${versatz[i % 7]}">
-    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-d="${esc(t.datum)}" aria-label="${esc(t.titel)}, ${s ? `${s.richtig} von ${s.von} richtig` : "noch nicht gemacht"}">${s ? s.richtig : ""}</button><div><b>${esc(t.titel)}</b><span class="leise">${tagname(t.datum)}</span></div></li>`; }).join("")}</ul>
+  <ul class="pfad">${punkte.map((p, i) => { const s = stand.sets[p.set]; return `<li style="--v:${versatz[i % 7]}">
+    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${i}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b?.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span>${p.b ? `<button class="nachsehen" data-k="${i}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button>` : ""}</div></li>`; }).join("")}</ul>
   ${tage.length < alle.length ? '<button class="aeltere">Ältere Tage anzeigen</button>' : ""}
-  <div class="mix">${offen.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen${jahre.length > 1 ? " von " + kurs.slice(0, 2) : ""}</p>` : "<p>Morgen kommt hier dein erstes Set dazu.</p>"}</div>${leisteUnten()}`;
+  <div class="mix">${offen.length + skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen${jahre.length > 1 ? " von " + kurs.slice(0, 2) : ""}</p>` : "<p>Morgen kommt hier dein erstes Set dazu.</p>"}</div>${leisteUnten()}`;
   $$(".jahre button").forEach((b, i) => b.onclick = () => { jahrgang = jahre[i]; zeigeStart(); });
   $$(".bereiche button").forEach((b, i) => b.onclick = () => { bereich = bereiche[i]; zeigeStart(); });
   if ($(".aeltere")) $(".aeltere").onclick = () => zeigeStart(true);
-  $$("button.punkt").forEach(b => b.onclick = () => lade(async () => uebung((await hole(pfad(b.dataset.d, kurs))).aufgaben, { set: name(b.dataset.d) })));
-  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(offen.map(t => pfad(t.datum, kurs))), {}));
+  $$("button.punkt").forEach((k, i) => k.onclick = () => lade(async () => uebung((await hole(punkte[i].datei)).aufgaben, { set: punkte[i].set, hilfe: punkte[i].b })));
+  $$(".nachsehen").forEach(k => k.onclick = () => zeigeSkript(punkte[k.dataset.k].b));
+  if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix([...offen.map(t => pfad(t.datum, kurs)), ...skript.map(b => `skript/${b.id}.json`)]), {}));
 }
 // Bleibt die App über Nacht offen, gibt es beim nächsten Hinsehen die neuen Aufgaben.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && code && $(".reiter") && gezeigt !== heute()) start(); });
@@ -209,8 +245,8 @@ function zahlAus(t) {
 }
 const alsText = v => String(Math.round(v * 1000) / 1000).replace(".", ",").replace("-", "−");
 
-// ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für den Mix
-function uebung(aufgaben, { tag, set }) {
+// ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für den Mix. hilfe: Baustein mit Skript und Videos
+function uebung(aufgaben, { tag, set, hilfe }) {
   const schlange = aufgaben.map(a => ({ a, neu: true })), von = aufgaben.length;
   let fertig = 0, richtig = 0, xp = 0, taste = null;
 
@@ -218,11 +254,12 @@ function uebung(aufgaben, { tag, set }) {
     if (!schlange.length) return schluss();
     const { a, neu } = schlange[0];
     let pruefe = null, geprueft = false;
-    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div></div>
+    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div>${hilfe ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}</div>
     <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Noch einmal, jetzt klappt es!</p>'}<div class="frage">${satz(a.frage)}</div>${a.plot ? plot(a.plot) : ""}<div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });
+    if (hilfe) $(".buch").onclick = () => zeigeSkript(hilfe);
     const feld = $(".feld"), knopf = $(".fuss .knopf");
     const bereit = f => { pruefe = f; knopf.disabled = !f; };
 
@@ -310,7 +347,7 @@ function uebung(aufgaben, { tag, set }) {
     const schon = set && stand.sets[set];
     if (schon) xp = Math.ceil(xp / 2); // Wiederholung bringt halbe Punkte
     stand.xp += xp;
-    if (set && (!schon || schon.richtig < richtig)) stand.sets[set] = { richtig, von };
+    if (set && (!schon || schon.richtig / schon.von < richtig / von)) stand.sets[set] = { richtig, von };
     if (tag) { // nur die 5 Kleinen des Tages zählen für die Serie
       stand.taeglich[tag] = { richtig, von };
       if (!stand.tage.includes(tag)) stand.tage.push(tag);

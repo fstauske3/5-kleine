@@ -1,0 +1,14 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was beschreibt ein Vektor?", "optionen": ["Eine Verschiebung, die überall starten kann","Einen festen Ort im Koordinatensystem","Nur die Länge einer Strecke","Eine Linie ohne Richtung"], "richtig": 0, "erklaerung": "Ein Punkt ist ein fester Ort. Ein Vektor ist ortsunabhängig und gibt an, wie weit du in jede Richtung gehst." },
+    { "typ": "wahl", "frage": "Welcher Vektor ist eingezeichnet?", "plot": {"pfeile":[[1,1,4,3,"v"]],"x":[-1,6],"y":[-1,5]}, "optionen": ["$\\vektor{3;2}$","$\\vektor{2;3}$","$\\vektor{4;3}$","$\\vektor{-3;-2}$"], "richtig": 0, "erklaerung": "Vom Anfang bis zur Spitze gehst du 3 nach rechts und 2 nach oben. Die Spitze selbst liegt bei $(4;3)$, das ist aber der Punkt und nicht der Vektor." },
+    { "typ": "zahl", "frage": "Lies den Vektor $\\vec{w}$ ab. Wie lautet seine $y$-Koordinate?", "plot": {"pfeile":[[2,5,-1,1,"w"]],"x":[-3,4],"y":[-1,6]}, "antwort": -4, "erklaerung": "Der Pfeil startet bei $y=5$ und endet bei $y=1$. Du gehst also 4 nach unten." },
+    { "typ": "zahl", "frage": "Berechne $Q=P+\\vec{v}$ mit $P(2;5)$ und $\\vec{v}=\\vektor{4;-3}$. Wie lautet die $y$-Koordinate von $Q$?", "antwort": 2, "erklaerung": "Du rechnest koordinatenweise: $5+(-3)=2$. Der Punkt ist $Q(6;2)$." },
+    { "typ": "wahl", "frage": "Der Punkt $P(-1;3)$ wird um $\\vektor{5;-4}$ verschoben. Wo landet er?", "optionen": ["$(4;-1)$","$(-6;7)$","$(4;7)$","$(6;-1)$"], "richtig": 0, "erklaerung": "$-1+5=4$ und $3-4=-1$. Das Ergebnis einer Punkt-Vektor-Addition ist wieder ein Punkt." },
+    { "typ": "wahl", "frage": "Wie berechnest du $\\vec{AB}$?", "optionen": ["$\\vec{AB}=B-A$","$\\vec{AB}=A-B$","$\\vec{AB}=A+B$","$\\vec{AB}=\\frac{1}{2} \\cdot (A+B)$"], "richtig": 0, "erklaerung": "Es gilt $A+\\vec{AB}=B$. Stellst du um, erhältst du $\\vec{AB}=B-A$, also Ziel minus Start." },
+    { "typ": "zahl", "frage": "Gegeben sind $A(2;7)$ und $B(6;4)$. Wie lautet die zweite Koordinate von $\\vec{AB}$?", "antwort": -3, "erklaerung": "Ziel minus Start: $4-7=-3$." },
+    { "typ": "wahl", "frage": "Gegeben sind $A(4;-1)$ und $B(1;5)$. Welcher Vektor ist $\\vec{AB}$?", "optionen": ["$\\vektor{-3;6}$","$\\vektor{3;-6}$","$\\vektor{5;4}$","$\\vektor{-3;4}$"], "richtig": 0, "erklaerung": "$1-4=-3$ und $5-(-1)=6$. Achte auf das doppelte Minus." },
+    { "typ": "zahl", "frage": "Es ist $\\vec{AB}=\\vektor{3;-2}$ und $B(5;1)$. Wie lautet die erste Koordinate von $A$?", "antwort": 2, "erklaerung": "Aus $A+\\vec{AB}=B$ folgt $A=B-\\vec{AB}$, also $5-3=2$." },
+    { "typ": "paare", "frage": "Es ist $A(1;2)$. Welcher Punkt $B$ gehört zu welchem Vektor $\\vec{AB}$?", "paare": [["$B(3;5)$","$\\vektor{2;3}$"],["$B(0;4)$","$\\vektor{-1;2}$"],["$B(1;-1)$","$\\vektor{0;-3}$"]], "erklaerung": "Rechne jeweils $B-A$." }
+  ]
+}

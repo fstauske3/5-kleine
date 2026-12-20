@@ -1,5 +1,5 @@
 // Kleiner Formelsatz (TeX-Teilmenge -> MathML) und Funktionsgraphen. Keine externen Bibliotheken.
-// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{} \circ \times \vec{u} \vektor{1;2;3}
+// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{} \circ \times \vec{u} \vektor{1;2;3} \matrix{1&2&5;0&1&3} (letzte Spalte = rechte Seite)
 "use strict";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -33,6 +33,16 @@ function tex(s) {
           do { i++; z += `<mtr><mtd>${gruppe(";}")}</mtd></mtr>`; } while (s[i] === ";");
           i++;
           return `<mtable>${z}</mtable>`;
+        }
+        case "matrix": {
+          let z = "<mtr>";
+          do {
+            if (s[i] === ";") z += "</mtr><mtr>";
+            i++;
+            z += `<mtd>${gruppe("&;}")}</mtd>`;
+          } while (s[i] === "&" || s[i] === ";");
+          i++;
+          return `<mtable class="matrix">${z}</mtr></mtable>`;
         }
         case "int": return mo("∫", ' largeop="true"');
         case "lim": return mo("lim", ' movablelimits="false"');
@@ -82,7 +92,27 @@ function wert(g, x) {
   }
   return g.poly.reduceRight((s, c) => s * x + c, 0) * Math.exp((g.exp || 0) * x);
 }
+// Pfeil mit Spitze und Namen, für Vektoren im Koordinatensystem
+function pfeil(x0, y0, x1, y1, name, farbe) {
+  const l = Math.hypot(x1 - x0, y1 - y0), a = (x1 - x0) / l, b = (y1 - y0) / l, f = v => v.toFixed(1), bx = x1 - 13 * a, by = y1 - 13 * b;
+  return `<path d="M${f(x0)} ${f(y0)}L${f(bx)} ${f(by)}" stroke="${farbe}" stroke-width="3.5" stroke-linecap="round"/><path d="M${f(x1)} ${f(y1)}L${f(bx - 6 * b)} ${f(by + 6 * a)}L${f(bx + 6 * b)} ${f(by - 6 * a)}z" fill="${farbe}"/>
+  <text class="name" x="${f((x0 + x1) / 2 + (a < 0 ? -16 : 16) * b)}" y="${f((y0 + y1) / 2 - 16 * Math.abs(a) + 6)}" text-anchor="middle">${esc(name)}</text>`;
+}
+// Punkt im Schrägbild mit gestricheltem Weg: erst x1, dann x2, dann x3
+function raum([a, b, c], name) {
+  const O = [150, 132], P = (x, y, z) => [O[0] - 17 * x + 34 * y, O[1] + 17 * x - 34 * z], von = (p, q) => `M${p}L${q}`;
+  const achse = (p, q, t, dx, dy) => `<path d="${von(p, q)}" stroke="var(--ink)" stroke-width="1.8"/><text x="${q[0] + dx}" y="${q[1] + dy}" text-anchor="middle">${t}</text>`;
+  const z = P(a, b, c);
+  let s = `<path d="${von(P(0, 0, 0), P(a, 0, 0))}L${P(a, b, 0)}L${z}" fill="none" stroke="var(--link)" stroke-width="3" stroke-dasharray="7 5"/>` + achse(P(-2, 0, 0), P(5.2, 0, 0), "x₁", -2, 18) + achse(P(0, -2.5, 0), P(0, 5, 0), "x₂", 4, -8) + achse(P(0, 0, -1.5), P(0, 0, 3.4), "x₃", 16, 8);
+  for (let k = 1; k <= 4; k++) {
+    const [p, q, r] = [P(k, 0, 0), P(0, k, 0), P(0, 0, k)];
+    s += `<path d="M${p[0] - 3} ${p[1] - 4}l6 8M${q[0]} ${q[1] - 4}v8${k < 4 ? `M${r[0] - 4} ${r[1]}h8` : ""}" stroke="var(--ink)" stroke-width="1.6"/><text x="${p[0] - 12}" y="${p[1]}" text-anchor="middle">${k}</text><text x="${q[0] + 1}" y="${q[1] - 8}" text-anchor="middle">${k}</text>${k < 4 ? `<text x="${r[0] - 13}" y="${r[1] + 5}" text-anchor="middle">${k}</text>` : ""}`;
+  }
+  s += `<path d="M${z[0] - 6} ${z[1] - 6}l12 12m0 -12l-12 12" stroke="var(--gelb-tief)" stroke-width="3.5"/><text class="name" x="${z[0] + 16}" y="${z[1] - 4}">${esc(name)}</text>`;
+  return `<svg class="plot raum" viewBox="0 0 340 240" role="img" aria-label="Schrägbild mit Punkt ${esc(name)}">${s}</svg>`;
+}
 function plot(p) {
+  if (p.raum) return raum(p.raum, p.name || "P");
   const B = 340, H = 240, r = 26, [x0, x1] = p.x, [y0, y1] = p.y;
   const X = x => r + (x - x0) / (x1 - x0) * (B - 2 * r), Y = y => H - r - (y - y0) / (y1 - y0) * (H - 2 * r);
   const f2 = v => v.toFixed(1), farben = ["var(--link)", "var(--gelb-tief)"];
@@ -98,7 +128,8 @@ function plot(p) {
     s += `<polygon points="${[...oben, ...unten].map(q => f2(X(q[0])) + "," + f2(Y(q[1]))).join(" ")}" fill="var(--gelb)" opacity=".45"/>`;
   }
   s += `<path d="M${r} ${Y(0)}H${B - r + 8}M${X(0)} ${H - r}V${r - 8}" stroke="var(--ink)" stroke-width="1.6"/>`;
-  p.graphen.forEach((g, k) => {
+  (p.pfeile || []).forEach(([a, b, c, d, name], k) => s += pfeil(X(a), Y(b), X(c), Y(d), name, farben[k % 2]));
+  (p.graphen || []).forEach((g, k) => {
     const a = g.punkte ? g.punkte[0][0] : x0, b = g.punkte ? g.punkte[g.punkte.length - 1][0] : x1;
     const pts = g.punkte || reihe(g, a, b);
     let d = "", an = false;

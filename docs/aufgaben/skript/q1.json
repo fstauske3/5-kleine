@@ -1,0 +1,14 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was ist das Ergebnis eines Skalarprodukts?", "optionen": ["Eine Zahl","Ein Vektor","Ein Punkt","Eine Gerade"], "richtig": 0, "erklaerung": "Du multiplizierst zeilenweise und addierst. Übrig bleibt eine Zahl, ein Skalar." },
+    { "typ": "zahl", "frage": "Berechne $\\vektor{1;2;3} \\circ \\vektor{4;0;-1}$.", "antwort": 1, "erklaerung": "$1 \\cdot 4+2 \\cdot 0+3 \\cdot (-1)=4-3=1$." },
+    { "typ": "zahl", "frage": "Berechne $\\vektor{2;-1;3} \\circ \\vektor{4;5;1}$.", "antwort": 6, "erklaerung": "$2 \\cdot 4+(-1) \\cdot 5+3 \\cdot 1=8-5+3=6$" },
+    { "typ": "wahl", "frage": "Woran erkennst du, dass $\\vec{v}$ und $\\vec{w}$ orthogonal sind?", "optionen": ["$\\vec{v} \\circ \\vec{w}=0$","$\\vec{v} \\circ \\vec{w}=1$","$\\vec{v}=r \\cdot \\vec{w}$","$|\\vec{v}|=|\\vec{w}|$"], "richtig": 0, "erklaerung": "Ist das Skalarprodukt null, beträgt der Winkel 90°. $\\vec{v}=r \\cdot \\vec{w}$ bedeutet dagegen kollinear." },
+    { "typ": "wahl", "frage": "Welcher Vektor ist orthogonal zu $\\vektor{1;2;-2}$?", "optionen": ["$\\vektor{2;1;2}$","$\\vektor{-1;-2;2}$","$\\vektor{2;2;1}$","$\\vektor{0;1;-1}$"], "richtig": 0, "erklaerung": "Das Skalarprodukt muss 0 sein: $1 \\cdot 2+2 \\cdot 1-2 \\cdot 2=0$." },
+    { "typ": "wahl", "frage": "Welche beiden Vektoren sind orthogonal?", "optionen": ["$\\vektor{2;3;0}$ und $\\vektor{3;-2;5}$","$\\vektor{1;1;1}$ und $\\vektor{1;1;-1}$","$\\vektor{2;0;1}$ und $\\vektor{1;4;2}$","$\\vektor{1;2;3}$ und $\\vektor{3;2;1}$"], "richtig": 0, "erklaerung": "$2 \\cdot 3+3 \\cdot (-2)+0 \\cdot 5=0$. Die anderen Skalarprodukte sind 1, 4 und 10." },
+    { "typ": "wahl", "frage": "Welcher Vektor ist orthogonal zu $\\vektor{3;5}$?", "optionen": ["$\\vektor{-5;3}$","$\\vektor{5;3}$","$\\vektor{-3;-5}$","$\\vektor{3;-5}$"], "richtig": 0, "erklaerung": "In der Ebene klappt der Trick: Koordinaten tauschen und ein Vorzeichen ändern. $-15+15=0$." },
+    { "typ": "zahl", "frage": "Für welches $a$ sind $\\vektor{a;3;1}$ und $\\vektor{2;-4;6}$ orthogonal?", "antwort": 3, "erklaerung": "$2a-12+6=0$ ergibt $2a=6$, also $a=3$." },
+    { "typ": "zahl", "frage": "Gegeben sind $A(1;0;2)$, $B(3;1;1)$ und $C(0;4;4)$. Berechne $\\vec{AB} \\circ \\vec{AC}$.", "antwort": 0, "erklaerung": "$\\vec{AB}=\\vektor{2;1;-1}$ und $\\vec{AC}=\\vektor{-1;4;2}$. $-2+4-2=0$, also liegt bei $A$ ein rechter Winkel." },
+    { "typ": "reihenfolge", "frage": "Hat das Dreieck mit $A(1;1;0)$, $B(3;1;1)$ und $C(2;4;-2)$ bei $A$ einen rechten Winkel? Ordne die Schritte.", "schritte": ["$\\vec{AB}=\\vektor{2;0;1}$ und $\\vec{AC}=\\vektor{1;3;-2}$","$\\vec{AB} \\circ \\vec{AC}=2+0-2$","Das Skalarprodukt ist 0","Bei $A$ liegt ein rechter Winkel"], "erklaerung": "Für den Winkel bei $A$ brauchst du die beiden Vektoren, die von $A$ ausgehen." }
+  ]
+}

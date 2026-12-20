@@ -1,0 +1,15 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was bedeutet $|\\vec{v}|$?", "optionen": ["Die Länge des Vektors","Die Richtung des Vektors","Den Gegenvektor","Die Summe seiner Koordinaten"], "richtig": 0, "erklaerung": "$|\\vec{v}|$ heißt Betrag und entspricht der Länge des Pfeils." },
+    { "typ": "zahl", "frage": "Wie lang ist $\\vektor{0;-7}$?", "antwort": 7, "erklaerung": "Der Pfeil zeigt 7 Einheiten nach unten. Eine Länge ist nie negativ." },
+    { "typ": "wahl", "frage": "Welcher Satz steckt hinter der Formel $|\\vec{v}|=\\sqrt{v_1^2+v_2^2}$?", "optionen": ["Der Satz des Pythagoras","Der Kosinussatz","Der Strahlensatz","Die pq-Formel"], "richtig": 0, "erklaerung": "$v_1$ und $v_2$ sind die Katheten eines rechtwinkligen Dreiecks, der Vektor ist die Hypotenuse." },
+    { "typ": "zahl", "frage": "Berechne die Länge von $\\vec{v}$.", "plot": {"pfeile":[[1,0,7,8,"v"]],"x":[-1,8],"y":[-1,9]}, "antwort": 10, "erklaerung": "Es ist $\\vec{v}=\\vektor{6;8}$, also $|\\vec{v}|=\\sqrt{36+64}=\\sqrt{100}=10$." },
+    { "typ": "wahl", "frage": "Wie lang ist $\\vektor{3;-2}$?", "optionen": ["$\\sqrt{13}$","$\\sqrt{5}$","$1$","$13$"], "richtig": 0, "erklaerung": "$\\sqrt{3^2+(-2)^2}=\\sqrt{9+4}=\\sqrt{13}$. Das Quadrat von $-2$ ist positiv." },
+    { "typ": "zahl", "frage": "Berechne $|\\vektor{-5;12}|$.", "antwort": 13, "erklaerung": "$\\sqrt{25+144}=\\sqrt{169}=13$." },
+    { "typ": "reihenfolge", "frage": "Wie berechnest du den Abstand zweier Punkte $A$ und $B$?", "schritte": ["$\\vec{AB}=B-A$ berechnen","Die Koordinaten von $\\vec{AB}$ quadrieren","Die Quadrate addieren","Aus der Summe die Wurzel ziehen"], "erklaerung": "Der Abstand ist die Länge des Verbindungsvektors, also $|\\vec{AB}|$." },
+    { "typ": "zahl", "frage": "Berechne den Abstand von $A(1;2)$ und $B(4;6)$.", "antwort": 5, "erklaerung": "$\\vec{AB}=\\vektor{3;4}$ und $\\sqrt{9+16}=5$." },
+    { "typ": "zahl", "frage": "Berechne den Abstand von $A(-2;3)$ und $B(6;-3)$.", "antwort": 10, "erklaerung": "$\\vec{AB}=\\vektor{8;-6}$ und $\\sqrt{64+36}=10$." },
+    { "typ": "wahl", "frage": "Welcher Vektor ist genauso lang wie $\\vektor{3;4}$?", "optionen": ["$\\vektor{-4;3}$","$\\vektor{6;8}$","$\\vektor{3;-5}$","$\\vektor{7;0}$"], "richtig": 0, "erklaerung": "$\\vektor{3;4}$ hat die Länge 5. Auch $\\sqrt{(-4)^2+3^2}=5$." },
+    { "typ": "zahl", "frage": "Der Vektor $\\vektor{a;3}$ hat die Länge 5 und $a$ ist positiv. Bestimme $a$.", "antwort": 4, "erklaerung": "Aus $a^2+9=25$ folgt $a^2=16$, also $a=4$." }
+  ]
+}

@@ -1,23 +1,37 @@
-﻿# Prüft Aufbau und Vollständigkeit aller Tagesaufgaben. Ob die Mathematik stimmt, prüft das Skript nicht.
+﻿# Prüft Aufbau und Vollständigkeit aller Aufgaben. Ob die Mathematik stimmt, prüft das Skript nicht.
 $ErrorActionPreference = 'Stop'
 $ordner = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\docs\aufgaben'))
 $fehler = New-Object Collections.ArrayList
-$anzahl = 0
+$script:anzahl = 0
 function Read-Json($p) { [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) | ConvertFrom-Json }
-$befehle = 'frac','sqrt','int','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor'
+$befehle = 'frac','sqrt','int','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix'
 
 $index = Read-Json (Join-Path $ordner 'index.json')
+$auftraege = New-Object Collections.ArrayList
+foreach ($jahr in $index.bausteine.PSObject.Properties) {
+  foreach ($b in $jahr.Value) {
+    [void]$auftraege.Add(@{ ort = "skript/$($b.id)"; soll = $b.anzahl })
+    if (-not $b.titel -or -not $b.seiten) { [void]$fehler.Add("skript/$($b.id): Titel oder Seiten fehlen") }
+    foreach ($s in $b.seiten) { if (-not (Test-Path (Join-Path $ordner "..\skript\$s.jpg"))) { [void]$fehler.Add("skript/$($b.id): Bild $s fehlt") } }
+  }
+}
 foreach ($kurs in $index.kurse.PSObject.Properties) {
   foreach ($doppelt in ($kurs.Value.tage | Group-Object datum | Where-Object Count -gt 1)) { [void]$fehler.Add("$($kurs.Name): $($doppelt.Name) steht doppelt im Index") }
   foreach ($tag in $kurs.Value.tage) {
     $ort = "$($kurs.Name)/$($tag.datum)"
     if ($tag.datum -notmatch '^\d{4}-\d\d-\d\d$' -or -not $tag.titel) { [void]$fehler.Add("${ort}: Datum oder Titel fehlt") }
-    $datei = Join-Path $ordner "$($kurs.Name)\$($tag.datum).json"
-    if (-not (Test-Path $datei)) { [void]$fehler.Add("${ort}: Datei fehlt"); continue }
-    try { $liste = @((Read-Json $datei).aufgaben) } catch { [void]$fehler.Add("${ort}: kein gültiges JSON"); continue }
-    if ($liste.Count -ne 5) { [void]$fehler.Add("${ort}: $($liste.Count) statt 5 Aufgaben") }
+    [void]$auftraege.Add(@{ ort = $ort; soll = 5 })
+  }
+}
+foreach ($auftrag in $auftraege) {
+  & {
+    $ort = $auftrag.ort
+    $datei = Join-Path $ordner "$ort.json"
+    if (-not (Test-Path $datei)) { [void]$fehler.Add("${ort}: Datei fehlt"); return }
+    try { $liste = @((Read-Json $datei).aufgaben) } catch { [void]$fehler.Add("${ort}: kein gültiges JSON"); return }
+    if ($liste.Count -ne $auftrag.soll) { [void]$fehler.Add("${ort}: $($liste.Count) statt $($auftrag.soll) Aufgaben") }
     for ($i = 0; $i -lt $liste.Count; $i++) {
-      $a = $liste[$i]; $anzahl++; $hier = "$ort Aufgabe $($i + 1)"
+      $a = $liste[$i]; $script:anzahl++; $hier = "$ort Aufgabe $($i + 1)"
       if (-not $a.frage -or -not $a.erklaerung) { [void]$fehler.Add("${hier}: Frage oder Erklärung fehlt") }
       switch ($a.typ) {
         'wahl' {

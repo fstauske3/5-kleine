@@ -1,0 +1,15 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Welcher Vektor ist $\\vec{u}+\\vec{v}$?", "plot": {"pfeile":[[0,0,3,1,"u"],[3,1,4,4,"v"]],"x":[-1,6],"y":[-1,5]}, "optionen": ["$\\vektor{4;4}$","$\\vektor{2;-2}$","$\\vektor{1;3}$","$\\vektor{3;3}$"], "richtig": 0, "erklaerung": "Du führst beide Verschiebungen nacheinander aus: $\\vektor{3;1}+\\vektor{1;3}=\\vektor{4;4}$." },
+    { "typ": "zahl", "frage": "Berechne $\\vektor{4;-2}+\\vektor{-1;5}$. Wie lautet die zweite Koordinate?", "antwort": 3, "erklaerung": "$-2+5=3$." },
+    { "typ": "zahl", "frage": "Berechne $\\vektor{3;1}-\\vektor{5;-4}$. Wie lautet die zweite Koordinate?", "antwort": 5, "erklaerung": "$1-(-4)=5$. Minus und Minus ergibt Plus." },
+    { "typ": "wahl", "frage": "Welcher Vektor ist der Gegenvektor von $\\vektor{2;-5}$?", "optionen": ["$\\vektor{-2;5}$","$\\vektor{-5;2}$","$\\vektor{2;5}$","$\\vektor{5;-2}$"], "richtig": 0, "erklaerung": "Beim Gegenvektor ändern sich alle Vorzeichen. Er ist gleich lang und zeigt in die entgegengesetzte Richtung." },
+    { "typ": "paare", "frage": "Was gehört zusammen?", "paare": [["Ortsvektor","startet im Ursprung"],["Gegenvektor","gleich lang, Richtung umgekehrt"],["Nullvektor","hat die Länge 0"]], "erklaerung": "Der Ortsvektor $\\vec{OA}$ führt vom Ursprung zum Punkt $A$. Der Nullvektor verschiebt nichts." },
+    { "typ": "wahl", "frage": "Wie lautet der Ortsvektor zum Punkt $A(3;-2)$?", "optionen": ["$\\vektor{3;-2}$","$\\vektor{-3;2}$","$\\vektor{-2;3}$","$\\vektor{0;0}$"], "richtig": 0, "erklaerung": "$\\vec{OA}=A-O$. Weil $O(0;0)$ ist, hat der Ortsvektor dieselben Koordinaten wie der Punkt." },
+    { "typ": "wahl", "frage": "Es gilt $\\vec{v}+\\vec{x}=\\vec{u}$. Was ist $\\vec{x}$?", "optionen": ["$\\vec{u}-\\vec{v}$","$\\vec{v}-\\vec{u}$","$\\vec{u}+\\vec{v}$","$-\\vec{u}$"], "richtig": 0, "erklaerung": "Ziehe auf beiden Seiten $\\vec{v}$ ab. Im Bild verbindet $\\vec{x}$ die Pfeilspitzen von $\\vec{v}$ und $\\vec{u}$." },
+    { "typ": "zahl", "frage": "Es ist $\\vec{v}=\\vektor{1;4}$, $\\vec{u}=\\vektor{6;2}$ und $\\vec{v}+\\vec{x}=\\vec{u}$. Wie lautet die zweite Koordinate von $\\vec{x}$?", "antwort": -2, "erklaerung": "$\\vec{x}=\\vec{u}-\\vec{v}$, also $2-4=-2$." },
+    { "typ": "wahl", "frage": "Was ergibt $\\vektor{2;1}+\\vektor{-3;4}+\\vektor{1;-5}$?", "optionen": ["Den Nullvektor, du bist wieder am Start.","$\\vektor{6;10}$","$\\vektor{0;-10}$","$\\vektor{-6;0}$"], "richtig": 0, "erklaerung": "$2-3+1=0$ und $1+4-5=0$. Alle drei Verschiebungen zusammen führen zurück zum Anfang." },
+    { "typ": "wahl", "frage": "Was ergibt $\\vec{AB}+\\vec{BC}$?", "optionen": ["$\\vec{AC}$","$\\vec{CA}$","$\\vec{BB}$","$\\vec{CB}$"], "richtig": 0, "erklaerung": "Erst von $A$ nach $B$, dann von $B$ nach $C$: insgesamt von $A$ nach $C$." },
+    { "typ": "zahl", "frage": "Berechne $2 \\cdot \\vektor{1;3}-\\vektor{4;1}$. Wie lautet die zweite Koordinate?", "antwort": 5, "erklaerung": "$2 \\cdot 3-1=5$." }
+  ]
+}

@@ -23,6 +23,8 @@ button { cursor: pointer; touch-action: manipulation; }
 math { font-size: 1.08em; }
 mtable { margin: .12em .1em; padding: 0 .12em; border: solid currentColor; border-width: 0 .09em; border-radius: .55em / 50%; }
 mtd { padding: .2em .15em; }
+.matrix mtd { padding: .1em .3em; }
+.matrix mtd:last-child { border-left: .07em solid currentColor; }
 .fest { white-space: nowrap; }
 .schritt { display: block; padding: 5px 0; }
 .leise { color: var(--leise); font-size: 17px; }
@@ -66,6 +68,9 @@ mtd { padding: .2em .15em; }
 .pfad { list-style: none; margin: 0; padding: 28px 20px 12px; display: grid; gap: 22px; }
 .pfad li { display: flex; align-items: center; gap: 16px; padding-left: calc(var(--v) * 1px); }
 .punkt { flex: none; width: 74px; height: 70px; border: 2px solid var(--ink); border-radius: 52% 48% 46% 54% / 47% 53% 48% 52%; background: var(--blau); box-shadow: 3px 5px 0 #c3c3c3; font-size: 32px; }
+button.punkt { font-size: 23px; padding: 0; white-space: nowrap; }
+.nachsehen { border: 0; background: none; padding: 5px 0; min-height: 36px; font-size: 17px; text-decoration: underline; text-align: left; display: block; }
+.ea { display: inline-block; padding: 0 7px; border: 1.5px solid var(--ink); border-radius: 8px 11px 7px 12px; background: var(--gelb); font-size: 16px; line-height: 1.25; }
 .punkt.leer { background: var(--grau); border-color: #8d8d8d; }
 button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .aeltere { display: block; margin: 4px auto 12px; padding: 12px; text-decoration: underline; }
@@ -97,6 +102,8 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 /* Übung */
 .leiste { display: flex; align-items: center; gap: 12px; padding: calc(env(safe-area-inset-top) + 12px) 16px 8px; }
 .leiste button { width: 44px; height: 44px; border: 0; background: none; font-size: 26px; }
+.buch svg { width: 30px; height: 30px; display: block; margin: auto; fill: var(--blau); stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
+.leiste .buch { padding: 0; }
 .balken { flex: 1; height: 20px; border: 2px solid var(--ink); border-radius: 9px 12px 8px 13px; background: var(--papier); overflow: hidden; }
 .balken i { display: block; height: 100%; background: var(--gelb); border-radius: 0 7px 9px 0; transition: width .35s; }
 .aufgabe { flex: 1; padding: 10px 20px 24px; display: flex; flex-direction: column; gap: 16px; }
@@ -104,6 +111,8 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .frage { font-size: 23px; line-height: 1.4; }
 .plot { width: 100%; max-width: 380px; align-self: center; display: block; background: var(--papier); border: 2px solid var(--ink); border-radius: var(--rund); }
 .plot text { font-size: 14px; fill: var(--ink); }
+.raum text { paint-order: stroke; stroke: var(--papier); stroke-width: 4px; }
+.plot .name { font-size: 21px; }
 .optionen { display: grid; gap: 12px; margin-top: auto; }
 .karte { width: 100%; min-height: 56px; padding: 9px 16px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); text-align: left; font-size: 20px; line-height: 1.3; overflow-x: auto; }
 .karte[aria-pressed=true] { background: var(--gelb); }
@@ -152,6 +161,17 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 dialog { border: 2px solid var(--ink); border-radius: var(--rund); padding: 24px; width: min(90vw, 400px); background: var(--papier); color: var(--ink); }
 dialog::backdrop { background: #0006; }
 dialog > * + * { margin-top: 14px; }
+
+/* Skript und Videos */
+dialog.skript { width: 100vw; max-width: 900px; height: 100dvh; max-height: none; border-radius: 0; border-width: 0; padding: 0 14px calc(env(safe-area-inset-bottom) + 24px); overflow-x: hidden; }
+.skript header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 -14px; padding: calc(env(safe-area-inset-top) + 8px) 14px 8px; background: var(--papier); border-bottom: 2px solid var(--ink); }
+.skript header button { flex: none; width: 44px; height: 44px; border: 0; background: none; font-size: 26px; }
+.blatt { display: block; width: 100%; padding: 0; border: 2px solid var(--ink); border-radius: 6px; background: var(--papier); overflow: auto; max-height: 76dvh; cursor: zoom-in; touch-action: auto; }
+.blatt img { display: block; width: 100%; min-height: 60px; }
+.blatt.gross { cursor: zoom-out; } .blatt.gross img { width: max(250%, 1100px); max-width: none; }
+.skript a { color: inherit; } .skript .karte { display: block; }
+.video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 2px solid var(--ink); border-radius: 6px; }
+.video a { display: inline-block; padding: 10px 0; }
 
 /* Maskottchen */
 .figur { display: block; overflow: hidden; pointer-events: none; }
