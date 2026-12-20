@@ -17,6 +17,7 @@ const lies = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) ??
 const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privater Modus */ } };
 let code = leseCode(lies("5k-code", "") || ""), stand, verzeichnis, sockis = [];
 // sets: Ergebnisse im Lernpfad, taeglich: Ergebnisse der 5 Kleinen, tage: Übungstage für die Serie
+tonAn = lies("5k-ton", true);
 const ladeStand = () => stand = { xp: 0, sets: {}, tage: [], taeglich: {}, ...lies("5k-stand-" + code, {}) };
 const sichere = () => schreib("5k-stand-" + code, stand);
 
@@ -106,6 +107,7 @@ function zeigeSockis() {
   d.showModal();
 }
 function zeigeGewinn(s) {
+  klang("socki");
   app.innerHTML = `<div class="ende"><h1><span class="marker">Neuer Socki!</span></h1>${figur("jubel", esc(sockiBild(s)))}
   <div class="zettel"><h2>${esc(s.name)}</h2><p>Du warst die ganze Woche jeden Tag dabei. Dieser Socki gehört jetzt dir.</p></div><button class="knopf">Anziehen</button><button class="knopf still">Später</button></div>`;
   const [ja, nein] = $$("button");
@@ -169,7 +171,7 @@ const prozent = s => Math.round(s.richtig / s.von * 100) + "\u202f%";
 
 const kopf = mitFigur => {
   const k = verzeichnis.kurse[KURS[code[0]]];
-  return `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><button id="abmelden">Abmelden</button></div>
+  return `<header class="kopf"><div class="reihe"><div class="werte"><span title="Serie">${flamme}${serie()} ${serie() === 1 ? "Tag" : "Tage"}</span><span title="Punkte">${stern}${stand.xp} XP</span></div><div class="rechts">${tonKnopf()}<button id="abmelden">Abmelden</button></div></div>
   <div class="reihe"><div><h1>${esc(k.name)}</h1><p><span class="marker">${esc(k.thema)}</span></p></div>${mitFigur ? figur() : ""}</div></header>`;
 };
 const leisteUnten = () => `<nav class="reiter" aria-label="Bereiche der App">${[
@@ -292,7 +294,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     if (!schlange.length) return schluss();
     const { a, neu } = schlange[0];
     let pruefe = null, geprueft = false;
-    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div>${hilfe ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}</div>
+    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div>${hilfe ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
     <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Noch einmal, jetzt klappt es!</p>'}<div class="frage">${satz(a.frage)}</div>${a.plot ? plot(a.plot) : ""}<div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
@@ -302,6 +304,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     const bereit = f => { pruefe = f; knopf.disabled = !f; };
 
     function auswertung(ok, loesung) {
+      klang(ok ? "richtig" : "falsch");
       geprueft = true;
       schlange.shift();
       if (ok) { fertig++; xp += neu ? 10 : 5; if (neu) richtig++; } else schlange.push({ a, neu: false });
@@ -368,9 +371,10 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         w.setAttribute("aria-pressed", false);
         if (w.dataset.i === b.dataset.i) {
           [w, b].forEach(x => { x.classList.add("ok", "weg"); x.disabled = true; });
-          if (!--offen) auswertung(fehler === 0, fehler ? "Alle Paare gefunden, aber mit Fehlversuch. Die Aufgabe kommt noch einmal." : "");
+          if (--offen) klang("paar"); else auswertung(fehler === 0, fehler ? "Alle Paare gefunden, aber mit Fehlversuch. Die Aufgabe kommt noch einmal." : "");
         } else {
           fehler++;
+          klang("falsch");
           [w, b].forEach(x => { x.classList.add("nein"); setTimeout(() => x.classList.remove("nein"), 600); });
         }
       });
@@ -393,6 +397,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     }
     sichere();
     const neu = sockis.find(s => istFrei(s) && !vorher.includes(s));
+    klang(perfekt ? "perfekt" : richtig / von >= .6 ? "gut" : "weiter");
     app.innerHTML = `<div class="ende"><h1><span class="marker">${perfekt ? "Alles auf Anhieb!" : "Geschafft!"}</span></h1>${figur("jubel")}
     <div class="ergebnis"><div><b>+${xp}</b>Punkte</div><div><b>${richtig}/${von}</b>auf Anhieb</div><div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div></div><button class="knopf">Fertig</button></div>`;
     $("button").onclick = () => neu ? zeigeGewinn(neu) : zeigeStart();
@@ -406,6 +411,17 @@ function uebung(aufgaben, { tag, set, hilfe }) {
   };
   weiter();
 }
+
+// Ton an und aus, in der Kopfzeile und während der Übung. Gilt für das Gerät.
+app.addEventListener("click", e => {
+  const b = e.target.closest(".ton");
+  if (!b) return;
+  tonAn = !tonAn;
+  schreib("5k-ton", tonAn);
+  b.outerHTML = tonKnopf();
+  $(".ton").focus({ preventScroll: true });
+  klang("paar");
+});
 
 start();
 if ("serviceWorker" in navigator) {

@@ -62,6 +62,9 @@ mtd { padding: .2em .15em; }
 .kopf h1 { margin: 10px 0 6px; }
 .kopf .figur { width: 118px; flex: none; margin-top: 6px; }
 .kopf button { background: none; border: 0; min-height: 44px; padding: 8px 0 8px 12px; text-decoration: underline; }
+.kopf .reihe > .rechts { display: flex; align-items: center; gap: 4px; padding-bottom: 0; }
+.ton svg { display: block; width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ton { display: grid; place-items: center; flex: none; } .kopf .ton { width: 44px; padding: 0; } .leiste .ton { padding: 0; }
 .werte { display: flex; gap: 18px; font-size: 21px; }
 .werte span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .werte svg { width: 25px; height: 25px; overflow: visible; }
