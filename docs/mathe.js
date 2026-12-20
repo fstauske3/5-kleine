@@ -1,5 +1,5 @@
 // Kleiner Formelsatz (TeX-Teilmenge -> MathML) und Funktionsgraphen. Keine externen Bibliotheken.
-// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{} \circ \times \vec{u} \vektor{1;2;3} \matrix{1&2&5;0&1&3} (letzte Spalte = rechte Seite)
+// Unterstützt: ^ _ {} \frac \sqrt[n]{} \int \sum \lim \cdot \to \infty \pi \approx \le \ge \ne \, \text{} \circ \times \vec{u} \vektor{1;2;3} \matrix{1&2&5;0&1&3} (letzte Spalte = rechte Seite)
 "use strict";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -45,6 +45,7 @@ function tex(s) {
           return `<mtable class="matrix">${z}</mtr></mtable>`;
         }
         case "int": return mo("∫", ' largeop="true"');
+        case "sum": return mo("∑", ' largeop="true" movablelimits="false"');
         case "lim": return mo("lim", ' movablelimits="false"');
         case "text": { const e = s.indexOf("}", i), t = s.slice(i + 1, e); i = e + 1; return `<mtext>${esc(t)}</mtext>`; }
       }
@@ -55,7 +56,7 @@ function tex(s) {
     const zahl = /^\d+(,\d+)?/.exec(s.slice(i));
     if (zahl) { i += zahl[0].length; return `<mn>${zahl[0]}</mn>`; }
     i++;
-    if (/[a-zA-Zα-ω]/.test(c)) return `<mi>${c}</mi>`;
+    if (/[a-zA-Zα-ωΔ]/.test(c)) return `<mi>${c}</mi>`;
     if (c === "'") return mo("′");
     return mo(c === "-" ? "−" : c, /[()[\]|]/.test(c) ? ' stretchy="false"' : "");
   }
@@ -63,10 +64,11 @@ function tex(s) {
     let aus = "";
     while (i < s.length && !ende.includes(s[i])) {
       if (s[i] === " ") { i++; continue; }
-      const start = i, basis = atom(), lim = s.startsWith("\\lim", start);
+      const start = i, basis = atom(), lim = s.startsWith("\\lim", start), summe = s.startsWith("\\sum", start);
       let tief, hoch;
       while (s[i] === "_" || s[i] === "^") { if (s[i++] === "_") tief = arg(); else hoch = arg(); }
       aus += lim && tief ? `<munder>${basis}${tief}</munder>`
+        : summe && tief && hoch ? `<munderover>${basis}${tief}${hoch}</munderover>`
         : tief && hoch ? `<msubsup>${basis}${tief}${hoch}</msubsup>`
         : tief ? `<msub>${basis}${tief}</msub>`
         : hoch ? `<msup>${basis}${hoch}</msup>` : basis;

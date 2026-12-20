@@ -1,0 +1,16 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=x^7$", "optionen": ["$f'(x)=7x^6$","$f'(x)=x^6$","$f'(x)=7x^7$","$f'(x)=6x^7$"], "richtig": 0, "erklaerung": "Potenzregel: Der Exponent kommt als Faktor nach vorne, danach wird er um 1 kleiner." },
+    { "typ": "paare", "frage": "Welche Regel sagt was?", "paare": [["Faktorregel","Faktoren bleiben dabei."],["Konstantenregel","Nackte Zahlen fallen weg."],["Summenregel","Jeden Summanden einzeln ableiten."]], "erklaerung": "Zusammen mit der Potenzregel kannst du damit jedes Polynom ableiten." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=4x^3$", "optionen": ["$f'(x)=12x^2$","$f'(x)=4x^2$","$f'(x)=12x^3$","$f'(x)=7x^2$"], "richtig": 0, "erklaerung": "Die 4 bleibt als Faktor: $4 \\cdot 3x^2=12x^2$." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=x^4-3x^2+2x$", "optionen": ["$f'(x)=4x^3-6x+2$","$f'(x)=4x^3-6x$","$f'(x)=4x^3-3x+2$","$f'(x)=x^3-6x+2$"], "richtig": 0, "erklaerung": "Summand für Summand. Aus $2x$ wird 2." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=2x+9$", "optionen": ["$f'(x)=2$","$f'(x)=2x$","$f'(x)=11$","$f'(x)=2x+9$"], "richtig": 0, "erklaerung": "Die 9 fällt weg. Die Gerade hat überall die Steigung 2." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=\\frac{1}{4}x^4$", "optionen": ["$f'(x)=x^3$","$f'(x)=\\frac{1}{4}x^3$","$f'(x)=4x^3$","$f'(x)=\\frac{1}{16}x^3$"], "richtig": 0, "erklaerung": "$\\frac{1}{4} \\cdot 4=1$, also bleibt $x^3$." },
+    { "typ": "zahl", "frage": "Es ist $f(x)=5x^2$. Berechne $f'(3)$.", "antwort": 30, "erklaerung": "$f'(x)=10x$ und $10 \\cdot 3=30$." },
+    { "typ": "wahl", "frage": "Was gibt $f'(3)$ an?", "optionen": ["Die lokale Änderungsrate von $f$ an der Stelle 3","Den Funktionswert von $f$ an der Stelle 3","Die mittlere Änderungsrate von 0 bis 3","Die Stelle, an der $f$ den Wert 3 hat"], "richtig": 0, "erklaerung": "Das ist der Grund, warum sich das Ableiten lohnt: Du sparst dir den Differentialquotienten." },
+    { "typ": "reihenfolge", "frage": "Du willst die lokale Änderungsrate von $f(x)=x^3-2x$ bei $x=2$ berechnen. Ordne die Schritte.", "schritte": ["Ableiten: $f'(x)=3x^2-2$","Stelle einsetzen: $f'(2)=3 \\cdot 2^2-2$","Ausrechnen: $f'(2)=10$"], "erklaerung": "Erst ableiten, dann einsetzen. Andersherum käme immer 0 heraus." },
+    { "typ": "zahl", "frage": "$V(t)=-t^3+12t^2+50$ gibt die Wassermenge in einem Becken an (in m³, $t$ in Stunden). Berechne $V'(2)$.", "antwort": 36, "einheit": "m³/h", "erklaerung": "$V'(t)=-3t^2+24t$, also $V'(2)=-12+48=36$." },
+    { "typ": "wahl", "frage": "Für dasselbe Becken ist $V'(9)=-27$. Was bedeutet das?", "optionen": ["Nach 9 Stunden fließen gerade 27 m³ pro Stunde ab.","Nach 9 Stunden sind noch 27 m³ im Becken.","In 9 Stunden sind 27 m³ abgeflossen.","Nach 27 Stunden ist das Becken leer."], "richtig": 0, "erklaerung": "Ein negativer Wert der Ableitung bedeutet, dass die Wassermenge abnimmt." },
+    { "typ": "zahl", "frage": "Für welches $t>0$ ist $V'(t)=-3t^2+24t$ gleich 0? Dann fließt weder Wasser zu noch ab.", "antwort": 8, "erklaerung": "Klammere aus: $-3t \\cdot (t-8)=0$. Also ist $t=0$ oder $t=8$." }
+  ]
+}

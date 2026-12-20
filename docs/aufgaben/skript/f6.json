@@ -1,0 +1,16 @@
+{
+  "aufgaben": [
+    { "typ": "paare", "frage": "Welche Bedingungen gehören zu welcher Stelle?", "paare": [["$f'(x)=0$ und $f''(x)>0$","lokale Minimalstelle"],["$f'(x)=0$ und $f''(x)<0$","lokale Maximalstelle"],["$f'(x)=f''(x)=0$ und $f'''(x) \\ne 0$","Sattelstelle"]], "erklaerung": "Beim Minimum ist der Graph linksgekrümmt wie eine Schüssel, beim Maximum rechtsgekrümmt wie ein Hügel." },
+    { "typ": "zahl", "frage": "An welcher Stelle hat $f(x)=x^2-6x+1$ ihr Minimum?", "antwort": 3, "erklaerung": "$f'(x)=2x-6=0$ liefert $x=3$. Mit $f''(3)=2>0$ ist es ein Minimum." },
+    { "typ": "zahl", "frage": "$f(x)=x^2-6x+1$ hat die Minimalstelle 3. Wie lautet die $y$-Koordinate des Tiefpunkts?", "antwort": -8, "erklaerung": "Setze in $f$ ein, nicht in $f'$: $9-18+1=-8$." },
+    { "typ": "wahl", "frage": "Es ist $f(x)=x^3-12x$ mit $f'(-2)=0$ und $f''(-2)=-12$. Was liegt bei $x=-2$?", "optionen": ["Ein lokaler Hochpunkt","Ein lokaler Tiefpunkt","Ein Wendepunkt","Ein Sattelpunkt"], "richtig": 0, "erklaerung": "$f''(-2)<0$ bedeutet Rechtskrümmung, also ein Hochpunkt." },
+    { "typ": "zahl", "frage": "An welcher Stelle hat $f(x)=x^3-12x$ ihr lokales Minimum?", "antwort": 2, "erklaerung": "$3x^2-12=0$ liefert $x=2$ und $x=-2$. Nur bei $x=2$ ist $f''(x)=6x$ positiv." },
+    { "typ": "zahl", "frage": "Bestimme die Wendestelle von $f(x)=x^3-6x^2+1$.", "antwort": 2, "erklaerung": "$f''(x)=6x-12=0$ liefert $x=2$. Mit $f'''(x)=6 \\ne 0$ ist es eine Wendestelle." },
+    { "typ": "wahl", "frage": "Was liegt bei $x=1$?", "plot": {"graphen":[{"poly":[0,3,-3,1]}],"x":[-1,3],"y":[-3,5]}, "optionen": ["Ein Sattelpunkt","Ein Hochpunkt","Ein Tiefpunkt","Eine Nullstelle"], "richtig": 0, "erklaerung": "Die Tangente ist dort waagerecht, der Graph steigt aber davor und danach." },
+    { "typ": "reihenfolge", "frage": "Wie findest du lokale Extrempunkte?", "schritte": ["$f'(x)$ und $f''(x)$ berechnen","$f'(x)=0$ lösen","Lösungen in $f''$ einsetzen","Extremstellen in $f$ einsetzen"], "erklaerung": "Der letzte Schritt liefert die $y$-Koordinate. Er wird gern vergessen." },
+    { "typ": "wahl", "frage": "Gesucht ist das globale Maximum von $f$ auf $[a;b]$. Was musst du zusätzlich prüfen?", "optionen": ["Die Randwerte $f(a)$ und $f(b)$","Die Nullstellen von $f$","Die Wendestellen von $f$","Die Randwerte $f'(a)$ und $f'(b)$"], "richtig": 0, "erklaerung": "Am Rand kann der Graph höher liegen als an jedem lokalen Hochpunkt." },
+    { "typ": "zahl", "frage": "Wie groß ist der größte Funktionswert von $f(x)=x^3-3x$ auf $[-2;3]$?", "antwort": 18, "erklaerung": "Der lokale Hochpunkt bei $x=-1$ hat nur den Wert 2. Am rechten Rand ist $f(3)=27-9=18$." },
+    { "typ": "wahl", "frage": "Du hast $f'(x)=0$ und auch $f''(x)=0$. Was machst du?", "optionen": ["$f'''(x)$ untersuchen, es könnte ein Sattelpunkt sein.","Nichts, es ist sicher ein Hochpunkt.","Nichts, es ist sicher ein Tiefpunkt.","$f(x)=0$ lösen"], "richtig": 0, "erklaerung": "Ist $f'''(x) \\ne 0$, liegt ein Sattelpunkt vor." },
+    { "typ": "wahl", "frage": "An einer Wendestelle ist $f'''(x)<0$. Was gilt dort?", "optionen": ["Die Steigung ist lokal am größten.","Die Steigung ist lokal am kleinsten.","Der Funktionswert ist lokal am größten.","Die Steigung ist 0."], "richtig": 0, "erklaerung": "Eine Wendestelle ist eine Extremstelle von $f'$. Mit $f'''(x)<0$ hat $f'$ dort ein Maximum." }
+  ]
+}

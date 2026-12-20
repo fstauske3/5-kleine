@@ -1,0 +1,15 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Woran erkennst du eine Exponentialfunktion in einer Wertetabelle?", "optionen": ["Pro Schritt wird mit demselben Faktor multipliziert.","Pro Schritt wird dieselbe Zahl addiert.","Die Werte sind immer gerade.","Die Werte wechseln das Vorzeichen."], "richtig": 0, "erklaerung": "Bei $a^x$ bedeutet „$x$ plus 1“ immer „$y$ mal $a$“." },
+    { "typ": "zahl", "frage": "Eine Exponentialfunktion hat für $x=0;1;2;3$ die Werte 3, 6, 12 und 24. Mit welchem Faktor wächst sie pro Schritt?", "antwort": 2, "erklaerung": "$6:3=2$, $12:6=2$ und $24:12=2$." },
+    { "typ": "paare", "frage": "Wie sieht der Graph aus?", "paare": [["$a^x$ mit $a>1$","steigt"],["$a^x$ mit $0<a<1$","fällt"],["$a^x$ mit $a=1$","ist waagerecht"]], "erklaerung": "Wird immer wieder mit einer Zahl unter 1 multipliziert, werden die Werte kleiner." },
+    { "typ": "zahl", "frage": "Es ist $f(x)=5 \\cdot e^x$. Berechne $f(0)$.", "antwort": 5, "erklaerung": "$e^0=1$, also $f(0)=5 \\cdot 1=5$." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=e^x$", "optionen": ["$f'(x)=e^x$","$f'(x)=x \\cdot e^{x-1}$","$f'(x)=e$","$f'(x)=0$"], "richtig": 0, "erklaerung": "Das macht die e-Funktion besonders. Auch $f''$ und $f'''$ sind wieder $e^x$." },
+    { "typ": "wahl", "frage": "Für $f(x)=2^x$ gilt $f'(x) \\approx 0,69 \\cdot 2^x$. Was ist bei $e^x$ besonders?", "optionen": ["Der Faktor vor $e^x$ ist beim Ableiten genau 1.","Die Ableitung ist überall 1.","Der Faktor ist $2,718$.","$e^x$ hat keine Ableitung."], "richtig": 0, "erklaerung": "$e=2,718...$ ist genau die Basis, bei der Funktion und Ableitung gleich sind." },
+    { "typ": "wahl", "frage": "Wie viele Lösungen hat $e^x=0$?", "optionen": ["Keine","Eine, nämlich $x=0$","Zwei","Unendlich viele"], "richtig": 0, "erklaerung": "$e^x$ ist immer größer als 0. Für $x=0$ kommt 1 heraus." },
+    { "typ": "wahl", "frage": "Was folgt daraus, dass $f'(x)=e^x$ immer positiv ist?", "optionen": ["$f(x)=e^x$ ist streng monoton steigend.","$f(x)=e^x$ hat einen Tiefpunkt.","$f(x)=e^x$ ist rechtsgekrümmt.","$f(x)=e^x$ ist symmetrisch."], "richtig": 0, "erklaerung": "Weil auch $f''(x)=e^x>0$ ist, ist der Graph außerdem überall linksgekrümmt." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=3e^x+x^2$", "optionen": ["$f'(x)=3e^x+2x$","$f'(x)=e^x+2x$","$f'(x)=3x \\cdot e^{x-1}+2x$","$f'(x)=3e^x+x$"], "richtig": 0, "erklaerung": "Faktoren bleiben, $e^x$ bleibt, und $x^2$ wird zu $2x$." },
+    { "typ": "zahl", "frage": "Es ist $f(x)=e^x+4x$. Berechne $f'(0)$.", "antwort": 5, "erklaerung": "$f'(x)=e^x+4$, also $f'(0)=1+4=5$." },
+    { "typ": "wahl", "frage": "Welche Funktion ist dargestellt?", "plot": {"graphen":[{"exp":1,"poly":[1]}],"x":[-3,3],"y":[-1,7]}, "optionen": ["$f(x)=e^x$","$f(x)=x^2+1$","$f(x)=-e^x$","$f(x)=e^x-1$"], "richtig": 0, "erklaerung": "Der Graph geht durch $(0;1)$, steigt überall und kommt links der $x$-Achse beliebig nahe." }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Wie lautet die Kettenregel für $f(x)=u(v(x))$?", "optionen": ["$f'(x)=v'(x) \\cdot u'(v(x))$","$f'(x)=u'(x) \\cdot v'(x)$","$f'(x)=u'(v'(x))$","$f'(x)=u'(x) \\cdot v(x)+u(x) \\cdot v'(x)$"], "richtig": 0, "erklaerung": "Innere Ableitung mal äußere Ableitung. In der äußeren Ableitung bleibt die innere Funktion stehen." },
+    { "typ": "wahl", "frage": "Was ist die innere Funktion von $f(x)=(3x-1)^4$?", "optionen": ["$v(x)=3x-1$","$v(x)=x^4$","$v(x)=3x$","$v(x)=4x^3$"], "richtig": 0, "erklaerung": "Innen steht, was du zuerst ausrechnest. Die äußere Funktion ist $u(x)=x^4$." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=(2x+1)^3$", "optionen": ["$f'(x)=6 \\cdot (2x+1)^2$","$f'(x)=3 \\cdot (2x+1)^2$","$f'(x)=3 \\cdot 2^2$","$f'(x)=6 \\cdot (2x+1)^3$"], "richtig": 0, "erklaerung": "$2 \\cdot 3 \\cdot (2x+1)^2$. Die innere Ableitung ist 2." },
+    { "typ": "zahl", "frage": "Es ist $f(x)=(x^2-3)^2$. Berechne $f'(2)$.", "antwort": 8, "erklaerung": "$f'(x)=2x \\cdot 2 \\cdot (x^2-3)$, also $f'(2)=4 \\cdot 2 \\cdot 1=8$." },
+    { "typ": "paare", "frage": "Wie schreibst du den Term als Potenz?", "paare": [["$\\frac{1}{x}$","$x^{-1}$"],["$\\sqrt{x}$","$x^{\\frac{1}{2}}$"],["$\\frac{1}{x^2}$","$x^{-2}$"]], "erklaerung": "Als Potenz geschrieben kannst du die Potenzregel benutzen." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=\\frac{1}{x}$", "optionen": ["$f'(x)=-\\frac{1}{x^2}$","$f'(x)=\\frac{1}{x^2}$","$f'(x)=1$","$f'(x)=-\\frac{1}{x}$"], "richtig": 0, "erklaerung": "$\\frac{1}{x}=x^{-1}$, und die Ableitung ist $-1 \\cdot x^{-2}$." },
+    { "typ": "zahl", "frage": "Es ist $f(x)=\\sqrt{x}$. Berechne $f'(4)$. Du darfst einen Bruch eingeben.", "antwort": 0.25, "erklaerung": "$f'(x)=\\frac{1}{2\\sqrt{x}}$, also $f'(4)=\\frac{1}{2 \\cdot 2}=\\frac{1}{4}$." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=\\frac{1}{3x+2}$", "optionen": ["$f'(x)=-\\frac{3}{(3x+2)^2}$","$f'(x)=-\\frac{1}{(3x+2)^2}$","$f'(x)=\\frac{1}{3}$","$f'(x)=\\frac{3}{(3x+2)^2}$"], "richtig": 0, "erklaerung": "Äußere Ableitung $-\\frac{1}{(3x+2)^2}$ mal innere Ableitung 3." },
+    { "typ": "wahl", "frage": "Leite ab: $f(x)=\\sqrt{4x+1}$", "optionen": ["$f'(x)=\\frac{2}{\\sqrt{4x+1}}$","$f'(x)=\\frac{1}{2\\sqrt{4x+1}}$","$f'(x)=\\frac{4}{\\sqrt{4x+1}}$","$f'(x)=2\\sqrt{4x+1}$"], "richtig": 0, "erklaerung": "$4 \\cdot \\frac{1}{2\\sqrt{4x+1}}$. Die 4 ist die innere Ableitung, dann wird gekürzt." },
+    { "typ": "reihenfolge", "frage": "Leite $f(x)=(x^2-4x+1)^3$ ab. Ordne die Schritte.", "schritte": ["Innere und äußere Funktion bestimmen","Beide einzeln ableiten: $2x-4$ und $3x^2$","$(2x-4) \\cdot 3 \\cdot (x^2-4x+1)^2$ aufschreiben"], "erklaerung": "In $3x^2$ setzt du für $x$ die innere Funktion ein." },
+    { "typ": "wahl", "frage": "Hier steckt ein Fehler: Aus $f(x)=(5x+2)^4$ wird $f'(x)=4 \\cdot (5x+2)^3$. Welcher?", "optionen": ["Die innere Ableitung 5 fehlt.","Der Exponent müsste 4 bleiben.","Die Klammer müsste $5$ heißen.","Es fehlt ein Minus."], "richtig": 0, "erklaerung": "Richtig ist $5 \\cdot 4 \\cdot (5x+2)^3=20 \\cdot (5x+2)^3$." }
+  ]
+}

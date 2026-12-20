@@ -1,0 +1,15 @@
+{
+  "aufgaben": [
+    { "typ": "paare", "frage": "Wie verändert sich der Graph von $f$?", "paare": [["$f(x)+3$","3 nach oben"],["$f(x+3)$","3 nach links"],["$f(x-3)$","3 nach rechts"]], "erklaerung": "Was außen steht, wirkt in $y$-Richtung. Was innen steht, wirkt in $x$-Richtung und „andersherum“." },
+    { "typ": "wahl", "frage": "Wie entsteht $g(x)=-f(x)$ aus $f$?", "optionen": ["Spiegelung an der $x$-Achse","Spiegelung an der $y$-Achse","Verschiebung nach unten","Verschiebung nach links"], "richtig": 0, "erklaerung": "Alle $y$-Werte wechseln das Vorzeichen." },
+    { "typ": "wahl", "frage": "Wie entsteht $g(x)=f(-x)$ aus $f$?", "optionen": ["Spiegelung an der $y$-Achse","Spiegelung an der $x$-Achse","Verschiebung nach links","Stauchung in $y$-Richtung"], "richtig": 0, "erklaerung": "Links und rechts werden vertauscht." },
+    { "typ": "paare", "frage": "Was passiert hier?", "paare": [["$3 \\cdot f(x)$","Streckung in $y$-Richtung"],["$\\frac{1}{3} \\cdot f(x)$","Stauchung in $y$-Richtung"],["$f(3x)$","Stauchung in $x$-Richtung"]], "erklaerung": "Ein Faktor außen verändert die Höhe, ein Faktor innen die Breite." },
+    { "typ": "wahl", "frage": "Wie entsteht $g(x)=f(\\frac{1}{2}x)$ aus $f$?", "optionen": ["Streckung in $x$-Richtung","Stauchung in $x$-Richtung","Streckung in $y$-Richtung","Stauchung in $y$-Richtung"], "richtig": 0, "erklaerung": "Für denselben Wert brauchst du ein doppelt so großes $x$. Der Graph wird breiter." },
+    { "typ": "wahl", "frage": "Der blaue Graph ist durch Verschieben aus $f(x)=x^2$ (orange) entstanden. Welcher Term passt?", "plot": {"graphen":[{"poly":[5,-4,1]},{"poly":[0,0,1]}],"x":[-3,5],"y":[-1,7]}, "optionen": ["$(x-2)^2+1$","$(x+2)^2+1$","$(x-2)^2-1$","$(x-1)^2+2$"], "richtig": 0, "erklaerung": "2 nach rechts heißt $x-2$ in der Klammer, 1 nach oben heißt $+1$ am Ende." },
+    { "typ": "zahl", "frage": "$f$ hat den Tiefpunkt $(1;2)$. Es ist $g(x)=f(x-3)+4$. Wie lautet die $x$-Koordinate des Tiefpunkts von $g$?", "antwort": 4, "erklaerung": "3 nach rechts: $1+3=4$." },
+    { "typ": "zahl", "frage": "$f$ hat den Tiefpunkt $(1;2)$. Es ist $g(x)=f(x-3)+4$. Wie lautet die $y$-Koordinate des Tiefpunkts von $g$?", "antwort": 6, "erklaerung": "4 nach oben: $2+4=6$." },
+    { "typ": "wahl", "frage": "$f$ hat den Hochpunkt $(0;1)$. Was hat $g(x)=-f(x)$ an der Stelle 0?", "optionen": ["Einen Tiefpunkt bei $(0;-1)$","Einen Hochpunkt bei $(0;-1)$","Einen Tiefpunkt bei $(0;1)$","Einen Wendepunkt"], "richtig": 0, "erklaerung": "Beim Spiegeln an der $x$-Achse wird aus oben unten." },
+    { "typ": "wahl", "frage": "Aus $f(x)=e^{-x^2}$ wird $g(x)=e^{-(x-2)^2}+4$. Was ist passiert?", "optionen": ["2 nach rechts und 4 nach oben","2 nach links und 4 nach oben","2 nach rechts und 4 nach unten","4 nach rechts und 2 nach oben"], "richtig": 0, "erklaerung": "$x$ wurde durch $x-2$ ersetzt, und am Ende kommt $+4$ dazu." },
+    { "typ": "wahl", "frage": "Welcher Geraden nähert sich der Graph von $g(x)=e^x-1$ für sehr kleine $x$?", "optionen": ["$y=-1$","$y=0$","$y=1$","$x=-1$"], "richtig": 0, "erklaerung": "$e^x$ nähert sich der $x$-Achse. Der ganze Graph wurde um 1 nach unten verschoben." }
+  ]
+}

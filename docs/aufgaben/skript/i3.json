@@ -1,0 +1,14 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was ist eine Integralfunktion?", "optionen": ["Ein Integral mit variabler Grenze","Ein Integral ohne Grenzen","Die Ableitung eines Integrals","Ein Integral mit dem Wert 0"], "richtig": 0, "erklaerung": "Zum Beispiel $\\int_0^x f(t) \\,dt$. Für jedes $x$ kommt ein anderer Wert heraus." },
+    { "typ": "wahl", "frage": "$f(t)$ ist die Zuflussrate in m³ pro Minute. Welche Gleichung beantwortet die Frage: Wann sind 100 m³ zugeflossen?", "optionen": ["$\\int_0^x f(t) \\,dt=100$","$f(x)=100$","$\\int_0^{100} f(t) \\,dt=x$","$f'(x)=100$"], "richtig": 0, "erklaerung": "Gesucht ist der Zeitpunkt, also die obere Grenze. Der Zufluss ist das Integral." },
+    { "typ": "zahl", "frage": "Bestimme $b>0$ so, dass $\\int_0^b 2x \\,dx=16$ gilt.", "antwort": 4, "erklaerung": "$b^2=16$, also $b=4$." },
+    { "typ": "zahl", "frage": "Bestimme $b$ so, dass $\\int_0^b 3x^2 \\,dx=27$ gilt.", "antwort": 3, "erklaerung": "$b^3=27$, also $b=3$." },
+    { "typ": "zahl", "frage": "Bestimme $b>0$ so, dass $\\int_1^b 2x \\,dx=15$ gilt.", "antwort": 4, "erklaerung": "$b^2-1=15$, also $b^2=16$. Vergiss die untere Grenze nicht." },
+    { "typ": "reihenfolge", "frage": "Für welches $b$ gilt $\\int_0^b (2x+2) \\,dx=8$? Ordne die Schritte.", "schritte": ["Stammfunktion $F(x)=x^2+2x$ bilden","Grenzen einsetzen: $b^2+2b=8$","Gleichung lösen: $b=2$ oder $b=-4$","Passende Lösung auswählen: $b=2$"], "erklaerung": "Beim Lösen hilft der Taschenrechner. Das Auswählen musst du selbst machen." },
+    { "typ": "wahl", "frage": "Die Zuflussrate ist nur für $0 \\le t \\le 5$ bekannt. Der Taschenrechner liefert $-10,88$ und $2,09$ und $8,79$. Welche Lösung passt?", "optionen": ["2,09","8,79","$-10,88$","Alle drei"], "richtig": 0, "erklaerung": "Nur 2,09 liegt im Intervall $[0;5]$. Prüfe jede Lösung am Sachzusammenhang." },
+    { "typ": "wahl", "frage": "Welchen Term hat $\\int_0^x 6t \\,dt$?", "optionen": ["$3x^2$","$6x$","$6x^2$","$3t^2$"], "richtig": 0, "erklaerung": "$F(t)=3t^2$, dann $x$ und 0 einsetzen: $3x^2-0$." },
+    { "typ": "zahl", "frage": "Die Rate ist konstant 4 Liter pro Minute. Nach wie vielen Minuten sind 20 Liter zugeflossen?", "antwort": 5, "einheit": "min", "erklaerung": "$\\int_0^x 4 \\,dt=4x=20$, also $x=5$." },
+    { "typ": "zahl", "frage": "Diesmal ist die untere Grenze gesucht: Für welches $a$ gilt $\\int_a^5 1 \\,dx=3$?", "antwort": 2, "erklaerung": "$5-a=3$, also $a=2$." }
+  ]
+}

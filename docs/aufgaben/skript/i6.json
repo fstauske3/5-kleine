@@ -1,0 +1,14 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was ist ein uneigentliches Integral?", "optionen": ["Ein Integral, bei dem eine Grenze unendlich ist","Ein Integral mit dem Wert 0","Ein Integral ohne Stammfunktion","Ein Integral über eine Gerade"], "richtig": 0, "erklaerung": "Zum Beispiel $\\int_1^{\\infty} \\frac{2}{x^2} \\,dx$. Man nähert sich mit einer Grenze $r$, die immer größer wird." },
+    { "typ": "paare", "frage": "Was passiert für $r \\to \\infty$?", "paare": [["$\\frac{1}{r}$","geht gegen 0"],["$3r+5$","geht gegen $\\infty$"],["$4-\\frac{1}{r}$","geht gegen 4"]], "erklaerung": "Teilst du durch eine riesige Zahl, bleibt fast nichts übrig." },
+    { "typ": "wahl", "frage": "Was ist eine Stammfunktion von $f(x)=\\frac{1}{x^2}$?", "optionen": ["$F(x)=-\\frac{1}{x}$","$F(x)=\\frac{1}{x}$","$F(x)=-\\frac{2}{x^3}$","$F(x)=\\frac{1}{3x^3}$"], "richtig": 0, "erklaerung": "$\\frac{1}{x^2}=x^{-2}$. Exponent plus 1 ergibt $-1$, dann durch $-1$ teilen." },
+    { "typ": "reihenfolge", "frage": "Berechne $\\int_1^{\\infty} \\frac{5}{x^2} \\,dx$. Ordne die Schritte.", "schritte": ["$\\infty$ durch $r$ ersetzen: $\\int_1^r 5x^{-2} \\,dx$","Stammfunktion bilden: $-\\frac{5}{x}$","Grenzen einsetzen: $-\\frac{5}{r}+5$","Grenzwert für $r \\to \\infty$ bilden: $5$"], "erklaerung": "Unendlich ist keine Zahl und darf nicht eingesetzt werden. Deshalb der Umweg über $r$." },
+    { "typ": "zahl", "frage": "Berechne $\\int_1^{\\infty} \\frac{3}{x^2} \\,dx$.", "antwort": 3, "erklaerung": "$-\\frac{3}{r}+3$ geht gegen 3." },
+    { "typ": "zahl", "frage": "Berechne $\\int_2^{\\infty} \\frac{6}{x^2} \\,dx$.", "antwort": 3, "erklaerung": "$-\\frac{6}{r}+\\frac{6}{2}$ geht gegen 3." },
+    { "typ": "zahl", "frage": "Berechne $\\int_1^{\\infty} \\frac{4}{x^3} \\,dx$.", "antwort": 2, "erklaerung": "$F(x)=-\\frac{2}{x^2}$, also $-\\frac{2}{r^2}+2$. Das geht gegen 2." },
+    { "typ": "wahl", "frage": "Welchen Wert hat $\\int_0^{\\infty} (x^2+3) \\,dx$?", "optionen": ["Unendlich","3","0","9"], "richtig": 0, "erklaerung": "Die Funktionswerte werden immer größer, also wächst auch die Fläche ohne Grenze." },
+    { "typ": "wahl", "frage": "Warum ist $\\int_1^{\\infty} (1+\\frac{1}{x^2}) \\,dx$ unendlich?", "optionen": ["Die Funktionswerte bleiben immer über 1.","Die Funktion hat eine Nullstelle.","Die Funktionswerte gehen gegen 0.","$\\frac{1}{x^2}$ hat keine Stammfunktion."], "richtig": 0, "erklaerung": "Der Graph nähert sich $y=1$. Unter ihm liegt also immer ein Streifen, der mindestens 1 hoch ist." },
+    { "typ": "wahl", "frage": "Kann eine Fläche, die unendlich weit nach rechts reicht, einen endlichen Inhalt haben?", "optionen": ["Ja, wenn die Werte schnell genug gegen 0 gehen.","Nein, niemals.","Ja, immer.","Nur, wenn sie unter der $x$-Achse liegt."], "richtig": 0, "erklaerung": "Bei $\\frac{1}{x^2}$ klappt es, bei $1+\\frac{1}{x^2}$ nicht." }
+  ]
+}

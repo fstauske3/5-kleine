@@ -1,0 +1,15 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "In einen See fließen 3 Stunden lang konstant 200 m³ pro Stunde. Wie viel Wasser fließt insgesamt zu?", "antwort": 600, "einheit": "m³", "erklaerung": "Rate mal Zeit: $200 \\cdot 3=600$." },
+    { "typ": "wahl", "frage": "Die Zuflussrate ist konstant. Wie findest du die zugeflossene Menge im Graphen der Zuflussrate?", "optionen": ["Als Flächeninhalt eines Rechtecks","Als Steigung des Graphen","Als Höhe des Graphen","Als Schnittpunkt mit der $y$-Achse"], "richtig": 0, "erklaerung": "Zeit mal Zuflussrate ist Breite mal Höhe, also die Fläche eines Rechtecks." },
+    { "typ": "zahl", "frage": "Der Graph zeigt die Zuflussrate in m³ pro Stunde. Wie viel Wasser fließt in den 5 Stunden zu?", "plot": {"flaeche":[0,5],"graphen":[{"punkte":[[0,2],[3,2],[3,5],[5,5]]}],"x":[0,6],"xname":"h","y":[0,6],"yname":"m³/h"}, "antwort": 16, "einheit": "m³", "erklaerung": "Zwei Rechtecke: $3 \\cdot 2+2 \\cdot 5=6+10=16$." },
+    { "typ": "zahl", "frage": "Es fließen 16 m³ zu. Am Anfang waren schon 10 m³ im Becken. Wie groß ist der Bestand am Ende?", "antwort": 26, "einheit": "m³", "erklaerung": "Bestand am Ende ist Anfangswert plus Zufluss." },
+    { "typ": "wahl", "frage": "Du kennst nur die Zuflussrate. Was fehlt dir, um den Bestand zu berechnen?", "optionen": ["Der Anfangswert","Die Ableitung der Zuflussrate","Die größte Zuflussrate","Nichts"], "richtig": 0, "erklaerung": "Aus der Rate bekommst du nur die Änderung. Wie viel vorher da war, musst du wissen." },
+    { "typ": "wahl", "frage": "Wie unterscheiden sich zwei Stammfunktionen derselben Funktion?", "optionen": ["Nur um eine Konstante $c$","Um einen Faktor","Um ihre Steigung","Gar nicht"], "richtig": 0, "erklaerung": "Die Graphen sind nach oben oder unten verschoben. Beim Ableiten fällt $c$ weg." },
+    { "typ": "wahl", "frage": "Die Zuflussrate ist nicht konstant. Wie bestimmst du den Zufluss näherungsweise?", "optionen": ["Mit vielen schmalen Rechtecken","Mit einer Tangente","Mit dem größten Wert der Rate","Das geht nicht."], "richtig": 0, "erklaerung": "In jedem schmalen Streifen tust du so, als wäre die Rate konstant. Je mehr Rechtecke, desto genauer." },
+    { "typ": "zahl", "frage": "Die Zeit von 0 bis 4 wird in Rechtecke der Breite 0,5 zerlegt. Wie viele Rechtecke sind es?", "antwort": 8, "erklaerung": "$4:0,5=8$." },
+    { "typ": "wahl", "frage": "Welche Summe steht für $f(1) \\cdot 1+f(2) \\cdot 1+f(3) \\cdot 1+f(4) \\cdot 1$?", "optionen": ["$\\sum_{k=1}^{4} f(k) \\cdot 1$","$\\sum_{k=0}^{4} f(k) \\cdot 1$","$\\sum_{k=1}^{4} k \\cdot 1$","$\\sum_{k=1}^{1} f(4) \\cdot k$"], "richtig": 0, "erklaerung": "Unten steht, wo $k$ startet, oben, wo $k$ aufhört." },
+    { "typ": "zahl", "frage": "Es ist $f(t)=t^2$. Berechne $\\sum_{k=1}^{3} f(k) \\cdot 1$.", "antwort": 14, "erklaerung": "$1+4+9=14$." },
+    { "typ": "wahl", "frage": "Die Zuflussrate ist eine Zeit lang negativ. Was passiert mit dem Bestand?", "optionen": ["Er nimmt ab.","Er ist negativ.","Er bleibt gleich.","Er nimmt langsamer zu."], "richtig": 0, "erklaerung": "Negative Zuflussrate heißt Abfluss. Der Bestand selbst kann dabei trotzdem groß sein." }
+  ]
+}

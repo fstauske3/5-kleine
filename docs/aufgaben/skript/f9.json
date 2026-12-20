@@ -1,0 +1,14 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Welche Lösungen hat $x^2-49=0$?", "optionen": ["$x=7$ und $x=-7$","Nur $x=7$","$x=49$","$x=24,5$"], "richtig": 0, "erklaerung": "$x^2=49$. Beim Wurzelziehen gibt es zwei Lösungen." },
+    { "typ": "zahl", "frage": "Löse $2x^2-18=0$ und gib die positive Lösung an.", "antwort": 3, "erklaerung": "$2x^2=18$, also $x^2=9$." },
+    { "typ": "wahl", "frage": "Wann hilft der Satz vom Nullprodukt?", "optionen": ["Wenn ein Produkt gleich 0 ist","Wenn eine Summe gleich 0 ist","Wenn die rechte Seite 1 ist","Immer, wenn eine Wurzel vorkommt"], "richtig": 0, "erklaerung": "Ein Produkt ist genau dann 0, wenn einer der Faktoren 0 ist." },
+    { "typ": "wahl", "frage": "Welche Lösungen hat $x^3-9x=0$?", "optionen": ["$x=0$, $x=3$ und $x=-3$","$x=3$ und $x=-3$","$x=0$ und $x=9$","Nur $x=0$"], "richtig": 0, "erklaerung": "Ausklammern: $x \\cdot (x^2-9)=0$. Also ist $x=0$ oder $x^2=9$." },
+    { "typ": "wahl", "frage": "Welche Lösungen hat $4x^3+16x=0$?", "optionen": ["Nur $x=0$","$x=0$, $x=2$ und $x=-2$","$x=2$ und $x=-2$","Keine"], "richtig": 0, "erklaerung": "$4x \\cdot (x^2+4)=0$. Aus $x^2+4=0$ würde $x^2=-4$ folgen, und das geht nicht." },
+    { "typ": "zahl", "frage": "Löse $(x-5) \\cdot (x^2+1)=0$.", "antwort": 5, "erklaerung": "Der zweite Faktor ist nie 0. Also muss $x-5=0$ sein." },
+    { "typ": "wahl", "frage": "Jemand löst $3x^2=12x$, indem durch $x$ geteilt wird, und erhält $x=4$. Was ist passiert?", "optionen": ["Die Lösung $x=0$ ist verloren gegangen.","Es ist alles richtig.","Es fehlt die Lösung $x=-4$.","Man hätte durch 12 teilen müssen."], "richtig": 0, "erklaerung": "Durch $x$ darfst du nur teilen, wenn $x$ nicht 0 ist. Besser: alles auf eine Seite und ausklammern." },
+    { "typ": "zahl", "frage": "Du gibst $4x^3-8x^2+5x-3=0$ in den Taschenrechner ein. Welchen Grad wählst du für das Polynom?", "antwort": 3, "erklaerung": "Der Grad ist der höchste Exponent." },
+    { "typ": "paare", "frage": "Was sagen die Potenzgesetze?", "paare": [["$a^{-r}$","$\\frac{1}{a^r}$"],["$a^r \\cdot a^s$","$a^{r+s}$"],["$(a^r)^s$","$a^{r \\cdot s}$"]], "erklaerung": "Diese Gesetze stehen in der Formelsammlung. Du brauchst sie oft vor dem Ableiten." },
+    { "typ": "reihenfolge", "frage": "Du sollst einen Funktionsgraphen zeichnen. Ordne die Schritte.", "schritte": ["Wertetabelle mit dem Taschenrechner erstellen","Passende Achsenskalierung wählen","Punkte einzeichnen","Punkte in einem Schwung verbinden"], "erklaerung": "Gleiche Abstände auf der Achse bedeuten gleiche Unterschiede. Verbinde die Punkte nicht mit geraden Strichen." }
+  ]
+}

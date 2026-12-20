@@ -1,0 +1,16 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was ist eine Funktionenschar?", "optionen": ["Funktionen mit einem zusätzlichen Parameter","Funktionen ohne Nullstellen","Zwei Funktionen, die sich schneiden","Eine Funktion mit zwei Extrempunkten"], "richtig": 0, "erklaerung": "Für jeden Wert von $t$ ergibt sich eine andere Funktion, zum Beispiel $f_1$, $f_2$ und $f_{0,5}$." },
+    { "typ": "zahl", "frage": "Es ist $f_t(x)=x^2-2tx+t$. Berechne $f_3(1)$.", "antwort": -2, "erklaerung": "Setze $t=3$ und $x=1$ ein: $1-6+3=-2$." },
+    { "typ": "wahl", "frage": "Wie behandelst du $t$, wenn du $f_t(x)$ nach $x$ ableitest?", "optionen": ["Wie eine Zahl","Wie $x$","Ich setze $t=0$.","Ich lasse $t$ weg."], "richtig": 0, "erklaerung": "Steht $t$ allein als Summand, fällt es weg. Als Faktor bleibt es dabei." },
+    { "typ": "wahl", "frage": "Leite ab: $f_t(x)=x^2-6tx+5t$", "optionen": ["$f_t'(x)=2x-6t$","$f_t'(x)=2x-6t+5$","$f_t'(x)=2x-6$","$f_t'(x)=2x-6x+5$"], "richtig": 0, "erklaerung": "$5t$ ist eine Konstante und fällt weg. Bei $6tx$ bleibt der Faktor $6t$." },
+    { "typ": "zahl", "frage": "An welcher Stelle hat $f_t(x)=x^2-8tx$ für $t=2$ ihr Minimum?", "antwort": 8, "erklaerung": "$2x-8t=0$ liefert $x=4t$, also $x=8$." },
+    { "typ": "wahl", "frage": "$f_t(x)=x^2-2tx+t$ hat die Minimalstelle $x=t$. Wie lautet der Tiefpunkt?", "optionen": ["$T_t(t|-t^2+t)$","$T_t(t|t^2+t)$","$T_t(t|0)$","$T_t(t|3t^2+t)$"], "richtig": 0, "erklaerung": "Einsetzen: $t^2-2t \\cdot t+t=-t^2+t$." },
+    { "typ": "reihenfolge", "frage": "Wie findest du die Ortskurve der Tiefpunkte?", "schritte": ["Tiefpunkt in Abhängigkeit von $t$ bestimmen","$x$-Koordinate nach $t$ auflösen","$t$ in die $y$-Koordinate einsetzen","Term vereinfachen"], "erklaerung": "Am Ende hängt $y$ nur noch von $x$ ab." },
+    { "typ": "wahl", "frage": "Die Tiefpunkte liegen bei $x=2t$. Was ist $t$?", "optionen": ["$t=\\frac{1}{2}x$","$t=2x$","$t=x-2$","$t=x+2$"], "richtig": 0, "erklaerung": "Teile beide Seiten durch 2." },
+    { "typ": "wahl", "frage": "Die Tiefpunkte sind $T_t(t|-t^2+t)$. Wie lautet die Ortskurve?", "optionen": ["$y=-x^2+x$","$y=-t^2+t$","$y=x^2+x$","$y=-x^2+1$"], "richtig": 0, "erklaerung": "Hier ist $x=t$. Du kannst also direkt jedes $t$ durch $x$ ersetzen." },
+    { "typ": "wahl", "frage": "Die Tiefpunkte sind $T_t(2t|8t^2)$. Wie lautet die Ortskurve?", "optionen": ["$y=2x^2$","$y=8x^2$","$y=4x^2$","$y=16x^2$"], "richtig": 0, "erklaerung": "$t=\\frac{1}{2}x$, also $y=8 \\cdot \\frac{1}{4}x^2=2x^2$." },
+    { "typ": "zahl", "frage": "Die Tiefpunkte sind $T_t(3t|-t^2)$. Ein Tiefpunkt liegt bei $x=6$. Wie lautet seine $y$-Koordinate?", "antwort": -4, "erklaerung": "Aus $3t=6$ folgt $t=2$, also $y=-4$." },
+    { "typ": "zahl", "frage": "Für welches $t$ geht der Graph von $f_t(x)=x^2+tx$ durch den Punkt $(1;4)$?", "antwort": 3, "erklaerung": "$1+t=4$, also $t=3$." }
+  ]
+}

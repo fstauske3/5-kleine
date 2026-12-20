@@ -1,7 +1,9 @@
 // Das Maskottchen, nach einer eigenen Zeichnung der Lehrkraft. Bewegung steht in style.css.
 // laune: "" (freundlich), "jubel" (hüpft) oder "oje" (schief und mitfühlend)
 "use strict";
-const figur = (laune = "") => {
+let anzug = ""; // Bildadresse des angezogenen Sockis, leer = der klassische
+const figur = (laune = "", bild = anzug) => {
+  if (bild) return `<span class="figur ${laune}" aria-hidden="true"><img class="f-leib" src="${bild}" alt=""></span>`;
   const oje = laune === "oje";
   const umriss = "M47 800 C50 640 43 590 44 480 C45 390 52 330 66 275 C90 200 150 130 245 82 C330 40 420 34 480 40 C560 46 610 65 640 100 C680 150 705 215 705 270 C705 340 675 395 625 422 C600 435 585 438 570 443 C590 480 590 530 591 580 C590 650 578 700 556 800";
   const saum = "M46 562 C200 548 300 548 400 556 C470 560 510 573 590 575";

@@ -1,0 +1,15 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was entsteht aus der Summe der Rechtecke, wenn es immer mehr und immer schmalere werden?", "optionen": ["Ein Integral","Eine Ableitung","Eine Tangente","Eine Nullstelle"], "richtig": 0, "erklaerung": "Aus der Breite $Δx$ wird $dx$, aus dem Summenzeichen das Integralzeichen." },
+    { "typ": "wahl", "frage": "$F$ ist eine Stammfunktion von $f$. Wie berechnest du $\\int_a^b f(x) \\,dx$?", "optionen": ["$F(b)-F(a)$","$F(a)-F(b)$","$f(b)-f(a)$","$F(b)+F(a)$"], "richtig": 0, "erklaerung": "Das ist der Hauptsatz: obere Grenze minus untere Grenze." },
+    { "typ": "wahl", "frage": "Was gilt, wenn $F$ eine Stammfunktion von $f$ ist?", "optionen": ["$F'(x)=f(x)$","$f'(x)=F(x)$","$F(x)=f(x)+c$","$F(x)=x \\cdot f(x)$"], "richtig": 0, "erklaerung": "Damit kannst du jede Stammfunktion prüfen: ableiten und vergleichen." },
+    { "typ": "paare", "frage": "Finde zu jeder Funktion eine Stammfunktion.", "paare": [["$6x^2$","$2x^3$"],["$6x$","$3x^2$"],["$6$","$6x$"]], "erklaerung": "Exponent um 1 erhöhen, dann durch den neuen Exponenten teilen." },
+    { "typ": "zahl", "frage": "Berechne $\\int_0^3 x^2 \\,dx$.", "antwort": 9, "erklaerung": "$F(x)=\\frac{1}{3}x^3$, also $\\frac{1}{3} \\cdot 27-0=9$." },
+    { "typ": "zahl", "frage": "Berechne $\\int_1^3 2x \\,dx$.", "antwort": 8, "erklaerung": "$F(x)=x^2$, also $9-1=8$." },
+    { "typ": "zahl", "frage": "Berechne $\\int_1^2 (3x^2+4x) \\,dx$.", "antwort": 13, "erklaerung": "$F(x)=x^3+2x^2$, also $(8+8)-(1+2)=13$." },
+    { "typ": "wahl", "frage": "Warum darfst du beim Berechnen von $\\int_a^b f(x) \\,dx$ das $+c$ weglassen?", "optionen": ["Es fällt bei $F(b)-F(a)$ weg.","Es ist immer 0.","Es gibt nur eine Stammfunktion.","Es steht schon in den Grenzen."], "richtig": 0, "erklaerung": "$(F(b)+c)-(F(a)+c)=F(b)-F(a)$." },
+    { "typ": "zahl", "frage": "Für eine Stammfunktion gilt $F(1)=7$ und $F(5)=12$. Berechne $\\int_1^5 f(x) \\,dx$.", "antwort": 5, "erklaerung": "$F(5)-F(1)=12-7=5$." },
+    { "typ": "zahl", "frage": "Berechne $\\int_0^2 x^3 \\,dx$.", "antwort": 4, "erklaerung": "$F(x)=\\frac{1}{4}x^4$, also $\\frac{1}{4} \\cdot 16=4$." },
+    { "typ": "reihenfolge", "frage": "Berechne $\\int_2^4 (6x-1) \\,dx$. Ordne die Schritte.", "schritte": ["Stammfunktion $F(x)=3x^2-x$ bilden","$F(4)=44$ und $F(2)=10$ berechnen","$44-10=34$ rechnen"], "erklaerung": "Setze erst die obere, dann die untere Grenze ein und ziehe ab." }
+  ]
+}

@@ -4,7 +4,7 @@ $ordner = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\docs\aufgaben'))
 $fehler = New-Object Collections.ArrayList
 $script:anzahl = 0
 function Read-Json($p) { [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) | ConvertFrom-Json }
-$befehle = 'frac','sqrt','int','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix'
+$befehle = 'frac','sqrt','int','sum','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix'
 
 $index = Read-Json (Join-Path $ordner 'index.json')
 $auftraege = New-Object Collections.ArrayList
@@ -55,6 +55,11 @@ foreach ($auftrag in $auftraege) {
       }
     }
   }
+}
+foreach ($s in (Read-Json (Join-Path $ordner '..\sockis\index.json'))) {
+  $tag = [datetime]::MinValue
+  if (-not [datetime]::TryParseExact($s.woche, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, 'None', [ref]$tag) -or $tag.DayOfWeek -ne 'Monday') { [void]$fehler.Add("Socki $($s.id): woche ist kein Montag") }
+  if (-not $s.name -or -not (Test-Path (Join-Path $ordner "..\sockis\$($s.id).png"))) { [void]$fehler.Add("Socki $($s.id): Name oder Bild fehlt") }
 }
 if ($fehler.Count) { $fehler | ForEach-Object { "FEHLER  $_" }; exit 1 }
 "Alles in Ordnung: $anzahl Aufgaben geprüft."
