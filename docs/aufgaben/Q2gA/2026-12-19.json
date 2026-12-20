@@ -1,16 +1,16 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "frage": "Gegeben ist die Schar $f_t(x)=x^2-2tx+3$. An welcher Stelle liegt der Tiefpunkt für $t=4$?", "antwort": 4,
+    { "typ": "zahl", "skript": "s3", "frage": "Gegeben ist die Schar $f_t(x)=x^2-2tx+3$. An welcher Stelle liegt der Tiefpunkt für $t=4$?", "antwort": 4,
       "erklaerung": "$f_t'(x)=2x-2t=0$ ergibt $x=t$. Für $t=4$ liegt der Tiefpunkt also bei $x=4$." },
-    { "typ": "wahl", "frage": "Der Tiefpunkt einer Schar liegt bei $x=3t$. Wie lautet das nach $t$ aufgelöst?",
+    { "typ": "wahl", "skript": "s3", "frage": "Der Tiefpunkt einer Schar liegt bei $x=3t$. Wie lautet das nach $t$ aufgelöst?",
       "optionen": ["$t=\\frac{x}{3}$", "$t=3x$", "$t=x-3$", "$t=\\frac{3}{x}$"], "richtig": 0,
       "erklaerung": "Beide Seiten durch 3 teilen. Damit weißt du zu jeder Stelle $x$, welche Kurve dort ihren Tiefpunkt hat." },
-    { "typ": "zahl", "frage": "Die Tiefpunkte einer Schar sind $T(2t|1-4t^2)$. Ein Tiefpunkt liegt bei $x=6$. Wie hoch liegt er?", "antwort": -35,
+    { "typ": "zahl", "skript": "s3", "frage": "Die Tiefpunkte einer Schar sind $T(2t|1-4t^2)$. Ein Tiefpunkt liegt bei $x=6$. Wie hoch liegt er?", "antwort": -35,
       "erklaerung": "Aus $2t=6$ folgt $t=3$. Dann ist $y=1-4 \\cdot 3^2=-35$." },
-    { "typ": "wahl", "frage": "Und jetzt für alle Stellen gleichzeitig: Welche Ortskurve gehört zu $T(2t|1-4t^2)$?",
+    { "typ": "wahl", "skript": "s3", "frage": "Und jetzt für alle Stellen gleichzeitig: Welche Ortskurve gehört zu $T(2t|1-4t^2)$?",
       "optionen": ["$y=1-x^2$", "$y=1-4x^2$", "$y=1-2x^2$", "$y=1-\\frac{1}{4}x^2$"], "richtig": 0,
       "erklaerung": "$t=\\frac{x}{2}$ einsetzen: $y=1-4 \\cdot (\\frac{x}{2})^2=1-x^2$." },
-    { "typ": "reihenfolge", "frage": "Du suchst die Ortskurve der Tiefpunkte einer Schar $f_t$. In welcher Reihenfolge gehst du vor?",
+    { "typ": "reihenfolge", "skript": "s3", "frage": "Du suchst die Ortskurve der Tiefpunkte einer Schar $f_t$. In welcher Reihenfolge gehst du vor?",
       "schritte": ["Stelle des Tiefpunkts in Abhängigkeit von $t$ bestimmen", "y-Koordinate des Tiefpunkts berechnen", "Die Gleichung für $x$ nach $t$ auflösen", "Das Ergebnis für $t$ in die y-Koordinate einsetzen"],
       "erklaerung": "Die Frage dahinter: Zu welcher Kurve gehört der Tiefpunkt an der Stelle $x$, und wie hoch liegt er dort?" }
   ]

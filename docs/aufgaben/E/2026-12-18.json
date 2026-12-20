@@ -1,16 +1,16 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "frage": "Gegeben ist $f(x)=2x+1$. Berechne die mittlere Änderungsrate im Intervall $[0;4]$.", "antwort": 2,
+    { "typ": "zahl", "skript": "f2", "frage": "Gegeben ist $f(x)=2x+1$. Berechne die mittlere Änderungsrate im Intervall $[0;4]$.", "antwort": 2,
       "erklaerung": "$\\frac{9-1}{4-0}=2$. Bei einer linearen Funktion ist das immer die Steigung, egal welches Intervall du nimmst." },
-    { "typ": "wahl", "frage": "Wie groß ist die mittlere Änderungsrate von $f(x)=x^2$ im Intervall $[-2;2]$?",
+    { "typ": "wahl", "skript": "f2", "frage": "Wie groß ist die mittlere Änderungsrate von $f(x)=x^2$ im Intervall $[-2;2]$?",
       "optionen": ["0", "4", "2", "−4"], "richtig": 0,
       "erklaerung": "$f(-2)$ und $f(2)$ sind beide 4, also ist die Änderung 0. Dazwischen fällt und steigt der Graph trotzdem." },
-    { "typ": "zahl", "frage": "Um 6 Uhr sind es 4 °C, um 10 Uhr sind es −2 °C. Wie groß ist die mittlere Änderungsrate der Temperatur?", "antwort": -1.5, "einheit": "°C pro Stunde",
+    { "typ": "zahl", "skript": "f2", "frage": "Um 6 Uhr sind es 4 °C, um 10 Uhr sind es −2 °C. Wie groß ist die mittlere Änderungsrate der Temperatur?", "antwort": -1.5, "einheit": "°C pro Stunde",
       "erklaerung": "$\\frac{-2-4}{10-6}=\\frac{-6}{4}=-1,5$. Das Minus zeigt, dass es kälter wird." },
-    { "typ": "wahl", "frage": "Vereinfache für $h \\ne 0$: $\\frac{8h+h^2}{h}$",
+    { "typ": "wahl", "skript": "f3", "frage": "Vereinfache für $h \\ne 0$: $\\frac{8h+h^2}{h}$",
       "optionen": ["$8+h$", "$8+h^2$", "$8h+h$", "$8h$"], "richtig": 0,
       "erklaerung": "Klammere im Zähler $h$ aus: $\\frac{h(8+h)}{h}=8+h$." },
-    { "typ": "paare", "frage": "Es ist $f(x)=x^2$. Welche mittlere Änderungsrate gehört zu welchem Intervall?",
+    { "typ": "paare", "skript": "f2", "frage": "Es ist $f(x)=x^2$. Welche mittlere Änderungsrate gehört zu welchem Intervall?",
       "paare": [["$[0;1]$", "1"], ["$[0;2]$", "2"], ["$[1;2]$", "3"], ["$[2;4]$", "6"]],
       "erklaerung": "Zum Beispiel für $[2;4]$: $\\frac{16-4}{4-2}=6$." }
   ]

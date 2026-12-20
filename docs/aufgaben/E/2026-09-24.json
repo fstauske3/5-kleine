@@ -1,9 +1,9 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "frage": "Wie lang ist der Vektor $\\vektor{2;3;6}$?", "antwort": 7, "erklaerung": "$\\sqrt{2^2+3^2+6^2}=\\sqrt{49}=7$" },
-    { "typ": "reihenfolge", "frage": "Berechne den Abstand von $P(1;1;1)$ und $Q(2;3;3)$. Bringe die Schritte in die richtige Reihenfolge.", "schritte": ["$\\vec{PQ}=\\vektor{1;2;2}$", "$\\sqrt{1^2+2^2+2^2}$", "$\\sqrt{9}$", "$3$"], "erklaerung": "Der Abstand zweier Punkte ist die Länge des Vektors zwischen ihnen." },
-    { "typ": "zahl", "frage": "Berechne den Abstand von $A(1;2;3)$ und $B(5;2;6)$.", "antwort": 5, "erklaerung": "$\\vec{AB}=\\vektor{4;0;3}$ hat die Länge $\\sqrt{16+0+9}=5$." },
-    { "typ": "wahl", "frage": "Welcher Punkt ist der Mittelpunkt der Strecke von $A(2;6;-1)$ nach $B(4;0;5)$?", "optionen": ["$(3;3;2)$", "$(6;6;4)$", "$(1;-3;3)$", "$(2;-6;6)$"], "richtig": 0, "erklaerung": "Bilde in jeder Koordinate den Mittelwert: $\\frac{2+4}{2}=3$, $\\frac{6+0}{2}=3$ und $\\frac{-1+5}{2}=2$." },
-    { "typ": "zahl", "frage": "$M(3;1;2)$ ist der Mittelpunkt der Strecke von $A(1;0;2)$ nach $B$. Wie lautet die erste Koordinate von $B$?", "antwort": 5, "erklaerung": "Von $A$ nach $M$ sind es in der ersten Koordinate 2. Geh noch einmal 2 weiter: $3+2=5$." }
+    { "typ": "zahl", "skript": "e2", "frage": "Wie lang ist der Vektor $\\vektor{2;3;6}$?", "antwort": 7, "erklaerung": "$\\sqrt{2^2+3^2+6^2}=\\sqrt{49}=7$" },
+    { "typ": "reihenfolge", "skript": "e2", "frage": "Berechne den Abstand von $P(1;1;1)$ und $Q(2;3;3)$. Bringe die Schritte in die richtige Reihenfolge.", "schritte": ["$\\vec{PQ}=\\vektor{1;2;2}$", "$\\sqrt{1^2+2^2+2^2}$", "$\\sqrt{9}$", "$3$"], "erklaerung": "Der Abstand zweier Punkte ist die Länge des Vektors zwischen ihnen." },
+    { "typ": "zahl", "skript": "e2", "frage": "Berechne den Abstand von $A(1;2;3)$ und $B(5;2;6)$.", "antwort": 5, "erklaerung": "$\\vec{AB}=\\vektor{4;0;3}$ hat die Länge $\\sqrt{16+0+9}=5$." },
+    { "typ": "wahl", "skript": "e1", "frage": "Welcher Punkt ist der Mittelpunkt der Strecke von $A(2;6;-1)$ nach $B(4;0;5)$?", "optionen": ["$(3;3;2)$", "$(6;6;4)$", "$(1;-3;3)$", "$(2;-6;6)$"], "richtig": 0, "erklaerung": "Bilde in jeder Koordinate den Mittelwert: $\\frac{2+4}{2}=3$, $\\frac{6+0}{2}=3$ und $\\frac{-1+5}{2}=2$." },
+    { "typ": "zahl", "skript": "e1", "frage": "$M(3;1;2)$ ist der Mittelpunkt der Strecke von $A(1;0;2)$ nach $B$. Wie lautet die erste Koordinate von $B$?", "antwort": 5, "erklaerung": "Von $A$ nach $M$ sind es in der ersten Koordinate 2. Geh noch einmal 2 weiter: $3+2=5$." }
   ]
 }

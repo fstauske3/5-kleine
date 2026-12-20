@@ -1,9 +1,9 @@
 {
   "aufgaben": [
-    { "typ": "wahl", "frage": "Der Punkt $A(2;1;4)$ wird um den Vektor $\\vektor{3;-2;1}$ verschoben. Wo landet er?", "optionen": ["$(5;-1;5)$", "$(-1;3;3)$", "$(6;-2;4)$", "$(1;-3;-3)$"], "richtig": 0, "erklaerung": "Addiere Koordinate für Koordinate: $2+3$, $1-2$ und $4+1$." },
-    { "typ": "wahl", "frage": "Wie berechnest du den Vektor $\\vec{AB}$, der von $A$ nach $B$ zeigt?", "optionen": ["$B-A$", "$A-B$", "$A+B$", "$\\frac{1}{2} \\cdot (A+B)$"], "richtig": 0, "erklaerung": "Immer Endpunkt minus Anfangspunkt. $A-B$ zeigt genau in die andere Richtung." },
-    { "typ": "zahl", "frage": "Gegeben sind $A(1;5;2)$ und $B(4;3;8)$. Wie lautet die dritte Koordinate von $\\vec{AB}$?", "antwort": 6, "erklaerung": "$8-2=6$. Der ganze Vektor ist $\\vektor{3;-2;6}$." },
-    { "typ": "wahl", "frage": "Du addierst zu einem Punkt einen Vektor. Was ist das Ergebnis?", "optionen": ["Ein Punkt", "Ein Vektor", "Eine Zahl", "Eine Länge"], "richtig": 0, "erklaerung": "Der Vektor beschreibt eine Verschiebung. Verschiebst du einen Punkt, erhältst du wieder einen Punkt." },
-    { "typ": "paare", "frage": "Es ist $A(1;2;0)$. Welcher Punkt $B$ gehört zu welchem Vektor $\\vec{AB}$?", "paare": [["$\\vektor{1;0;0}$", "$B(2;2;0)$"], ["$\\vektor{0;1;3}$", "$B(1;3;3)$"], ["$\\vektor{-1;-2;0}$", "$B(0;0;0)$"], ["$\\vektor{2;-2;1}$", "$B(3;0;1)$"]], "erklaerung": "Rechne jeweils $A+\\vec{AB}$. So kommst du von $A$ nach $B$." }
+    { "typ": "wahl", "skript": "e1", "frage": "Der Punkt $A(2;1;4)$ wird um den Vektor $\\vektor{3;-2;1}$ verschoben. Wo landet er?", "optionen": ["$(5;-1;5)$", "$(-1;3;3)$", "$(6;-2;4)$", "$(1;-3;-3)$"], "richtig": 0, "erklaerung": "Addiere Koordinate für Koordinate: $2+3$, $1-2$ und $4+1$." },
+    { "typ": "wahl", "skript": "e1", "frage": "Wie berechnest du den Vektor $\\vec{AB}$, der von $A$ nach $B$ zeigt?", "optionen": ["$B-A$", "$A-B$", "$A+B$", "$\\frac{1}{2} \\cdot (A+B)$"], "richtig": 0, "erklaerung": "Immer Endpunkt minus Anfangspunkt. $A-B$ zeigt genau in die andere Richtung." },
+    { "typ": "zahl", "skript": "e1", "frage": "Gegeben sind $A(1;5;2)$ und $B(4;3;8)$. Wie lautet die dritte Koordinate von $\\vec{AB}$?", "antwort": 6, "erklaerung": "$8-2=6$. Der ganze Vektor ist $\\vektor{3;-2;6}$." },
+    { "typ": "wahl", "skript": "e1", "frage": "Du addierst zu einem Punkt einen Vektor. Was ist das Ergebnis?", "optionen": ["Ein Punkt", "Ein Vektor", "Eine Zahl", "Eine Länge"], "richtig": 0, "erklaerung": "Der Vektor beschreibt eine Verschiebung. Verschiebst du einen Punkt, erhältst du wieder einen Punkt." },
+    { "typ": "paare", "skript": "e1", "frage": "Es ist $A(1;2;0)$. Welcher Punkt $B$ gehört zu welchem Vektor $\\vec{AB}$?", "paare": [["$\\vektor{1;0;0}$", "$B(2;2;0)$"], ["$\\vektor{0;1;3}$", "$B(1;3;3)$"], ["$\\vektor{-1;-2;0}$", "$B(0;0;0)$"], ["$\\vektor{2;-2;1}$", "$B(3;0;1)$"]], "erklaerung": "Rechne jeweils $A+\\vec{AB}$. So kommst du von $A$ nach $B$." }
   ]
 }

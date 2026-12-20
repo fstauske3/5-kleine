@@ -1,16 +1,16 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "frage": "Bestimme die obere Grenze $b>0$ so, dass $\\int_0^b 2x \\,dx=25$ gilt.", "antwort": 5,
+    { "typ": "zahl", "skript": "i3", "frage": "Bestimme die obere Grenze $b>0$ so, dass $\\int_0^b 2x \\,dx=25$ gilt.", "antwort": 5,
       "erklaerung": "$[x^2]_0^b=b^2=25$. Wegen $b>0$ ist $b=5$." },
-    { "typ": "zahl", "frage": "Bestimme $b$ so, dass $\\int_1^b 3x^2 \\,dx=26$ gilt.", "antwort": 3,
+    { "typ": "zahl", "skript": "i3", "frage": "Bestimme $b$ so, dass $\\int_1^b 3x^2 \\,dx=26$ gilt.", "antwort": 3,
       "erklaerung": "$[x^3]_1^b=b^3-1=26$, also $b^3=27$ und $b=3$." },
-    { "typ": "wahl", "frage": "Welchen Wert hat $\\int_1^{\\infty} \\frac{1}{x^2} \\,dx$?",
+    { "typ": "wahl", "skript": "i6", "frage": "Welchen Wert hat $\\int_1^{\\infty} \\frac{1}{x^2} \\,dx$?",
       "optionen": ["1", "0", "$\\frac{1}{2}$", "Das Integral wird unendlich groß"], "richtig": 0,
       "erklaerung": "$\\int_1^b x^{-2} \\,dx=1-\\frac{1}{b}$. Für $b \\to \\infty$ nähert sich das der 1." },
-    { "typ": "reihenfolge", "frage": "Berechne $\\int_1^{\\infty} \\frac{6}{x^3} \\,dx$. Bringe die Schritte in die richtige Reihenfolge.",
+    { "typ": "reihenfolge", "skript": "i6", "frage": "Berechne $\\int_1^{\\infty} \\frac{6}{x^3} \\,dx$. Bringe die Schritte in die richtige Reihenfolge.",
       "schritte": ["$\\int_1^b 6x^{-3} \\,dx$", "$[-3x^{-2}]_1^b$", "$-\\frac{3}{b^2}+3$", "$b \\to \\infty$ ergibt $3$"],
       "erklaerung": "Erst mit einer festen Grenze $b$ rechnen, dann $b$ gegen unendlich gehen lassen." },
-    { "typ": "zahl", "frage": "Berechne die gefärbte Fläche zwischen $g(x)=x+2$ und $f(x)=x^2$.", "plot": { "x": [-2, 3], "y": [-1, 6], "graphen": [ { "poly": [2, 1] }, { "poly": [0, 0, 1] } ], "flaeche": [-1, 2] }, "antwort": 4.5,
+    { "typ": "zahl", "skript": "i5", "frage": "Berechne die gefärbte Fläche zwischen $g(x)=x+2$ und $f(x)=x^2$.", "plot": { "x": [-2, 3], "y": [-1, 6], "graphen": [ { "poly": [2, 1] }, { "poly": [0, 0, 1] } ], "flaeche": [-1, 2] }, "antwort": 4.5,
       "erklaerung": "Schnittstellen sind $-1$ und $2$. $[\\frac{1}{2}x^2+2x-\\frac{1}{3}x^3]_{-1}^2=\\frac{10}{3}+\\frac{7}{6}=4,5$" }
   ]
 }

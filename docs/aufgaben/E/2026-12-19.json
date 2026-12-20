@@ -1,16 +1,16 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "frage": "Gegeben ist $f(x)=x^2$. Berechne die mittlere Änderungsrate im Intervall $[1;3]$.", "antwort": 4,
+    { "typ": "zahl", "skript": "f2", "frage": "Gegeben ist $f(x)=x^2$. Berechne die mittlere Änderungsrate im Intervall $[1;3]$.", "antwort": 4,
       "erklaerung": "$\\frac{f(3)-f(1)}{3-1}=\\frac{9-1}{2}=4$" },
-    { "typ": "wahl", "frage": "Der Graph zeigt den Wasserstand in einem Becken (in dm) nach $t$ Stunden. In welchem Intervall ist die mittlere Änderungsrate negativ?", "plot": { "x": [0, 9], "y": [0, 7], "xname": "t", "yname": "dm", "graphen": [ { "punkte": [[0, 2], [2, 6], [5, 6], [8, 3]] } ] },
+    { "typ": "wahl", "skript": "f2", "frage": "Der Graph zeigt den Wasserstand in einem Becken (in dm) nach $t$ Stunden. In welchem Intervall ist die mittlere Änderungsrate negativ?", "plot": { "x": [0, 9], "y": [0, 7], "xname": "t", "yname": "dm", "graphen": [ { "punkte": [[0, 2], [2, 6], [5, 6], [8, 3]] } ] },
       "optionen": ["$[5;8]$", "$[0;2]$", "$[2;5]$", "$[0;8]$"], "richtig": 0,
       "erklaerung": "Von 6 dm fällt der Wasserstand auf 3 dm: $\\frac{3-6}{8-5}=-1$. Im Intervall $[0;8]$ ist die Rate trotz des Abfalls am Ende positiv, denn es geht insgesamt von 2 dm auf 3 dm." },
-    { "typ": "wahl", "frage": "Was gibt die mittlere Änderungsrate von $f$ in $[a;b]$ am Graphen an?",
+    { "typ": "wahl", "skript": "f2", "frage": "Was gibt die mittlere Änderungsrate von $f$ in $[a;b]$ am Graphen an?",
       "optionen": ["Die Steigung der Sekante durch die Punkte bei $a$ und $b$", "Die Steigung der Tangente bei $a$", "Den höchsten Funktionswert in $[a;b]$", "Den Abstand von $a$ und $b$"], "richtig": 0,
       "erklaerung": "Die Sekante verbindet die beiden Punkte $(a|f(a))$ und $(b|f(b))$. Ihre Steigung ist $\\frac{f(b)-f(a)}{b-a}$." },
-    { "typ": "zahl", "frage": "Eine Radfahrerin ist nach 2 Stunden 30 km und nach 5 Stunden 84 km gefahren. Wie groß ist ihre mittlere Geschwindigkeit in diesem Zeitraum?", "antwort": 18, "einheit": "km/h",
+    { "typ": "zahl", "skript": "f2", "frage": "Eine Radfahrerin ist nach 2 Stunden 30 km und nach 5 Stunden 84 km gefahren. Wie groß ist ihre mittlere Geschwindigkeit in diesem Zeitraum?", "antwort": 18, "einheit": "km/h",
       "erklaerung": "$\\frac{84-30}{5-2}=\\frac{54}{3}=18$" },
-    { "typ": "reihenfolge", "frage": "Bringe die Schritte der h-Methode für $f(x)=x^2$ an der Stelle 3 in die richtige Reihenfolge.",
+    { "typ": "reihenfolge", "skript": "f3", "frage": "Bringe die Schritte der h-Methode für $f(x)=x^2$ an der Stelle 3 in die richtige Reihenfolge.",
       "schritte": ["$\\frac{(3+h)^2-3^2}{h}$", "$\\frac{9+6h+h^2-9}{h}$", "$\\frac{6h+h^2}{h}$", "$6+h$", "$h \\to 0$ ergibt $6$"],
       "erklaerung": "Merke dir die vier Schritte: einsetzen, ausmultiplizieren, kürzen, h gegen 0." }
   ]

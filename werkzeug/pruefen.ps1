@@ -8,6 +8,7 @@ $befehle = 'frac','sqrt','int','sum','lim','text','cdot','to','infty','pi','appr
 
 $index = Read-Json (Join-Path $ordner 'index.json')
 $auftraege = New-Object Collections.ArrayList
+$bausteinIds = @($index.bausteine.PSObject.Properties | ForEach-Object { $_.Value | ForEach-Object { $_.id } })
 foreach ($jahr in $index.bausteine.PSObject.Properties) {
   foreach ($b in $jahr.Value) {
     [void]$auftraege.Add(@{ ort = "skript/$($b.id)"; soll = $b.anzahl })
@@ -33,6 +34,7 @@ foreach ($auftrag in $auftraege) {
     for ($i = 0; $i -lt $liste.Count; $i++) {
       $a = $liste[$i]; $script:anzahl++; $hier = "$ort Aufgabe $($i + 1)"
       if (-not $a.frage -or -not $a.erklaerung) { [void]$fehler.Add("${hier}: Frage oder Erklärung fehlt") }
+      if ($a.skript -and $bausteinIds -notcontains $a.skript) { [void]$fehler.Add("${hier}: Baustein '$($a.skript)' gibt es nicht") }
       switch ($a.typ) {
         'wahl' {
           $o = @($a.optionen)

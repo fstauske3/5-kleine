@@ -1,17 +1,17 @@
 {
   "aufgaben": [
-    { "typ": "wahl", "frage": "Leite ab: $f(x)=e^{2x}$",
+    { "typ": "wahl", "skript": "f7", "frage": "Leite ab: $f(x)=e^{2x}$",
       "optionen": ["$f'(x)=2e^{2x}$", "$f'(x)=e^{2x}$", "$f'(x)=2xe^{2x-1}$", "$f'(x)=e^2$"], "richtig": 0,
       "erklaerung": "Kettenregel: Die Ableitung des Exponenten $2x$ ist 2 und kommt als Faktor davor." },
-    { "typ": "wahl", "frage": "Leite ab: $f(x)=x \\cdot e^x$",
+    { "typ": "wahl", "skript": "f8", "frage": "Leite ab: $f(x)=x \\cdot e^x$",
       "optionen": ["$f'(x)=(x+1) \\cdot e^x$", "$f'(x)=e^x$", "$f'(x)=x \\cdot e^x$", "$f'(x)=(x-1) \\cdot e^x$"], "richtig": 0,
       "erklaerung": "Produktregel: $1 \\cdot e^x+x \\cdot e^x=(x+1) \\cdot e^x$." },
-    { "typ": "zahl", "frage": "Gegeben ist $f(x)=3e^{2x}$. Berechne $f'(0)$.", "antwort": 6,
+    { "typ": "zahl", "skript": "f7", "frage": "Gegeben ist $f(x)=3e^{2x}$. Berechne $f'(0)$.", "antwort": 6,
       "erklaerung": "$f'(x)=6e^{2x}$ und $e^0=1$, also $f'(0)=6$." },
-    { "typ": "wahl", "frage": "Leite ab: $f(x)=e^{-x^2}$",
+    { "typ": "wahl", "skript": "f7", "frage": "Leite ab: $f(x)=e^{-x^2}$",
       "optionen": ["$f'(x)=-2x \\cdot e^{-x^2}$", "$f'(x)=-x^2 \\cdot e^{-x^2}$", "$f'(x)=e^{-2x}$", "$f'(x)=-2x \\cdot e^{-2x}$"], "richtig": 0,
       "erklaerung": "Der Exponent $-x^2$ bleibt stehen. Davor kommt seine Ableitung $-2x$." },
-    { "typ": "zahl", "frage": "An welcher Stelle hat $f(x)=(x-4) \\cdot e^x$ ihren Tiefpunkt?", "antwort": 3,
+    { "typ": "zahl", "skript": "f6", "frage": "An welcher Stelle hat $f(x)=(x-4) \\cdot e^x$ ihren Tiefpunkt?", "antwort": 3,
       "erklaerung": "$f'(x)=(x-3) \\cdot e^x$. Weil $e^x$ nie 0 wird, muss $x-3=0$ sein." }
   ]
 }

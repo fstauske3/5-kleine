@@ -207,7 +207,8 @@ function zeigeHeute() {
 }
 
 // Skriptseiten und Videos zu einem Baustein, auch während einer Übung
-function zeigeSkript(b) {
+const baustein = id => Object.values(verzeichnis.bausteine || {}).flat().find(b => b.id === id);
+function zeigeSkript(b, danach) {
   const d = document.createElement("dialog");
   d.className = "skript";
   d.innerHTML = `<header><h2>${esc((b.nr ? b.nr + ": " : "") + b.titel)}</h2><button aria-label="Schließen">✕</button></header>
@@ -218,7 +219,7 @@ function zeigeSkript(b) {
     : `<button class="karte film" data-v="${esc(v.id)}">▶ ${esc(v.titel)}</button>`).join("")}` : ""}
   ${(b.links || []).map(l => `<a class="karte" href="${esc(l.url)}" target="_blank" rel="noopener">↗ ${esc(l.titel)}</a>`).join("")}`;
   document.body.append(d);
-  d.onclose = () => d.remove();
+  d.onclose = () => { d.remove(); danach?.(); };
   $("header button", d).onclick = () => d.close();
   $$(".blatt", d).forEach(k => k.onclick = e => {
     const r = k.getBoundingClientRect(), x = e.detail ? (e.clientX - r.left + k.scrollLeft) / k.scrollWidth : 0, y = e.detail ? (e.clientY - r.top + k.scrollTop) / k.scrollHeight : 0;
@@ -261,7 +262,7 @@ async function mix(pfade) {
   const aus = [], proTag = Math.ceil(5 / pfade.length);
   for (const p of mische(pfade)) {
     if (aus.length >= 5) break;
-    try { aus.push(...mische((await hole(p)).aufgaben).slice(0, proTag)); } catch (e) { console.warn(e); }
+    try { aus.push(...mische((await hole(p)).aufgaben).slice(0, proTag).map(a => ({ ...a, skript: p.slice(7, -5) }))); } catch (e) { console.warn(e); }
   }
   if (!aus.length) throw new Error("Keine Aufgaben für den Mix");
   return mische(aus.slice(0, 5));
@@ -292,18 +293,19 @@ function uebung(aufgaben, { tag, set, hilfe }) {
 
   function weiter() {
     if (!schlange.length) return schluss();
-    const { a, neu } = schlange[0];
+    const { a, neu } = schlange[0], skript = hilfe || baustein(a.skript);
     let pruefe = null, geprueft = false;
-    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div>${hilfe ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
+    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
     <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Noch einmal, jetzt klappt es!</p>'}<div class="frage">${satz(a.frage)}</div>${a.plot ? plot(a.plot) : ""}<div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });
-    if (hilfe) $(".buch").onclick = () => zeigeSkript(hilfe);
+    if ($(".buch")) $(".buch").onclick = () => zeigeSkript(skript);
     const feld = $(".feld"), knopf = $(".fuss .knopf");
     const bereit = f => { pruefe = f; knopf.disabled = !f; };
 
-    function auswertung(ok, loesung) {
+    // zeige: färbt die richtige Antwort ein. Nach einem Fehler erst, wenn man die Lösung sehen möchte.
+    function auswertung(ok, loesung, zeige) {
       klang(ok ? "richtig" : "falsch");
       geprueft = true;
       schlange.shift();
@@ -312,6 +314,21 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       $$("button", feld).forEach(b => b.disabled = true);
       const f = $(".fuss");
       f.className = "fuss " + (ok ? "ok" : "nein");
+      if (!ok && zeige) return rat(f, () => { zeige(); urteil(f, ok, loesung); });
+      urteil(f, ok, loesung);
+    }
+    // Falsche Antwort: erst ins Skript schauen und es nochmal versuchen oder gleich die Lösung ansehen
+    function rat(f, loese) {
+      const male = skriptZuerst => {
+        f.innerHTML = `${figur("oje")}<div role="status"><h2><span class="marker">Noch nicht ganz</span></h2><p>${skriptZuerst ? "Schau nochmal ins Skript oder lass dir die Lösung zeigen." : "Versuch es nochmal oder lass dir die Lösung zeigen."}</p></div><div class="zwei"><button class="knopf">${skriptZuerst ? "Ins Skript" : "Nochmal"}</button><button class="knopf hell">Lösung</button></div>`;
+        const [erst, zeig] = $$(".knopf", f);
+        erst.onclick = skriptZuerst ? () => zeigeSkript(skript, () => male(false)) : () => { schlange.unshift(schlange.pop()); weiter(); };
+        zeig.onclick = loese;
+        erst.focus({ preventScroll: true });
+      };
+      male(!!skript);
+    }
+    function urteil(f, ok, loesung) {
       f.innerHTML = `${figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? "Richtig!" : "Noch nicht ganz"}</span></h2>${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
       $("button", f).onclick = weiter;
       $("button", f).focus({ preventScroll: true });
@@ -327,8 +344,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         bereit(() => {
           const ok = +b.dataset.i === a.richtig;
           b.classList.add(ok ? "ok" : "nein");
-          karten.find(x => +x.dataset.i === a.richtig).classList.add("ok");
-          auswertung(ok, satz(a.optionen[a.richtig]));
+          auswertung(ok, satz(a.optionen[a.richtig]), () => karten.find(x => +x.dataset.i === a.richtig).classList.add("ok"));
         });
       });
     } else if (a.typ === "zahl") {
@@ -339,7 +355,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         if (geprueft) return;
         if (z === "⌫") t = t.slice(0, -1); else if (t.length < 10) t += z;
         $(".anzeige span").textContent = t || "\u00a0";
-        bereit(Number.isFinite(zahlAus(t)) ? () => auswertung(Math.abs(zahlAus(t) - a.antwort) <= (a.toleranz ?? 0.005) + 1e-9, satz(a.loesung || "$" + alsText(a.antwort).replace("−", "-") + "$") + (a.einheit ? " " + satz(a.einheit) : "")) : null);
+        bereit(Number.isFinite(zahlAus(t)) ? () => auswertung(Math.abs(zahlAus(t) - a.antwort) <= (a.toleranz ?? 0.005) + 1e-9, satz(a.loesung || "$" + alsText(a.antwort).replace("−", "-") + "$") + (a.einheit ? " " + satz(a.einheit) : ""), () => {}) : null);
       };
       $$(".tasten button", feld).forEach(b => b.onclick = () => taste(b.dataset.z));
     } else if (a.typ === "reihenfolge") {
@@ -352,7 +368,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
           // gleichlautende Schritte dürfen vertauscht sein
           const ok = gelegt.every((i, k) => soll[i] === soll[k]);
           $$(".ablage .karte", feld).forEach((b, k) => b.classList.add(soll[gelegt[k]] === soll[k] ? "ok" : "nein"));
-          auswertung(ok, soll.map((s, k) => `<span class="schritt">${k + 1}. ${satz(s)}</span>`).join(""));
+          auswertung(ok, soll.map((s, k) => `<span class="schritt">${k + 1}. ${satz(s)}</span>`).join(""), () => {});
         });
       };
       male();
