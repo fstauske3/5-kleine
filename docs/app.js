@@ -150,7 +150,25 @@ function tagesPlan(tag) {
   }
   return [...auswahl(neu, alt.length ? 3 : 5, tag), ...auswahl(alt, 2, tag).map(x => ({ ...x, alt: true }))];
 }
+// Ist für einen Tag nichts eingestellt, gibt es 5 Aufgaben aus zufälligen Lernpfad-Bausteinen.
+// Der Zufall hängt an Kurs und Datum: Alle im Kurs bekommen dieselben, und morgen lässt sich vorladen.
+const ohneTag = tag => !setsBis(tag).some(s => s.datum === tag);
+const allePfade = () => PFADE[KURS[code[0]]].flatMap(bausteineVon);
+async function zufallsKleine(tag) {
+  const z = s => streuwert(KURS[code[0]] + tag + s);
+  const wahl = [...allePfade()].sort((x, y) => z(x.id) - z(y.id)), aus = [];
+  for (const b of wahl) {
+    if (aus.length >= 5) break;
+    try {
+      const a = (await hole(`skript/${b.id}.json`)).aufgaben;
+      aus.push({ ...a[z(b.id + "#") % a.length], skript: b.id, rueckblick: (b.nr ? b.nr + ": " : "") + b.titel });
+    } catch (e) { console.warn(e); }
+  }
+  if (!aus.length) throw new Error("Keine Aufgaben für " + tag);
+  return aus;
+}
 async function tagesKleine(tag) {
+  if (ohneTag(tag) && allePfade().length) return zufallsKleine(tag);
   const plan = tagesPlan(tag), dateien = {};
   await Promise.all([...new Set(plan.map(x => x.s.datum))].map(async d => dateien[d] = (await hole(pfad(d))).aufgaben));
   const aus = plan.map(x => ({ ...dateien[x.s.datum][x.i], rueckblick: x.alt ? x.s.titel : "" })).filter(a => a.typ);
@@ -190,6 +208,7 @@ function zeigeHeute() {
   }).join("");
   app.innerHTML = `${kopf(false)}<main class="tag">${figur(s ? "jubel" : "")}<div class="zettel">${s
     ? `<div class="tagesstand"><span class="punkt" ${kreis(s)}>${s.richtig}</span><div><h2>Geschafft!</h2><p>${s.richtig} von ${s.von} auf Anhieb. Morgen warten neue Aufgaben auf dich.</p></div></div><button class="knopf blau" id="weiter">Weiter üben</button>`
+    : ohneTag(tag) && allePfade().length ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>Fünf zufällige Aufgaben aus deinen Lernpfaden</p><button class="knopf" id="los">Los geht’s</button>`
     : plan.length ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>${alt ? `${plan.length - alt} aktuelle Aufgaben und ${alt} zur Wiederholung` : "Fünf aktuelle Aufgaben"}</p><button class="knopf" id="los">Los geht’s</button>`
     : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>
   <ol class="woche" aria-label="Diese Woche">${woche}</ol>${belohnung(tag)}</main>${leisteUnten()}`;
