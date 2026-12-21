@@ -242,12 +242,12 @@ function zeigeProfil() {
     pfade.push({ kurs, b, n: fertig.length, von: liste.length, quote: fertig.length ? prozent(summe) : "" });
   }
   app.innerHTML = `${kopf(true)}<main class="profil">
-  <section class="zettel code"><h2>Dein Login-Code</h2><p class="nummer">${mitStrich(code)}</p><p class="leise">Schreib ihn dir auf. Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.</p></section>
   <section><h2>Deine 5 Kleinen</h2>
     <div class="ergebnis"><div><b>${alle.von ? prozent(alle) : "–"}</b>auf Anhieb</div><div><b>${new Set(stand.tage).size}</b>${new Set(stand.tage).size === 1 ? "Tag" : "Tage"} geübt</div><div><b>${laengsteSerie()}</b>längste Serie</div></div>
     ${tage.length ? `<p class="leise">${alle.richtig} von ${alle.von} Aufgaben auf Anhieb richtig. Deine letzten Tage:</p><ol class="letzte">${tage.slice(-7).map(t => `<li><span class="punkt" ${kreis(stand.taeglich[t])}>${stand.taeglich[t].richtig}</span>${datum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</li>`).join("")}</ol>` : `<p class="leise">Sobald du deine ersten 5 Kleinen gemacht hast, siehst du hier deine Quote.</p>`}</section>
   <section><h2>Deine Lernpfade</h2>${pfade.map((p, i) => `<button class="karte fortschritt" data-i="${i}"><span class="zeile"><b>${p.kurs.slice(0, 2)}: ${esc(p.b)}</b><span>${p.n} von ${p.von}</span></span><span class="balken"><i style="width:${p.n / p.von * 100}%"></i></span>${p.n ? `<span class="leise">${p.quote} der Aufgaben auf Anhieb richtig</span>` : ""}</button>`).join("")}</section>
   <section id="sockis"><h2>Dein Socki</h2><p class="leise">Mach eine Woche lang jeden Tag deine 5 Kleinen, von Montag bis Sonntag. Dann gehört dir der Socki dieser Woche.</p><div class="regal"></div></section>
+  <section class="zettel code"><h2>Dein Login-Code</h2><p class="nummer">${mitStrich(code)}</p><p class="leise">Schreib ihn dir auf. Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.</p></section>
   <section><h2>Fortschritt sichern</h2><p class="leise">Für einen Handywechsel: Schick dir die Sicherung selbst, zum Beispiel als Nachricht oder Notiz. Auf dem neuen Gerät fügst du sie unter „Wiederherstellen“ ein. Die Sicherung entsteht beim Tippen aus deinem aktuellen Stand. Eine früher verschickte Sicherung bleibt auf ihrem alten Stand, schick dir also ab und zu eine neue.</p><p class="leise">${stand.gesichert ? "Zuletzt gesichert am " + langesDatum(stand.gesichert) + "." : "Noch nicht gesichert."}</p><div class="zwei"><button class="knopf" id="sichern">Sicherung teilen</button><button class="knopf hell" id="einfuegen">Wiederherstellen</button></div></section>
   <button class="knopf hell" id="abmelden">Abmelden</button></main>${leisteUnten()}`;
   const male = () => {
