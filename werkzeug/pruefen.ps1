@@ -48,6 +48,27 @@ foreach ($auftrag in $auftraege) {
           foreach ($p in $a.paare) { if (@($p).Count -ne 2) { [void]$fehler.Add("${hier}: Paar unvollständig") } }
           foreach ($s in 0, 1) { $w = @($a.paare | ForEach-Object { $_[$s] }); if (@($w | Select-Object -Unique).Count -ne $w.Count) { [void]$fehler.Add("${hier}: Paare nicht eindeutig") } }
         }
+        'bild' {
+          $b = @($a.bilder)
+          if ($b.Count -lt 2 -or $null -eq $a.richtig -or $a.richtig -lt 0 -or $a.richtig -ge $b.Count) { [void]$fehler.Add("${hier}: Bilder oder richtig ungültig") }
+          if (@($b | ForEach-Object { $_ | ConvertTo-Json -Depth 9 -Compress } | Select-Object -Unique).Count -ne $b.Count) { [void]$fehler.Add("${hier}: doppeltes Bild") }
+        }
+        'tippen' {
+          if (-not $a.plot -or @($a.ziel).Count -ne 2 -or $a.ziel[0] -isnot [ValueType]) { [void]$fehler.Add("${hier}: Graph oder ziel [x, y] fehlt") }
+          elseif ($a.plot.saeulen) { if ($a.ziel[0] -lt [int]$a.plot.ab -or $a.ziel[0] -ge [int]$a.plot.ab + @($a.plot.saeulen).Count) { [void]$fehler.Add("${hier}: Säule nicht im Histogramm") } }
+          elseif ($a.ziel[0] -le $a.plot.x[0] -or $a.ziel[0] -ge $a.plot.x[1] -or ($null -ne $a.ziel[1] -and ($a.ziel[1] -le $a.plot.y[0] -or $a.ziel[1] -ge $a.plot.y[1]))) { [void]$fehler.Add("${hier}: Ziel außerhalb des Graphen") }
+        }
+        'regler' {
+          if (@($a.regler).Count -lt 1) { [void]$fehler.Add("${hier}: keine Regler") }
+          foreach ($r in $a.regler) {
+            if (-not $r.name -or $r.schritt -le 0 -or $r.von -ge $r.bis) { [void]$fehler.Add("${hier}: Regler '$($r.name)' ungültig") ; continue }
+            foreach ($w in $r.start, $r.ziel) {
+              $k = ($w - $r.von) / $r.schritt
+              if ($w -lt $r.von -or $w -gt $r.bis -or [math]::Abs($k - [math]::Round($k)) -gt 1e-6) { [void]$fehler.Add("${hier}: Regler '$($r.name)': $w liegt nicht auf der Skala") }
+            }
+            if ($r.start -eq $r.ziel) { [void]$fehler.Add("${hier}: Regler '$($r.name)' steht schon am Ziel") }
+          }
+        }
         default { [void]$fehler.Add("${hier}: unbekannter Typ '$($a.typ)'") }
       }
       foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ })) {

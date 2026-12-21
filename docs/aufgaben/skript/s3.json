@@ -11,6 +11,7 @@
     { "typ": "wahl", "frage": "Die Tiefpunkte sind $T_t(t|-t^2+t)$. Wie lautet die Ortskurve?", "optionen": ["$y=-x^2+x$","$y=-t^2+t$","$y=x^2+x$","$y=-x^2+1$"], "richtig": 0, "erklaerung": "Hier ist $x=t$. Du kannst also direkt jedes $t$ durch $x$ ersetzen." },
     { "typ": "wahl", "frage": "Die Tiefpunkte sind $T_t(2t|8t^2)$. Wie lautet die Ortskurve?", "optionen": ["$y=2x^2$","$y=8x^2$","$y=4x^2$","$y=16x^2$"], "richtig": 0, "erklaerung": "$t=\\frac{1}{2}x$, also $y=8 \\cdot \\frac{1}{4}x^2=2x^2$." },
     { "typ": "zahl", "frage": "Die Tiefpunkte sind $T_t(3t|-t^2)$. Ein Tiefpunkt liegt bei $x=6$. Wie lautet seine $y$-Koordinate?", "antwort": -4, "erklaerung": "Aus $3t=6$ folgt $t=2$, also $y=-4$." },
-    { "typ": "zahl", "frage": "Für welches $t$ geht der Graph von $f_t(x)=x^2+tx$ durch den Punkt $(1;4)$?", "antwort": 3, "erklaerung": "$1+t=4$, also $t=3$." }
+    { "typ": "zahl", "frage": "Für welches $t$ geht der Graph von $f_t(x)=x^2+tx$ durch den Punkt $(1;4)$?", "antwort": 3, "erklaerung": "$1+t=4$, also $t=3$." },
+    { "typ": "regler", "frage": "Für welches $t$ geht $f_t(x)=x^2-t$ durch $P$?", "plot": {"graphen":[{"term":"x^2-t"}],"marken":[[2,1,"P"]],"x":[-3,3],"y":[-3,6]}, "regler": [{"bis":5,"name":"t","schritt":0.5,"start":0,"von":-2,"ziel":3}], "erklaerung": "$P(2|1)$ einsetzen: $f_t(2)=4-t=1$, also $t=3$." }
   ]
 }

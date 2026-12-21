@@ -11,6 +11,7 @@
     { "typ": "reihenfolge", "frage": "Du willst die lokale Änderungsrate von $f(x)=x^3-2x$ bei $x=2$ berechnen. Ordne die Schritte.", "schritte": ["Ableiten: $f'(x)=3x^2-2$","Stelle einsetzen: $f'(2)=3 \\cdot 2^2-2$","Ausrechnen: $f'(2)=10$"], "erklaerung": "Erst ableiten, dann einsetzen. Andersherum käme immer 0 heraus." },
     { "typ": "zahl", "frage": "$V(t)=-t^3+12t^2+50$ gibt die Wassermenge in einem Becken an (in m³, $t$ in Stunden). Berechne $V'(2)$.", "antwort": 36, "einheit": "m³/h", "erklaerung": "$V'(t)=-3t^2+24t$, also $V'(2)=-12+48=36$." },
     { "typ": "wahl", "frage": "Für dasselbe Becken ist $V'(9)=-27$. Was bedeutet das?", "optionen": ["Nach 9 Stunden fließen gerade 27 m³ pro Stunde ab.","Nach 9 Stunden sind noch 27 m³ im Becken.","In 9 Stunden sind 27 m³ abgeflossen.","Nach 27 Stunden ist das Becken leer."], "richtig": 0, "erklaerung": "Ein negativer Wert der Ableitung bedeutet, dass die Wassermenge abnimmt." },
-    { "typ": "zahl", "frage": "Für welches $t>0$ ist $V'(t)=-3t^2+24t$ gleich 0? Dann fließt weder Wasser zu noch ab.", "antwort": 8, "erklaerung": "Klammere aus: $-3t \\cdot (t-8)=0$. Also ist $t=0$ oder $t=8$." }
+    { "typ": "zahl", "frage": "Für welches $t>0$ ist $V'(t)=-3t^2+24t$ gleich 0? Dann fließt weder Wasser zu noch ab.", "antwort": 8, "erklaerung": "Klammere aus: $-3t \\cdot (t-8)=0$. Also ist $t=0$ oder $t=8$." },
+    { "typ": "bild", "frage": "Es ist $f(x)=x^2$. Welcher Graph zeigt $f'$?", "bilder": [{"graphen":[{"term":"2x"}],"x":[-3,3],"y":[-4,4]},{"graphen":[{"term":"x^2"}],"x":[-3,3],"y":[-4,4]},{"graphen":[{"term":"-2x"}],"x":[-3,3],"y":[-4,4]},{"graphen":[{"term":"2"}],"x":[-3,3],"y":[-4,4]}], "richtig": 0, "erklaerung": "$f'(x)=2x$ ist eine Gerade durch den Ursprung mit der Steigung 2." }
   ]
 }

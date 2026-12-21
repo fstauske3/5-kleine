@@ -336,7 +336,22 @@ function zahlAus(t) {
   const [a, b] = t.split("/").map(Number);
   return b === undefined ? a : a / b;
 }
+// Formeln setzen: In der Frage stehen breite Formeln und Formeln nach einem Doppelpunkt groß in eigener Zeile.
+// Was dann noch zu breit ist, wird kleiner, bis es passt. Ein Umbruch mitten in einer Formel ist nicht möglich (.f).
+function setze(wo) {
+  const breite = e => { const c = getComputedStyle(e); return e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); };
+  for (const f of $$(".frage .f", wo)) {
+    const W = breite(f.parentElement), davor = f.previousSibling?.textContent || "";
+    if (f.offsetWidth > W * .5 || (/:\s*$/.test(davor) && !f.nextSibling?.textContent?.trim())) f.classList.add("gross");
+  }
+  for (const f of $$(".f", wo)) {
+    const box = f.closest(".karte, .frage, p, div"), W = box ? breite(box) : 0;
+    if (W && f.scrollWidth > W + .5) f.style.fontSize = Math.max(.55, W / f.scrollWidth * .98).toFixed(3) + "em";
+  }
+}
 const alsText = v => String(Math.round(v * 1000) / 1000).replace(".", ",").replace("-", "−");
+// Zahl für eine Formel: negative Zahlen mit Vorzeichen statt Rechenzeichen-Abstand
+const zahlTex = v => v < 0 ? "{-" + alsText(-v) + "}" : alsText(v);
 
 // ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für den Mix. hilfe: Baustein mit Skript und Videos
 function uebung(aufgaben, { tag, set, hilfe }) {
@@ -348,7 +363,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     const { a, neu } = schlange[0], skript = hilfe || baustein(a.skript);
     let pruefe = null, geprueft = false;
     app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
-    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Noch einmal, jetzt klappt es!</p>'}<div class="frage">${satz(a.frage)}</div>${a.plot ? plot(a.plot) : ""}<div class="feld" style="display:contents"></div></main>
+    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Noch einmal, jetzt klappt es!</p>'}<div class="buehne"><div class="frage${!a.plot && a.frage.replace(/\$[^$]*\$/g, "xxxx").length < 70 ? " kurz" : ""}">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });
@@ -382,23 +397,75 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     }
     function urteil(f, ok, loesung) {
       f.innerHTML = `${figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? "Richtig!" : "Noch nicht ganz"}</span></h2>${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
+      setze(f);
       $("button", f).onclick = weiter;
       $("button", f).focus({ preventScroll: true });
     }
     knopf.onclick = () => pruefe && pruefe();
     taste = null;
 
-    if (a.typ === "wahl") {
-      feld.innerHTML = `<div class="optionen">${mische(a.optionen.map((o, i) => [o, i])).map(([o, i]) => `<button class="karte" aria-pressed="false" data-i="${i}">${satz(o)}</button>`).join("")}</div>`;
+    if (a.typ === "wahl" || a.typ === "bild") {
+      const bild = a.typ === "bild", liste = bild ? a.bilder : a.optionen;
+      feld.innerHTML = `<div class="${bild ? "bilder" : "optionen"}">${mische(liste.map((o, i) => [o, i])).map(([o, i], k) => `<button class="karte" aria-pressed="false" data-i="${i}"${bild ? ` aria-label="Bild ${k + 1}"` : ""}>${bild ? plot({ ...o, klein: true }) : satz(o)}</button>`).join("")}</div>`;
       const karten = $$(".karte", feld);
+      // Kurze Antworten (Zahlen, Vektoren, kurze Terme) stehen zu zweit nebeneinander, das spart Platz
+      if (!bild) {
+        const breit = k => { const r = document.createRange(); r.selectNodeContents(k); return r.getBoundingClientRect().width; };
+        if (karten.length % 2 === 0 && karten.every(k => breit(k) <= feld.parentElement.clientWidth / 2 - 50)) $(".optionen", feld).classList.add("zweispaltig");
+      }
       karten.forEach(b => b.onclick = () => {
         karten.forEach(x => x.setAttribute("aria-pressed", x === b));
         bereit(() => {
           const ok = +b.dataset.i === a.richtig;
           b.classList.add(ok ? "ok" : "nein");
-          auswertung(ok, satz(a.optionen[a.richtig]), () => karten.find(x => +x.dataset.i === a.richtig).classList.add("ok"));
+          auswertung(ok, bild ? "das grün umrandete Bild." : satz(a.optionen[a.richtig]), () => karten.find(x => +x.dataset.i === a.richtig).classList.add("ok"));
         });
       });
+    } else if (a.typ === "tippen") {
+      // Stelle im Graphen oder Säule im Histogramm antippen. ziel: [x, y] oder [x, null], wenn nur die Stelle zählt
+      const svg = $(".buehne .plot"), [zx, zy] = a.ziel, p = a.plot;
+      const tx = a.toleranz ?? (p.saeulen ? 0 : (p.x[1] - p.x[0]) * .05), ty = a.toleranzY ?? (p.saeulen ? 0 : (p.y[1] - p.y[0]) * .07);
+      svg.classList.add("tippbar");
+      feld.innerHTML = `<p class="hinweis">${p.saeulen ? "Tippe auf eine Säule." : zy === null ? "Tippe auf die Stelle im Graphen." : "Tippe auf den Punkt im Graphen."}</p>`;
+      const marke = ([x, y], farbe, klasse) => {
+        $$("." + klasse, svg).forEach(m => m.remove());
+        const [sx, sy] = plotPunkt(p, x, y), g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", klasse);
+        g.innerHTML = sy === null ? `<path d="M${sx} 18V222" stroke="${farbe}" stroke-width="4" stroke-dasharray="8 6"/><circle cx="${sx}" cy="${p.saeulen ? 14 : plotPunkt(p, x, 0)[1]}" r="7" fill="${farbe}"/>`
+          : `<circle cx="${sx}" cy="${sy}" r="11" fill="none" stroke="${farbe}" stroke-width="4"/><circle cx="${sx}" cy="${sy}" r="3.5" fill="${farbe}"/>`;
+        svg.append(g);
+      };
+      svg.onclick = e => {
+        if (geprueft) return;
+        const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()), k = plotKoord(p, q.x, q.y);
+        if (!k) return;
+        if (zy === null) k[1] = null;
+        marke(k, "var(--ink)", "wahl");
+        bereit(() => {
+          const ok = Math.abs(k[0] - zx) <= tx + 1e-9 && (zy === null || Math.abs(k[1] - zy) <= ty + 1e-9);
+          marke(k, ok ? "var(--gruen-tief)" : "var(--rot)", "wahl");
+          auswertung(ok, satz(a.loesung || (p.saeulen ? `die Säule bei $k = ${zx}$.` : zy === null ? `$x \\approx ${zahlTex(zx)}$` : `der Punkt $(${zahlTex(zx)} | ${zahlTex(zy)})$`)), () => marke([zx, zy], "var(--gruen-tief)", "soll"));
+        });
+      };
+    } else if (a.typ === "regler") {
+      // Schieberegler verändern Werte im Graphen (plot mit term und Reglernamen) oder stehen für sich (Schätzen)
+      const werte = Object.fromEntries(a.regler.map(r => [r.name, r.start]));
+      const bild = $(".buehne .bild");
+      feld.innerHTML = `<div class="regler${a.plot ? "" : " allein"}">${a.regler.map((r, k) => `<label><span class="wert" aria-live="polite"></span><input type="range" min="${r.von}" max="${r.bis}" step="${r.schritt}" value="${r.start}" data-k="${k}" aria-label="${esc(r.name)}"></label>`).join("")}</div>`;
+      const zeichne = () => {
+        if (bild) bild.innerHTML = plot({ ...a.plot, werte });
+        $$(".wert", feld).forEach((el, k) => { const r = a.regler[k]; el.innerHTML = satz(`$${r.name} = ${zahlTex(werte[r.name])}$${r.einheit ? " " + r.einheit : ""}`); });
+      };
+      const pruefe = () => {
+        const ok = a.regler.every(r => Math.abs(werte[r.name] - r.ziel) <= (r.toleranz ?? r.schritt / 2) + 1e-9);
+        auswertung(ok, a.regler.map(r => satz(`$${r.name} = ${zahlTex(r.ziel)}$${r.einheit ? " " + r.einheit : ""}`)).join(", "), () => {
+          a.regler.forEach((r, k) => { werte[r.name] = r.ziel; $$("input", feld)[k].value = r.ziel; });
+          zeichne();
+        });
+      };
+      $$("input", feld).forEach(inp => inp.oninput = () => { werte[a.regler[inp.dataset.k].name] = +inp.value; zeichne(); bereit(pruefe); });
+      zeichne();
+      bereit(pruefe);
     } else if (a.typ === "zahl") {
       let t = "";
       feld.innerHTML = `<div class="anzeige" aria-live="polite"><span>&nbsp;</span>${a.einheit ? `<small>${satz(a.einheit)}</small>` : ""}</div>
@@ -448,6 +515,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       });
       knopf.hidden = true;
     } else throw new Error("Unbekannter Aufgabentyp: " + a.typ);
+    setze(app);
   }
 
   function schluss() {
@@ -489,6 +557,8 @@ app.addEventListener("click", e => {
 });
 
 start();
+// Nur in der lokalen Vorschau: einzelne Aufgaben zum Ansehen öffnen
+if (/^(localhost)?$/.test(location.hostname)) window.zeigeAufgaben = a => uebung(a, {});
 if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker;
   let neueFassung = false;

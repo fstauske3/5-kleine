@@ -10,6 +10,7 @@
     { "typ": "wahl", "frage": "Warum darfst du beim Berechnen von $\\int_a^b f(x) \\,dx$ das $+c$ weglassen?", "optionen": ["Es fällt bei $F(b)-F(a)$ weg.","Es ist immer 0.","Es gibt nur eine Stammfunktion.","Es steht schon in den Grenzen."], "richtig": 0, "erklaerung": "$(F(b)+c)-(F(a)+c)=F(b)-F(a)$." },
     { "typ": "zahl", "frage": "Für eine Stammfunktion gilt $F(1)=7$ und $F(5)=12$. Berechne $\\int_1^5 f(x) \\,dx$.", "antwort": 5, "erklaerung": "$F(5)-F(1)=12-7=5$." },
     { "typ": "zahl", "frage": "Berechne $\\int_0^2 x^3 \\,dx$.", "antwort": 4, "erklaerung": "$F(x)=\\frac{1}{4}x^4$, also $\\frac{1}{4} \\cdot 16=4$." },
-    { "typ": "reihenfolge", "frage": "Berechne $\\int_2^4 (6x-1) \\,dx$. Ordne die Schritte.", "schritte": ["Stammfunktion $F(x)=3x^2-x$ bilden","$F(4)=44$ und $F(2)=10$ berechnen","$44-10=34$ rechnen"], "erklaerung": "Setze erst die obere, dann die untere Grenze ein und ziehe ab." }
+    { "typ": "reihenfolge", "frage": "Berechne $\\int_2^4 (6x-1) \\,dx$. Ordne die Schritte.", "schritte": ["Stammfunktion $F(x)=3x^2-x$ bilden","$F(4)=44$ und $F(2)=10$ berechnen","$44-10=34$ rechnen"], "erklaerung": "Setze erst die obere, dann die untere Grenze ein und ziehe ab." },
+    { "typ": "regler", "frage": "Stelle $b$ so ein, dass $\\int_0^b 2x \\,dx=9$ ist.", "plot": {"flaeche":[0,"b"],"graphen":[{"term":"2x"}],"x":[0,5],"y":[0,10]}, "regler": [{"bis":4.5,"name":"b","schritt":0.5,"start":1,"von":0.5,"ziel":3}], "erklaerung": "$\\int_0^b 2x \\,dx=b^2$. Aus $b^2=9$ folgt $b=3$." }
   ]
 }

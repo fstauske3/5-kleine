@@ -10,6 +10,7 @@
     { "typ": "paare", "frage": "Was gehört zusammen?", "paare": [["$f''(x)>0$","linksgekrümmt"],["$f''(x)<0$","rechtsgekrümmt"],["$f'(x)>0$","steigend"]], "erklaerung": "Linkskrümmung bedeutet, dass die Tangentensteigung zunimmt. Stell dir vor, du fährst den Graphen mit dem Fahrrad entlang und lenkst nach links." },
     { "typ": "zahl", "frage": "Es ist $f(x)=x^3-6x^2$. Berechne $f''(1)$.", "antwort": -6, "erklaerung": "$f'(x)=3x^2-12x$ und $f''(x)=6x-12$, also $f''(1)=-6$." },
     { "typ": "wahl", "frage": "Wo ist dieser Graph rechtsgekrümmt?", "plot": {"graphen":[{"poly":[0,-3,0,1]}],"x":[-3,3],"y":[-4,4]}, "optionen": ["Für $x<0$","Für $x>0$","Überall","Nirgends"], "richtig": 0, "erklaerung": "Links von der $y$-Achse macht der Graph eine Rechtskurve, rechts davon eine Linkskurve." },
-    { "typ": "wahl", "frage": "Es ist $f'(2)=0$. Was weißt du über die Tangente bei $x=2$?", "optionen": ["Sie verläuft waagerecht.","Sie geht durch den Ursprung.","Sie verläuft senkrecht.","Sie ist die $x$-Achse."], "richtig": 0, "erklaerung": "Steigung 0 heißt waagerecht. Wie hoch sie liegt, sagt erst $f(2)$." }
+    { "typ": "wahl", "frage": "Es ist $f'(2)=0$. Was weißt du über die Tangente bei $x=2$?", "optionen": ["Sie verläuft waagerecht.","Sie geht durch den Ursprung.","Sie verläuft senkrecht.","Sie ist die $x$-Achse."], "richtig": 0, "erklaerung": "Steigung 0 heißt waagerecht. Wie hoch sie liegt, sagt erst $f(2)$." },
+    { "typ": "tippen", "frage": "Tippe auf den Wendepunkt des Graphen.", "plot": {"graphen":[{"term":"x^3-3x^2+2"}],"x":[-1.5,3.5],"y":[-3,3]}, "ziel": [1,0], "erklaerung": "Am Wendepunkt wechselt die Krümmung: $f''(x)=6x-6=0$ bei $x=1$ und $f(1)=0$." }
   ]
 }

@@ -4,7 +4,7 @@
   color-scheme: light;
   --ink: #111; --leise: #4c4c4c; --papier: #fff; --karo: #d3e3f1; --k: 24px;
   --gelb: #fff06a; --blau: #a6e8ff; --gruen: #b4f5a3; --pink: #ffc0d6; --grau: #ececec;
-  --link: #0b62c4; --gelb-tief: #d9730d; --linie: #c9d6e2;
+  --link: #0b62c4; --gelb-tief: #d9730d; --linie: #c9d6e2; --gruen-tief: #23913a; --rot: #d22c5c;
   --rund: 14px 22px 13px 24px / 22px 13px 24px 14px;
 }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
@@ -26,7 +26,23 @@ mtd { padding: .2em .15em; }
 .matrix mtd { padding: .1em .3em; }
 .binom { padding: 0 .2em; margin: .2em .12em; } .binom mtd { padding: .16em .06em; line-height: 1.25; }
 .matrix mtd:last-child { border-left: .07em solid currentColor; }
-.fest { white-space: nowrap; }
+/* Formeln brechen nie um. Wichtige oder breite Formeln der Frage stehen groß in eigener Zeile (setze in app.js). */
+.f { display: inline-block; white-space: nowrap; }
+.frage .f.gross { display: block; text-align: center; margin: .3em 0 .1em; font-size: 1.14em; }
+.frage.kurz { font-size: 27px; }
+.buehne { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.bild { display: flex; justify-content: center; }
+.bilder { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bilder .karte { padding: 4px; min-height: 0; overflow: hidden; }
+.bilder .plot { border: 0; background: transparent; }
+.bilder .plot text { font-size: 22px; }
+.tippbar { cursor: crosshair; }
+.hinweis { text-align: center; color: var(--leise); }
+.regler { display: grid; gap: 10px; }
+.regler label { display: grid; gap: 2px; }
+.regler .wert { font-size: 22px; text-align: center; }
+.regler.allein .wert { font-size: 34px; }
+.regler input { width: 100%; height: 44px; margin: 0; accent-color: var(--link); touch-action: pan-y; }
 .schritt { display: block; padding: 5px 0; }
 .leise { color: var(--leise); font-size: 17px; }
 
@@ -135,7 +151,8 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .baum text { font-size: 17px; } .baum .name { font-size: 22px; } .baum .ast { paint-order: stroke; stroke: var(--papier); stroke-width: 7px; }
 .tafel { align-self: center; border-collapse: collapse; background: var(--papier); font-size: 19px; text-align: center; }
 .tafel td, .tafel th { padding: 7px 11px; border: 1.5px solid var(--ink); font-weight: normal; } .tafel th { background: var(--blau); } .tafel .gesucht { background: var(--gelb); }
-.optionen { display: grid; gap: 12px; margin-top: auto; }
+.optionen { display: grid; gap: 12px; }
+.optionen.zweispaltig { grid-template-columns: 1fr 1fr; } .zweispaltig .karte { text-align: center; }
 .karte { width: 100%; min-height: 56px; padding: 9px 16px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); text-align: left; font-size: 20px; line-height: 1.3; overflow-x: auto; }
 .karte[aria-pressed=true] { background: var(--gelb); }
 .karte.ok { background: var(--gruen); }
@@ -143,7 +160,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .paare .karte.nein, .ablage .karte.nein { text-decoration: none; }
 .karte:disabled { cursor: default; color: inherit; }
 .karte.weg { opacity: .4; }
-.anzeige { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 60px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); font-size: 34px; margin-top: auto; }
+.anzeige { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 60px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); font-size: 34px; }
 .anzeige small { font-size: 23px; }
 .tasten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .tasten button { min-height: 48px; border: 2px solid var(--ink); border-radius: 11px 15px 10px 16px / 15px 10px 16px 11px; background: var(--papier); font-size: 26px; line-height: 1; }
@@ -152,8 +169,8 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .ablage { min-height: 120px; border: 2px dashed #777; border-radius: var(--rund); padding: 10px; display: grid; gap: 8px; align-content: start; counter-reset: s; }
 .ablage .karte { counter-increment: s; }
 .ablage .karte::before { content: counter(s) ". "; }
-.vorrat { display: grid; gap: 8px; margin-top: auto; }
-.paare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+.vorrat { display: grid; gap: 8px; }
+.paare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .paare .karte { font-size: 19px; min-height: 72px; text-align: center; padding: 6px 4px; }
 .paare math { font-size: .88em; }
 .fuss { position: sticky; bottom: 0; padding: 14px 20px calc(env(safe-area-inset-bottom) + 18px); background: var(--papier); border-top: 2px solid var(--ink); display: grid; gap: 12px; }
@@ -165,6 +182,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 
 @media (max-height: 740px) {
   .aufgabe { gap: 10px; padding: 4px 20px 12px; } .aufgabe:has(.tasten) .plot { max-width: 205px; } .frage { font-size: 20px; line-height: 1.3; }
+  .karte { min-height: 48px; padding: 7px 14px; } .optionen { gap: 8px; } .ablage { min-height: 64px; padding: 8px; } .vorrat { gap: 6px; } .frage.kurz { font-size: 24px; } .buehne { gap: 10px; } .aufgabe:has(.optionen) .bild .plot { max-width: 270px; }
   .anzeige { min-height: 46px; font-size: 27px; } .tasten { gap: 6px; } .tasten button { min-height: 44px; }
   .fuss { padding-top: 10px; padding-bottom: calc(env(safe-area-inset-bottom) + 12px); } .fuss .figur { width: 70px; }
   .tag { padding: 6px 20px 8px; } .tag > .figur { width: 78px; } .tag .zettel { padding: 10px 18px 14px; gap: 6px; } .woche { margin-top: 10px; } .belohnung { margin-top: 6px; padding: 4px 12px; min-height: 52px; } .belohnung .figur { width: 38px; } .login .figur { width: 165px; } .login > p { margin-bottom: 14px; }
