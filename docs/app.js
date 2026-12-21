@@ -384,16 +384,18 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       if (!ok && zeige) return rat(f, () => { zeige(); urteil(f, ok, loesung); });
       urteil(f, ok, loesung);
     }
-    // Falsche Antwort: erst ins Skript schauen und es nochmal versuchen oder gleich die Lösung ansehen
+    // Falsche Antwort: nochmal versuchen, ins Skript schauen oder die Lösung ansehen
     function rat(f, loese) {
-      const male = skriptZuerst => {
-        f.innerHTML = `${figur("oje")}<div role="status"><h2><span class="marker">Noch nicht ganz</span></h2><p>${skriptZuerst ? "Schau nochmal ins Skript oder lass dir die Lösung zeigen." : "Versuch es nochmal oder lass dir die Lösung zeigen."}</p></div><div class="zwei"><button class="knopf">${skriptZuerst ? "Ins Skript" : "Nochmal"}</button><button class="knopf hell">Lösung</button></div>`;
-        const [erst, zeig] = $$(".knopf", f);
-        erst.onclick = skriptZuerst ? () => zeigeSkript(skript, () => male(false)) : () => { schlange.unshift(schlange.pop()); weiter(); };
-        zeig.onclick = loese;
-        erst.focus({ preventScroll: true });
+      // Frei wählbar: nochmal versuchen, ins Skript schauen (falls es eins gibt) oder die Lösung ansehen
+      const male = () => {
+        f.innerHTML = `${figur("oje")}<div role="status"><h2><span class="marker">Noch nicht ganz</span></h2><p>Versuch es nochmal${skript ? ", wirf einen Blick ins Skript" : ""} oder lass dir die Lösung zeigen.</p></div><div class="${skript ? "drei" : "zwei"}"><button class="knopf">Nochmal</button>${skript ? '<button class="knopf hell">Blick ins Skript</button>' : ""}<button class="knopf hell">Lösung</button></div>`;
+        const k = $$(".knopf", f);
+        k[0].onclick = () => { schlange.unshift(schlange.pop()); weiter(); };
+        if (skript) k[1].onclick = () => zeigeSkript(skript, male);
+        k.at(-1).onclick = loese;
+        k[0].focus({ preventScroll: true });
       };
-      male(!!skript);
+      male();
     }
     function urteil(f, ok, loesung) {
       f.innerHTML = `${figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? "Richtig!" : "Noch nicht ganz"}</span></h2>${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;

@@ -55,6 +55,7 @@ mtd { padding: .2em .15em; }
 .knopf.still { background: transparent; border-color: transparent; box-shadow: none; text-decoration: underline; }
 .knopf.hell { background: var(--papier); }
 .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.drei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .drei .knopf:first-child { grid-column: 1 / -1; } .drei .knopf { padding-inline: 6px; white-space: nowrap; }
 .knopf.blau { background: var(--blau); }
 .knopf.gut { background: var(--gruen); }
 .knopf.schlecht { background: var(--pink); }
@@ -178,7 +179,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .fuss.ok .marker { --m: var(--gruen); }
 .fuss.nein .marker { --m: var(--pink); }
 .fuss > div { max-height: 36dvh; overflow: auto; padding-left: .2em; }
-.fuss > .zwei { max-height: none; overflow: visible; padding: 0; }
+.fuss > .zwei, .fuss > .drei { max-height: none; overflow: visible; padding: 0; }
 
 @media (max-height: 740px) {
   .aufgabe { gap: 10px; padding: 4px 20px 12px; } .aufgabe:has(.tasten) .plot { max-width: 205px; } .frage { font-size: 20px; line-height: 1.3; }
