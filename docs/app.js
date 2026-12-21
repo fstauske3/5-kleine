@@ -60,7 +60,7 @@ function zeigeLogin() {
 }
 
 /* ---------- Startseite mit den Reitern Heute, Lernpfade und Profil ---------- */
-let reiter = "heute", jahrgang = null, bereich = null, gezeigt = "";
+let reiter = "heute", bereich = null, gezeigt = "";
 async function start() {
   if (!code) return zeigeLogin();
   ladeStand();
@@ -161,7 +161,7 @@ async function zufallsKleine(tag) {
     if (aus.length >= 5) break;
     try {
       const a = (await hole(`skript/${b.id}.json`)).aufgaben;
-      aus.push({ ...a[z(b.id + "#") % a.length], skript: b.id, rueckblick: (b.nr ? b.nr + ": " : "") + b.titel });
+      aus.push({ ...a[z(b.id + "#") % a.length], skript: b.id, rueckblick: (b.nr != null ? b.nr + ": " : "") + b.titel });
     } catch (e) { console.warn(e); }
   }
   if (!aus.length) throw new Error("Keine Aufgaben für " + tag);
@@ -253,8 +253,8 @@ function zeigeProfil() {
     });
   };
   male();
-  $$(".fortschritt").forEach(k => k.onclick = () => { const p = pfade[k.dataset.i]; jahrgang = p.kurs; bereich = p.b; reiter = "pfade"; zeigeStart(); });
-  $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + mitStrich(code) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; jahrgang = bereich = null; schreib("5k-code", ""); zeigeLogin(); });
+  $$(".fortschritt").forEach(k => k.onclick = () => { const p = pfade[k.dataset.i]; bereich = p.b; reiter = "pfade"; zeigeStart(); });
+  $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + mitStrich(code) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; bereich = null; schreib("5k-code", ""); zeigeLogin(); });
 }
 
 // Skriptseiten und Videos zu einem Baustein, auch während einer Übung
@@ -262,7 +262,7 @@ const baustein = id => Object.values(verzeichnis.bausteine || {}).flat().find(b 
 function zeigeSkript(b, danach) {
   const d = document.createElement("dialog");
   d.className = "skript";
-  d.innerHTML = `<header><h2>${esc((b.nr ? b.nr + ": " : "") + b.titel)}</h2><button aria-label="Schließen">✕</button></header>
+  d.innerHTML = `<header><h2>${esc((b.nr != null ? b.nr + ": " : "") + b.titel)}</h2><button aria-label="Schließen">✕</button></header>
   <p class="leise">Tippe auf die Seite, um sie zu vergrößern.</p>
   ${b.seiten.map((s, i) => `<button class="blatt" aria-label="Skriptseite ${i + 1} vergrößern oder verkleinern"><img src="skript/${esc(s)}.jpg" alt="Skriptseite ${i + 1} zu ${esc(b.titel)}"></button>`).join("")}
   ${b.videos ? `<h2>Videos</h2><p class="leise">Die Videos kommen von YouTube. Erst beim Antippen verbindet sich die App damit.</p>${b.videos.map(v => v.extern
@@ -288,20 +288,21 @@ function zeigeSkript(b, danach) {
 // Nur die Bausteine zum Skript, je Nummer einer. Die Tages-Sets gibt es allein in den 5 Kleinen.
 // Die eA-Themen sieht der grundlegende Q1-Kurs nicht.
 const bausteineVon = kurs => (verzeichnis.bausteine?.[kurs.slice(0, 2)] || []).filter(b => !b.ea || KURS[code[0]] !== "Q1gA");
+// Ein durchgehender Lernpfad je Themenbereich über alle Jahrgänge des Kurses: das Neueste oben,
+// gestrichelte Linien zeigen, welcher Jahrgang beginnt.
 function zeigePfade() {
-  const eigener = KURS[code[0]], jahre = PFADE[eigener];
-  if (!jahre.includes(jahrgang)) jahrgang = eigener;
-  const kurs = jahrgang;
-  const skript = bausteineVon(kurs);
+  const jahre = PFADE[KURS[code[0]]], skript = allePfade();
   const bereiche = [...new Set(skript.map(b => b.bereich))];
   if (!bereiche.includes(bereich)) bereich = bereiche[0];
   const versatz = [0, 46, 78, 46, 0, 46, 78];
-  const punkte = skript.filter(b => b.bereich === bereich).map(b => ({ b, set: "skript/" + b.id, datei: `skript/${b.id}.json`, titel: (b.nr ? b.nr + ": " : "") + b.titel, unter: b.anzahl + " Aufgaben" }));
-  app.innerHTML = `${kopf(true)}${jahre.length > 1 ? `<div class="jahre" role="group" aria-label="Jahrgang">${jahre.map(j => `<button aria-pressed="${j === kurs}">${j.slice(0, 2)}</button>`).join("")}</div>` : ""}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b).replace(" ", "<br>")}</button>`).join("")}</div>
-  <ul class="pfad">${punkte.map((p, i) => { const s = stand.sets[p.set]; return `<li style="--v:${versatz[i % 7]}">
-    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${i}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span><button class="nachsehen" data-k="${i}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button></div></li>`; }).join("")}</ul>
-  <div class="mix">${skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen${jahre.length > 1 ? " von " + kurs.slice(0, 2) : ""}</p>` : "<p>Hier gibt es noch keine Bausteine.</p>"}</div>${leisteUnten()}`;
-  $$(".jahre button").forEach((b, i) => b.onclick = () => { jahrgang = jahre[i]; zeigeStart(); });
+  const gruppen = [...jahre].reverse().map(j => ({ jahr: j.slice(0, 2), liste: bausteineVon(j).filter(b => b.bereich === bereich).reverse() })).filter(g => g.liste.length);
+  const punkte = gruppen.flatMap(g => g.liste).map(b => ({ b, set: "skript/" + b.id, datei: `skript/${b.id}.json`, titel: (b.nr != null ? b.nr + ": " : "") + b.titel, unter: b.anzahl + " Aufgaben" }));
+  let i = 0;
+  const eintrag = p => { const s = stand.sets[p.set], k = i++; return `<li style="--v:${versatz[k % 7]}">
+    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${k}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span><button class="nachsehen" data-k="${k}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button></div></li>`; };
+  app.innerHTML = `${kopf(true)}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b).replace(" ", "<br>")}</button>`).join("")}</div>
+  <ul class="pfad">${gruppen.map(g => `<li class="trenner" role="separator"><span>${g.jahr}</span></li>${g.liste.map(b => eintrag(punkte[i])).join("")}`).join("")}</ul>
+  <div class="mix">${skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen</p>` : "<p>Hier gibt es noch keine Bausteine.</p>"}</div>${leisteUnten()}`;
   $$(".bereiche button").forEach((b, i) => b.onclick = () => { bereich = bereiche[i]; zeigeStart(); });
   $$("button.punkt").forEach((k, i) => k.onclick = () => lade(async () => uebung((await hole(punkte[i].datei)).aufgaben, { set: punkte[i].set, hilfe: punkte[i].b })));
   $$(".nachsehen").forEach(k => k.onclick = () => zeigeSkript(punkte[k.dataset.k].b));
