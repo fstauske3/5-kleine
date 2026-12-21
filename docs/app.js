@@ -50,7 +50,8 @@ function zeigeLogin() {
   app.innerHTML = `<form class="login"><h1><span class="marker">5-Kleine</span></h1><p>Jeden Tag fünf kleine Matheaufgaben, passend zum Unterricht.</p>
   ${figur()}<div class="zettel"><label for="code">Dein Login-Code</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="XXXX-XX">
   <p class="fehler" role="alert"></p><button class="knopf">Los geht’s</button>
-  <p class="klein">Dein Fortschritt bleibt nur auf diesem Gerät. Gib hier nie deinen Namen ein.</p></div></form>`;
+  <p class="klein">Dein Fortschritt bleibt nur auf diesem Gerät. Gib hier nie deinen Namen ein.</p></div><button type="button" class="nachsehen holen" id="holen">Neues Gerät? Fortschritt wiederherstellen</button></form>`;
+  $("#holen").onclick = sicherungEinfuegen;
   $("form").onsubmit = e => {
     e.preventDefault();
     const c = leseCode($("#code").value);
@@ -242,6 +243,7 @@ function zeigeProfil() {
   }
   app.innerHTML = `${kopf(true)}<main class="profil">
   <section class="zettel code"><h2>Dein Login-Code</h2><p class="nummer">${mitStrich(code)}</p><p class="leise">Schreib ihn dir auf. Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.</p></section>
+  <section><h2>Fortschritt sichern</h2><p class="leise">Für einen Handywechsel: Schick dir die Sicherung selbst, zum Beispiel als Nachricht oder Notiz. Auf dem neuen Gerät fügst du sie unter „Wiederherstellen“ ein. Die Sicherung enthält deinen Stand von jetzt, was du danach übst, ist nicht dabei.</p><p class="leise">${stand.gesichert ? "Zuletzt gesichert am " + langesDatum(stand.gesichert) + "." : "Noch nicht gesichert."}</p><div class="zwei"><button class="knopf" id="sichern">Sicherung teilen</button><button class="knopf hell" id="einfuegen">Wiederherstellen</button></div></section>
   <section><h2>Deine 5 Kleinen</h2>
     <div class="ergebnis"><div><b>${alle.von ? prozent(alle) : "–"}</b>auf Anhieb</div><div><b>${new Set(stand.tage).size}</b>${new Set(stand.tage).size === 1 ? "Tag" : "Tage"} geübt</div><div><b>${laengsteSerie()}</b>längste Serie</div></div>
     ${tage.length ? `<p class="leise">${alle.richtig} von ${alle.von} Aufgaben auf Anhieb richtig. Deine letzten Tage:</p><ol class="letzte">${tage.slice(-7).map(t => `<li><span class="punkt" ${kreis(stand.taeglich[t])}>${stand.taeglich[t].richtig}</span>${datum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</li>`).join("")}</ol>` : `<p class="leise">Sobald du deine ersten 5 Kleinen gemacht hast, siehst du hier deine Quote.</p>`}</section>
@@ -258,6 +260,8 @@ function zeigeProfil() {
     });
   };
   male();
+  $("#sichern").onclick = sicherungTeilen;
+  $("#einfuegen").onclick = sicherungEinfuegen;
   $$(".fortschritt").forEach(k => k.onclick = () => { const p = pfade[k.dataset.i]; bereich = p.b; reiter = "pfade"; zeigeStart(); });
   $("#abmelden").onclick = () => frage("Abmelden?", "Merke dir vorher deinen Code: " + mitStrich(code) + ". Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.", "Abmelden", () => { code = null; reiter = "heute"; bereich = null; schreib("5k-code", ""); zeigeLogin(); });
 }
@@ -326,6 +330,52 @@ async function mix(pfade) {
   }
   if (!aus.length) throw new Error("Keine Aufgaben für den Mix");
   return mische(aus.slice(0, 5));
+}
+/* ---------- Sicherung für den Handywechsel ----------
+   Der Text ist nur verpackt (Base64), nicht verschlüsselt: Login-Code und Ergebnisse, keine Namen.
+   Er geht nie an einen Server; man schickt ihn sich selbst. Er zeigt den Stand beim Erstellen. */
+const SICHERUNG = "5K1-";
+function sicherungstext() {
+  const { gesichert, ...s } = stand, roh = new TextEncoder().encode(JSON.stringify({ c: code, s }));
+  let b = ""; for (const z of roh) b += String.fromCharCode(z);
+  return SICHERUNG + btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") + "."; // Punkt als Ende
+}
+function leseSicherung(t) {
+  const m = new RegExp(SICHERUNG + "([A-Za-z0-9_-]+)\\.").exec(t.replace(/\s+/g, ""));
+  if (!m) return null;
+  try {
+    const roh = atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), d = JSON.parse(new TextDecoder().decode(Uint8Array.from(roh, z => z.charCodeAt(0))));
+    const c = leseCode(d.c || "");
+    return c && d.s && typeof d.s === "object" ? { c, s: d.s } : null;
+  } catch { return null; }
+}
+// Führt die Sicherung mit dem Stand auf diesem Gerät zusammen: Es zählt jeweils das bessere Ergebnis.
+function stelleWiederHer(b) {
+  code = b.c; schreib("5k-code", code); ladeStand();
+  const besser = (x, y) => !x ? y : !y ? x : y.richtig / y.von > x.richtig / x.von ? y : x;
+  for (const [k, v] of Object.entries(b.s.sets || {})) stand.sets[k] = besser(stand.sets[k], v);
+  for (const [k, v] of Object.entries(b.s.taeglich || {})) stand.taeglich[k] = !stand.taeglich[k] || v.richtig > stand.taeglich[k].richtig ? v : stand.taeglich[k];
+  stand.tage = [...new Set([...stand.tage, ...(b.s.tage || [])])].sort();
+  stand.socki ??= b.s.socki;
+  sichere();
+}
+function sicherungTeilen() {
+  const t = sicherungstext(), fertig = () => { stand.gesichert = heute(); sichere(); zeigeStart(); };
+  if (navigator.share) navigator.share({ title: "5-Kleine-Sicherung", text: t }).then(fertig, () => {});
+  else navigator.clipboard.writeText(t).then(() => { fertig(); frage("Kopiert", "Die Sicherung ist kopiert. Füge sie in eine Nachricht an dich selbst oder in eine Notiz ein.", "OK", () => {}); }, () => {});
+}
+function sicherungEinfuegen() {
+  const d = document.createElement("dialog");
+  d.innerHTML = `<h2>Fortschritt wiederherstellen</h2><p>Füge hier die Sicherung ein, die du dir vom alten Gerät geschickt hast.</p><textarea rows="4" spellcheck="false" autocapitalize="off" placeholder="5K1-…"></textarea><p class="fehler" role="alert"></p><button class="knopf" id="nein">Zurück</button><button class="knopf still" id="ja">Wiederherstellen</button>`;
+  document.body.append(d);
+  d.onclose = () => d.remove();
+  $("#nein", d).onclick = () => d.close();
+  $("#ja", d).onclick = () => {
+    const b = leseSicherung($("textarea", d).value);
+    if (!b) { $(".fehler", d).textContent = "Das ist keine vollständige Sicherung. Kopiere den ganzen Text noch einmal."; return; }
+    d.close(); stelleWiederHer(b); reiter = "profil"; start();
+  };
+  d.showModal();
 }
 function frage(titel, text, ja, tun) {
   const d = document.createElement("dialog");
@@ -568,7 +618,7 @@ app.addEventListener("click", e => {
 
 start();
 // Nur in der lokalen Vorschau: einzelne Aufgaben zum Ansehen öffnen
-if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, wiederholung });
+if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, wiederholung, sicherungstext, leseSicherung });
 if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker;
   let neueFassung = false;
