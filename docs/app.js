@@ -126,34 +126,35 @@ function setsBis(tag, kurs = KURS[code[0]]) {
     .map(t => ({ ...t, bereich: b = t.bereich || b })).filter(t => t.datum <= tag);
 }
 
-/* Die 5 Kleinen des Tages: 3 aktuelle Aufgaben und 2 aus älteren Inhalten.
+/* Die 5 Kleinen des Tages: 2 aktuelle Aufgaben aus dem Set des Tages und 3 Wiederholungen, je eine aus
+   Analysis, Analytischer Geometrie und Stochastik. Wiederholt wird alles, was schon behandelt ist: frühere
+   Jahrgänge ganz, der eigene bis zum zuletzt behandelten Baustein; im aktuellen Bereich ohne die Bausteine
+   der letzten 14 Tage. Im E-Jahrgang (und wo sonst nichts da ist) kommt ein Pool aus Klasse 10 dazu.
    Die Auswahl hängt nur von Kurs und Datum ab, ist also für den ganzen Kurs gleich. Sie wandert
    Tag für Tag durch eine feste, gemischte Reihenfolge, damit sich Aufgaben erst spät wiederholen. */
 const streuwert = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ h >>> 13) >>> 0; };
 const tagNummer = s => { const [j, m, t] = s.split("-").map(Number); return Math.round(Date.UTC(j, m - 1, t) / 864e5) - 20788; };
-function auswahl(sets, menge, tag) {
-  const vorrat = sets.flatMap(s => [0, 1, 2, 3, 4].map(i => ({ s, i, w: streuwert(KURS[code[0]] + s.datum + i) }))).sort((a, b) => a.w - b.w);
-  const n = vorrat.length, ab = n ? ((menge * tagNummer(tag)) % n + n) % n : 0;
-  return Array.from({ length: Math.min(menge, n) }, (_, k) => vorrat[(ab + k) % n]);
+const BEREICHE = ["Analysis", "Analytische Geometrie", "Stochastik"];
+function wiederholung(tag) {
+  const kurs = KURS[code[0]], jahre = PFADE[kurs], eigen = jahre.at(-1), sets = setsBis(tag), aktuell = sets.at(-1)?.bereich;
+  const gesehen = new Set(sets.flatMap(s => s.bausteine || [])), frisch = new Set(sets.filter(s => s.datum >= plusTage(tag, -14)).flatMap(s => s.bausteine || []));
+  const behandelt = jahre.flatMap(j => bausteineVon(j).filter((b, _, l) => {
+    if (j !== eigen) return true;
+    const gleich = l.filter(x => x.bereich === b.bereich);
+    return gleich.indexOf(b) <= Math.max(-1, ...gleich.map((x, k) => gesehen.has(x.id) ? k : -1));
+  }));
+  return BEREICHE.flatMap((ber, n) => {
+    let liste = behandelt.filter(b => b.bereich === ber && !(ber === aktuell && frisch.has(b.id)));
+    if (kurs === "E" || !liste.length) liste = liste.concat((verzeichnis.bausteine?.["10"] || []).filter(b => b.bereich === ber));
+    const vorrat = liste.flatMap(b => Array.from({ length: b.anzahl }, (_, i) => ({ b, i, w: streuwert(kurs + b.id + i) }))).sort((x, y) => x.w - y.w);
+    return vorrat.length ? [vorrat[(tagNummer(tag) % vorrat.length + vorrat.length) % vorrat.length]] : [];
+  });
 }
-function tagesPlan(tag) {
-  const alle = setsBis(tag), letztes = alle[alle.length - 1];
-  if (!letztes) return [];
-  const selber = alle.filter(s => s.bereich === letztes.bereich);
-  let neu = letztes.datum === tag ? [letztes] : selber.slice(-5); // ohne neues Set: aus den letzten fünf
-  const grenze = plusTage(tag, -14);
-  let alt = alle.filter(s => !neu.includes(s) && (s.bereich !== letztes.bereich || s.datum < grenze));
-  if (!alt.length) { // noch wenig Material: frühere Sets desselben Bereichs, möglichst nicht das von gestern
-    if (neu.length > 1) neu = neu.slice(Math.floor(neu.length / 2));
-    const frueher = selber.filter(s => !neu.includes(s)), ohneGestern = frueher.filter(s => s.datum < plusTage(tag, -1));
-    alt = ohneGestern.length ? ohneGestern : frueher;
-  }
-  return [...auswahl(neu, alt.length ? 3 : 5, tag), ...auswahl(alt, 2, tag).map(x => ({ ...x, alt: true }))];
-}
+const titelVon = b => (b.nr != null ? b.nr + ": " : "") + b.titel;
 // Ist für einen Tag nichts eingestellt, gibt es 5 Aufgaben aus zufälligen Lernpfad-Bausteinen.
 // Der Zufall hängt an Kurs und Datum: Alle im Kurs bekommen dieselben, und morgen lässt sich vorladen.
 const ohneTag = tag => !setsBis(tag).some(s => s.datum === tag);
-const allePfade = () => PFADE[KURS[code[0]]].flatMap(bausteineVon);
+const allePfade = () => PFADE[KURS[code[0]]].flatMap(j => bausteineVon(j));
 async function zufallsKleine(tag) {
   const z = s => streuwert(KURS[code[0]] + tag + s);
   const wahl = [...allePfade()].sort((x, y) => z(x.id) - z(y.id)), aus = [];
@@ -161,7 +162,7 @@ async function zufallsKleine(tag) {
     if (aus.length >= 5) break;
     try {
       const a = (await hole(`skript/${b.id}.json`)).aufgaben;
-      aus.push({ ...a[z(b.id + "#") % a.length], skript: b.id, rueckblick: (b.nr != null ? b.nr + ": " : "") + b.titel });
+      aus.push({ ...a[z(b.id + "#") % a.length], skript: b.id, rueckblick: titelVon(b) });
     } catch (e) { console.warn(e); }
   }
   if (!aus.length) throw new Error("Keine Aufgaben für " + tag);
@@ -169,9 +170,13 @@ async function zufallsKleine(tag) {
 }
 async function tagesKleine(tag) {
   if (ohneTag(tag) && allePfade().length) return zufallsKleine(tag);
-  const plan = tagesPlan(tag), dateien = {};
-  await Promise.all([...new Set(plan.map(x => x.s.datum))].map(async d => dateien[d] = (await hole(pfad(d))).aufgaben));
-  const aus = plan.map(x => ({ ...dateien[x.s.datum][x.i], rueckblick: x.alt ? x.s.titel : "" })).filter(a => a.typ);
+  const z = s => streuwert(KURS[code[0]] + tag + s);
+  const neu = (await hole(pfad(tag))).aufgaben.filter(a => a.typ).map((a, i) => ({ a, w: z(i) })).sort((x, y) => x.w - y.w).slice(0, 2).map(x => ({ ...x.a, rueckblick: "" }));
+  const alt = (await Promise.all(wiederholung(tag).map(async ({ b, i }) => {
+    try { const a = (await hole(`skript/${b.id}.json`)).aufgaben; return { ...a[i % a.length], skript: b.seiten?.length ? b.id : undefined, rueckblick: titelVon(b) }; }
+    catch (e) { console.warn(e); return null; }
+  }))).filter(Boolean);
+  const aus = [...neu, ...alt];
   if (!aus.length) throw new Error("Keine Aufgaben für " + tag);
   return aus;
 }
@@ -200,7 +205,7 @@ function zeigeStart() {
 }
 
 function zeigeHeute() {
-  const tag = heute(), s = stand.taeglich[tag], plan = tagesPlan(tag), alt = plan.filter(x => x.alt).length;
+  const tag = heute(), s = stand.taeglich[tag], alt = ohneTag(tag) ? 0 : wiederholung(tag).length;
   const montag = plusTage(tag, -((datum(tag).getDay() + 6) % 7));
   const woche = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((name, i) => {
     const d = plusTage(montag, i), da = stand.tage.includes(d);
@@ -209,7 +214,7 @@ function zeigeHeute() {
   app.innerHTML = `${kopf(false)}<main class="tag">${figur(s ? "jubel" : "")}<div class="zettel">${s
     ? `<div class="tagesstand"><span class="punkt" ${kreis(s)}>${s.richtig}</span><div><h2>Geschafft!</h2><p>${s.richtig} von ${s.von} auf Anhieb. Morgen warten neue Aufgaben auf dich.</p></div></div><button class="knopf blau" id="weiter">Weiter üben</button>`
     : ohneTag(tag) && allePfade().length ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>Fünf zufällige Aufgaben aus deinen Lernpfaden</p><button class="knopf" id="los">Los geht’s</button>`
-    : plan.length ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>${alt ? `${plan.length - alt} aktuelle Aufgaben und ${alt} zur Wiederholung` : "Fünf aktuelle Aufgaben"}</p><button class="knopf" id="los">Los geht’s</button>`
+    : !ohneTag(tag) ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>2 aktuelle Aufgaben${alt ? ` und ${alt} zur Wiederholung` : ""}</p><button class="knopf" id="los">Los geht’s</button>`
     : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>
   <ol class="woche" aria-label="Diese Woche">${woche}</ol>${belohnung(tag)}</main>${leisteUnten()}`;
   if ($("#los")) $("#los").onclick = () => lade(async () => { const t = heute(); uebung(await tagesKleine(t), { tag: t }); });
@@ -563,7 +568,7 @@ app.addEventListener("click", e => {
 
 start();
 // Nur in der lokalen Vorschau: einzelne Aufgaben zum Ansehen öffnen
-if (/^(localhost)?$/.test(location.hostname)) window.zeigeAufgaben = a => uebung(a, {});
+if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, wiederholung });
 if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker;
   let neueFassung = false;

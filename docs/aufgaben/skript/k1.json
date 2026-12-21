@@ -1,0 +1,12 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Wo liegt der Scheitelpunkt von $f(x)=(x-3)^2+1$?", "optionen": ["$S(3|1)$","$S(-3|1)$","$S(3|-1)$","$S(1|3)$"], "richtig": 0, "erklaerung": "In der Scheitelpunktform $f(x)=(x-d)^2+e$ ist der Scheitelpunkt $S(d|e)$. Hier ist $d=3$ und $e=1$." },
+    { "typ": "tippen", "frage": "Tippe auf den Scheitelpunkt der Parabel $f(x)=x^2-2x-3$.", "plot": {"graphen":[{"term":"x^2-2x-3"}],"x":[-2,4],"y":[-5,3]}, "ziel": [1,-4], "erklaerung": "Quadratisch ergänzt: $f(x)=(x-1)^2-4$. Der Scheitelpunkt ist $S(1|-4)$." },
+    { "typ": "zahl", "frage": "Wie heißt die größere Nullstelle von $f(x)=x^2-6x+8$?", "antwort": 4, "erklaerung": "Mit der p-q-Formel: $x=3 \\pm \\sqrt{9-8}$ $=3 \\pm 1$. Die Nullstellen sind 2 und 4." },
+    { "typ": "regler", "frage": "Stelle $a$ so ein, dass die Parabel $y=a \\cdot x^2$ durch $P$ geht.", "plot": {"graphen":[{"term":"a*x^2"}],"marken":[[2,2,"P"]],"x":[-3,3],"y":[-1,5]}, "regler": [{"bis":2,"name":"a","schritt":0.25,"start":1,"von":-2,"ziel":0.5}], "erklaerung": "$P(2|2)$ einsetzen: $2=a \\cdot 2^2=4a$. Also $a=0,5$." },
+    { "typ": "bild", "frage": "Welcher Graph gehört zu $f(x)=2^x$?", "bilder": [{"graphen":[{"term":"2^x"}],"x":[-2,3],"y":[-1,6]},{"graphen":[{"term":"0.5^x"}],"x":[-2,3],"y":[-1,6]},{"graphen":[{"term":"x^2"}],"x":[-2,3],"y":[-1,6]},{"graphen":[{"term":"2x"}],"x":[-2,3],"y":[-1,6]}], "richtig": 0, "erklaerung": "$2^x$ ist immer positiv, geht durch $(0|1)$ und verdoppelt sich, wenn $x$ um 1 wächst." },
+    { "typ": "zahl", "frage": "Ein Bestand von 200 wächst jedes Jahr um 10 %. Wie groß ist er nach 2 Jahren?", "antwort": 242, "erklaerung": "Wachstumsfaktor $1,1$: $200 \\cdot 1,1^2$ $=200 \\cdot 1,21=242$." },
+    { "typ": "wahl", "frage": "Ein Startwert von 50 nimmt jedes Jahr um 20 % ab. Welche Funktion passt?", "optionen": ["$f(t)=50 \\cdot 0,8^t$","$f(t)=50 \\cdot 1,2^t$","$f(t)=50 \\cdot 0,2^t$","$f(t)=50-0,2t$"], "richtig": 0, "erklaerung": "Bleiben nach einem Jahr 80 % übrig, ist der Wachstumsfaktor $0,8$." },
+    { "typ": "paare", "frage": "Welcher Graph gehört zu welcher Funktion?", "paare": [["$f(x)=2x+1$","Gerade"],["$f(x)=x^2-1$","Parabel"],["$f(x)=3 \\cdot 2^x$","Exponentialkurve"],["$f(x)=\\sin(x)$","Sinuskurve"]], "erklaerung": "Linear, quadratisch, exponentiell und periodisch: Diese vier Funktionstypen kennst du aus Klasse 10." }
+  ]
+}

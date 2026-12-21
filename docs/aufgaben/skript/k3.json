@@ -1,0 +1,12 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Eine Münze wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für zweimal Kopf?", "antwort": 0.25, "erklaerung": "Pfadregel: $P(KK)=0,5 \\cdot 0,5=0,25$." },
+    { "typ": "wahl", "frage": "Was macht man mit den Wahrscheinlichkeiten entlang eines Pfades im Baumdiagramm?", "optionen": ["Man multipliziert sie.","Man addiert sie.","Man subtrahiert sie.","Man teilt sie."], "richtig": 0, "erklaerung": "Produktregel: entlang eines Pfades multiplizieren. Summenregel: mehrere Pfade addieren." },
+    { "typ": "zahl", "frage": "In einer Urne liegen 3 rote und 2 blaue Kugeln. Es werden zwei Kugeln ohne Zurücklegen gezogen. Wie groß ist $P$(beide rot)?", "antwort": 0.3, "erklaerung": "Erst $\\frac{3}{5}$, dann ist eine rote weg: $\\frac{2}{4}$. Also $\\frac{3}{5} \\cdot \\frac{2}{4}=\\frac{6}{20}=0,3$." },
+    { "typ": "zahl", "frage": "Ein Glücksrad zeigt mit $P=0,4$ Rot. Es wird zweimal gedreht. Wie groß ist $P$(mindestens einmal Rot)?", "antwort": 0.64, "erklaerung": "Über das Gegenereignis „keinmal Rot“: $1-0,6^2$ $=1-0,36=0,64$." },
+    { "typ": "paare", "frage": "Was gehört zusammen?", "paare": [["Produktregel","längs eines Pfades multiplizieren"],["Summenregel","Pfade addieren"],["Gegenereignis","$1-P(A)$"],["Laplace-Regel","$\\frac{\\text{günstige}}{\\text{mögliche}}$"]], "erklaerung": "Mit diesen vier Regeln lassen sich fast alle Aufgaben zu mehrstufigen Zufallsexperimenten lösen." },
+    { "typ": "tippen", "frage": "Eine Münze wird viermal geworfen, $X$ ist die Anzahl von Kopf. Tippe auf die Säule mit der größten Wahrscheinlichkeit.", "plot": {"saeulen":[0.0625,0.25,0.375,0.25,0.0625]}, "ziel": [2,null], "erklaerung": "Zweimal Kopf geht auf 6 Pfaden, also $P(X=2)=\\frac{6}{16}$. Das ist mehr als bei jeder anderen Anzahl." },
+    { "typ": "reihenfolge", "frage": "Du berechnest eine Wahrscheinlichkeit mit einem Baumdiagramm. Ordne die Schritte.", "schritte": ["Baumdiagramm mit Wahrscheinlichkeiten zeichnen","Passende Pfade markieren","Entlang jedes Pfades multiplizieren","Die Pfadergebnisse addieren"], "erklaerung": "Erst das Modell, dann die Pfadregeln: Produktregel vor Summenregel." },
+    { "typ": "zahl", "frage": "In einem Kurs mit 25 Personen tragen 10 eine Brille. Eine Person wird zufällig ausgewählt. Wie groß ist $P$(Brille)?", "antwort": 0.4, "erklaerung": "Laplace-Regel: $\\frac{10}{25}=\\frac{2}{5}=0,4$." }
+  ]
+}

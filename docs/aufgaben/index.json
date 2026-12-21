@@ -53,6 +53,11 @@
       { "id": "s2", "nr": 2, "bereich": "Analysis", "titel": "Funktionsgraphen transformieren", "anzahl": 13, "seiten": ["a19"] },
       { "id": "s3", "nr": 3, "bereich": "Analysis", "titel": "Funktionenscharen und Ortskurven", "anzahl": 13, "seiten": ["a20"] },
       { "id": "v1", "nr": 1, "bereich": "Stochastik", "titel": "Stetige Verteilung und Sigma-Regeln", "anzahl": 15, "seiten": ["t07"] }
+    ],
+    "10": [
+      { "id": "k1", "bereich": "Analysis", "titel": "Klasse 10: Funktionen", "anzahl": 8, "seiten": [] },
+      { "id": "k2", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Klasse 10: Geometrie", "anzahl": 8, "seiten": [] },
+      { "id": "k3", "bereich": "Stochastik", "titel": "Klasse 10: Wahrscheinlichkeit", "anzahl": 8, "seiten": [] }
     ]
   },
   "kurse": {
@@ -60,67 +65,67 @@
       "name": "E-Jahrgang",
       "thema": "Änderungsraten und h-Methode",
       "tage": [
-        { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Punkte und Vektoren" },
-        { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Längen und Mittelpunkte" },
-        { "datum": "2026-09-29", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Kollinear oder nicht?" },
-        { "datum": "2026-10-01", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Geraden und Punktprobe" },
-        { "datum": "2026-10-06", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Unterwegs auf Geraden" },
-        { "datum": "2026-10-27", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Parallel oder identisch?" },
-        { "datum": "2026-11-05", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Schnittpunkt oder windschief?" },
-        { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Wie schnell ändert es sich?" },
-        { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Mittlere Änderungsrate" },
-        { "datum": "2026-12-20", "bereich": "Analysis", "titel": "h gegen 0" },
-        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Vom Mittel zum Moment" },
-        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Sekante und Tangente" }
+        { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Punkte und Vektoren", "bausteine": ["e1"] },
+        { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Längen und Mittelpunkte", "bausteine": ["e2","e1"] },
+        { "datum": "2026-09-29", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Kollinear oder nicht?", "bausteine": ["e3"] },
+        { "datum": "2026-10-01", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Geraden und Punktprobe", "bausteine": ["e6"] },
+        { "datum": "2026-10-06", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Unterwegs auf Geraden", "bausteine": ["e6","e2"] },
+        { "datum": "2026-10-27", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Parallel oder identisch?", "bausteine": ["e7","e3"] },
+        { "datum": "2026-11-05", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Schnittpunkt oder windschief?", "bausteine": ["e7"] },
+        { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Wie schnell ändert es sich?", "bausteine": ["f2","f3"] },
+        { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Mittlere Änderungsrate", "bausteine": ["f2","f3"] },
+        { "datum": "2026-12-20", "bereich": "Analysis", "titel": "h gegen 0", "bausteine": ["f3"] },
+        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Vom Mittel zum Moment", "bausteine": ["f2","f3","f5"] },
+        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Sekante und Tangente", "bausteine": ["f2","f3","f1"] }
       ]
     },
     "Q1gA": {
       "name": "Q1 grundlegend",
       "thema": "Integralrechnung",
       "tage": [
-        { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Skalarprodukt und rechte Winkel" },
-        { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Ebenen beschreiben" },
-        { "datum": "2026-09-29", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Lage zweier Ebenen" },
-        { "datum": "2026-10-01", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Schnittgerade zweier Ebenen" },
-        { "datum": "2026-10-27", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Vektorprodukt und Flächen" },
-        { "datum": "2026-10-30", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Rund um die Pyramide" },
-        { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Flächen und Stammfunktionen" },
-        { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Integral und Bestand" },
-        { "datum": "2026-12-20", "bereich": "Analysis", "titel": "Der Hauptsatz" },
-        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Flächen berechnen" },
-        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Integrale sicher anwenden" }
+        { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Skalarprodukt und rechte Winkel", "bausteine": ["q1","q2"] },
+        { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Ebenen beschreiben", "bausteine": ["q5"] },
+        { "datum": "2026-09-29", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Lage zweier Ebenen", "bausteine": ["q9"] },
+        { "datum": "2026-10-01", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Schnittgerade zweier Ebenen", "bausteine": ["q9","e7"] },
+        { "datum": "2026-10-27", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Vektorprodukt und Flächen", "bausteine": ["q3"] },
+        { "datum": "2026-10-30", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Rund um die Pyramide", "bausteine": ["e1","e2"] },
+        { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Flächen und Stammfunktionen", "bausteine": ["i2","i4","i1"] },
+        { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Integral und Bestand", "bausteine": ["i2","i1","i4"] },
+        { "datum": "2026-12-20", "bereich": "Analysis", "titel": "Der Hauptsatz", "bausteine": ["i2","i1"] },
+        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Flächen berechnen", "bausteine": ["i5","i4"] },
+        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Integrale sicher anwenden", "bausteine": ["i2","i4","i1","i5"] }
       ]
     },
     "Q1eA": {
       "name": "Q1 erhöht",
       "thema": "Integrale und Rotationskörper",
       "tage": [
-        { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Skalarprodukt und rechte Winkel" },
-        { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Ebenen beschreiben" },
-        { "datum": "2026-09-25", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Lotfußpunkt und Spiegelpunkt" },
-        { "datum": "2026-09-28", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Abstand Punkt und Ebene" },
-        { "datum": "2026-09-29", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Lage zweier Ebenen" },
-        { "datum": "2026-10-01", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Schnittgerade zweier Ebenen" },
-        { "datum": "2026-10-26", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Abstand windschiefer Geraden" },
-        { "datum": "2026-10-27", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Vektorprodukt und Flächen" },
-        { "datum": "2026-10-29", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Volumen eines Spats" },
-        { "datum": "2026-10-30", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Rund um die Pyramide" },
-        { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Grenzen und Körper" },
-        { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Obere Grenze gesucht" },
-        { "datum": "2026-12-20", "bereich": "Analysis", "titel": "Rotationskörper" },
-        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Bis ins Unendliche" },
-        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Grenzwerte und Volumen" }
+        { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Skalarprodukt und rechte Winkel", "bausteine": ["q1","q2"] },
+        { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Ebenen beschreiben", "bausteine": ["q5"] },
+        { "datum": "2026-09-25", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Lotfußpunkt und Spiegelpunkt", "bausteine": ["a3"] },
+        { "datum": "2026-09-28", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Abstand Punkt und Ebene", "bausteine": ["e2","a3"] },
+        { "datum": "2026-09-29", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Lage zweier Ebenen", "bausteine": ["q9"] },
+        { "datum": "2026-10-01", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Schnittgerade zweier Ebenen", "bausteine": ["a1","e7"] },
+        { "datum": "2026-10-26", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Abstand windschiefer Geraden", "bausteine": ["a4"] },
+        { "datum": "2026-10-27", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Vektorprodukt und Flächen", "bausteine": ["q3"] },
+        { "datum": "2026-10-29", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Volumen eines Spats", "bausteine": ["a5"] },
+        { "datum": "2026-10-30", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Rund um die Pyramide", "bausteine": ["e1","e2"] },
+        { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Grenzen und Körper", "bausteine": ["i2","i3","i6","i7"] },
+        { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Obere Grenze gesucht", "bausteine": ["i3","i6","i5"] },
+        { "datum": "2026-12-20", "bereich": "Analysis", "titel": "Rotationskörper", "bausteine": ["i7"] },
+        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Bis ins Unendliche", "bausteine": ["i6","i3","i7"] },
+        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Grenzwerte und Volumen", "bausteine": ["i7","i3","i6"] }
       ]
     },
     "Q2gA": {
       "name": "Q2 grundlegend",
       "thema": "Ortskurven und e-Funktionen",
       "tage": [
-        { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Scharen und e-Funktionen" },
-        { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Die Spur der Tiefpunkte" },
-        { "datum": "2026-12-20", "bereich": "Analysis", "titel": "e-Funktionen ableiten" },
-        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Ortskurven für Profis" },
-        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Extrempunkte und Ortskurven" }
+        { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Scharen und e-Funktionen", "bausteine": ["s1","s3","f9"] },
+        { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Die Spur der Tiefpunkte", "bausteine": ["s3"] },
+        { "datum": "2026-12-20", "bereich": "Analysis", "titel": "e-Funktionen ableiten", "bausteine": ["f7","f8","f6"] },
+        { "datum": "2026-12-21", "bereich": "Analysis", "titel": "Ortskurven für Profis", "bausteine": ["s3"] },
+        { "datum": "2026-12-22", "bereich": "Analysis", "titel": "Extrempunkte und Ortskurven", "bausteine": ["f8","f6","s3"] }
       ]
     }
   }

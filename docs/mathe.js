@@ -5,7 +5,7 @@
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function tex(s) {
-  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±", circ: "∘", times: "×", cap: "∩", cup: "∪", sigma: "σ", mu: "μ", Omega: "Ω" };
+  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±", circ: "∘", times: "×", cap: "∩", cup: "∪", sigma: "σ", mu: "μ", Omega: "Ω", alpha: "α", beta: "β", gamma: "γ" };
   let i = 0;
   const mo = (z, a = "") => `<mo${a}>${esc(z)}</mo>`;
   const arg = () => {
@@ -49,11 +49,12 @@ function tex(s) {
         case "int": return mo("∫", ' largeop="true"');
         case "sum": return mo("∑", ' largeop="true" movablelimits="false"');
         case "lim": return mo("lim", ' movablelimits="false"');
+        case "sin": case "cos": case "tan": case "ln": return `<mi>${n[0]}</mi>`;
         case "text": { const e = s.indexOf("}", i), t = s.slice(i + 1, e); i = e + 1; return `<mtext>${esc(t)}</mtext>`; }
       }
       const z = zeichen[n[0]];
       if (!z) throw new Error("Unbekannter Befehl \\" + n[0]);
-      return /[π∞σμΩ]/.test(z) ? `<mi>${z}</mi>` : mo(z);
+      return /[π∞σμΩαβγ]/.test(z) ? `<mi>${z}</mi>` : mo(z);
     }
     const zahl = /^\d+(,\d+)?/.exec(s.slice(i));
     if (zahl) { i += zahl[0].length; return `<mn>${zahl[0]}</mn>`; }

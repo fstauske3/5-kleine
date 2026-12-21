@@ -4,7 +4,7 @@ $ordner = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\docs\aufgaben'))
 $fehler = New-Object Collections.ArrayList
 $script:anzahl = 0
 function Read-Json($p) { [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) | ConvertFrom-Json }
-$befehle = 'frac','sqrt','int','sum','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix','binom','overline','cap','cup','sigma','mu','Omega'
+$befehle = 'frac','sqrt','int','sum','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix','binom','overline','cap','cup','sigma','mu','Omega','alpha','beta','gamma','sin','cos','tan','ln'
 
 $index = Read-Json (Join-Path $ordner 'index.json')
 $auftraege = New-Object Collections.ArrayList
@@ -12,7 +12,7 @@ $bausteinIds = @($index.bausteine.PSObject.Properties | ForEach-Object { $_.Valu
 foreach ($jahr in $index.bausteine.PSObject.Properties) {
   foreach ($b in $jahr.Value) {
     [void]$auftraege.Add(@{ ort = "skript/$($b.id)"; soll = $b.anzahl })
-    if (-not $b.titel -or -not $b.seiten) { [void]$fehler.Add("skript/$($b.id): Titel oder Seiten fehlen") }
+    if (-not $b.titel -or (-not $b.seiten -and $b.id -notmatch "^k\d$")) { [void]$fehler.Add("skript/$($b.id): Titel oder Seiten fehlen") }
     foreach ($s in $b.seiten) { if (-not (Test-Path (Join-Path $ordner "..\skript\$s.jpg"))) { [void]$fehler.Add("skript/$($b.id): Bild $s fehlt") } }
   }
 }
@@ -21,7 +21,7 @@ foreach ($kurs in $index.kurse.PSObject.Properties) {
   foreach ($tag in $kurs.Value.tage) {
     $ort = "$($kurs.Name)/$($tag.datum)"
     if ($tag.datum -notmatch '^\d{4}-\d\d-\d\d$' -or -not $tag.titel) { [void]$fehler.Add("${ort}: Datum oder Titel fehlt") }
-    [void]$auftraege.Add(@{ ort = $ort; soll = 5 })
+    [void]$auftraege.Add(@{ ort = $ort; soll = $(if ($tag.datum -ge "2026-12-28") { 2 } else { 5 }) })
   }
 }
 foreach ($auftrag in $auftraege) {
