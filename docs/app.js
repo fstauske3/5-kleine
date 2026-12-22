@@ -416,15 +416,15 @@ const zahlTex = v => v < 0 ? "{-" + alsText(-v) + "}" : alsText(v);
 
 // ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für den Mix. hilfe: Baustein mit Skript und Videos
 function uebung(aufgaben, { tag, set, hilfe }) {
-  const schlange = aufgaben.map(a => ({ a, neu: true })), von = aufgaben.length;
+  const schlange = aufgaben.map((a, i) => ({ a, neu: true, nr: i + 1 })), von = aufgaben.length;
   let fertig = 0, richtig = 0, taste = null;
 
   function weiter() {
     if (!schlange.length) return schluss();
-    const { a, neu } = schlange[0], skript = hilfe || baustein(a.skript);
+    const { a, neu, nr } = schlange[0], skript = hilfe || baustein(a.skript);
     let pruefe = null, geprueft = false;
-    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
-    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Noch einmal, jetzt klappt es!</p>'}<div class="buehne"><div class="frage${!a.plot && a.frage.replace(/\$[^$]*\$/g, "xxxx").length < 70 ? " kurz" : ""}">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
+    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="stand"><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div><span class="zaehler">${neu ? `Aufgabe ${nr} von ${von}` : `Noch einmal: Aufgabe ${nr}`}</span></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
+    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Jetzt klappt es!</p>'}<div class="buehne"><div class="frage${!a.plot && a.frage.replace(/\$[^$]*\$/g, "xxxx").length < 70 ? " kurz" : ""}">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });
@@ -437,7 +437,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       klang(ok ? "richtig" : "falsch");
       geprueft = true;
       schlange.shift();
-      if (ok) { fertig++; if (neu) richtig++; } else schlange.push({ a, neu: false });
+      if (ok) { fertig++; if (neu) richtig++; } else schlange.push({ a, neu: false, nr });
       $(".balken i").style.width = fertig / von * 100 + "%";
       $$("button", feld).forEach(b => b.disabled = true);
       const f = $(".fuss");

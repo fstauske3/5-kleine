@@ -137,6 +137,8 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .leiste button { width: 44px; height: 44px; border: 0; background: none; font-size: 26px; }
 .buch svg { width: 30px; height: 30px; display: block; margin: auto; fill: var(--blau); stroke: var(--ink); stroke-width: 1.7; stroke-linejoin: round; }
 .leiste .buch { padding: 0; }
+.leiste .stand { flex: 1; display: flex; flex-direction: column; gap: 3px; } .leiste .stand .balken { flex: none; }
+.zaehler { color: var(--leise); font-size: 16px; line-height: 1; text-align: center; }
 .balken { flex: 1; height: 20px; border: 2px solid var(--ink); border-radius: 9px 12px 8px 13px; background: var(--papier); overflow: hidden; }
 .balken i { display: block; height: 100%; background: var(--gelb); border-radius: 0 7px 9px 0; transition: width .35s; }
 .aufgabe { flex: 1; padding: 10px 20px 24px; display: flex; flex-direction: column; gap: 16px; }
