@@ -72,10 +72,15 @@ foreach ($auftrag in $auftraege) {
     }
   }
 }
+$belegt = $null
 foreach ($s in (Read-Json (Join-Path $ordner '..\sockis\index.json'))) {
   if ($s.frei -and $s.name -and $s.farbe -match '^#[0-9a-f]{6}$') { continue } # anderes Shirt, für alle da
   $tag = [datetime]::MinValue
   if (-not [datetime]::TryParseExact($s.woche, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, 'None', [ref]$tag) -or $tag.DayOfWeek -ne 'Monday') { [void]$fehler.Add("Socki $($s.id): woche ist kein Montag") }
+  $n = if ($null -eq $s.wochen) { 1 } else { $s.wochen }
+  if ($n -isnot [int] -or $n -lt 1) { [void]$fehler.Add("Socki $($s.id): wochen ist keine ganze Zahl ab 1"); $n = 1 }
+  if ($belegt -and $tag -lt $belegt) { [void]$fehler.Add("Socki $($s.id): Woche ist schon vergeben") }
+  $belegt = $tag.AddDays(7 * $n)
   if (-not $s.name -or ($s.farbe -notmatch '^#[0-9a-f]{6}$' -and -not (Test-Path (Join-Path $ordner "..\sockis\$($s.id).png")))) { [void]$fehler.Add("Socki $($s.id): Name oder Bild fehlt") }
 }
 if ($fehler.Count) { $fehler | ForEach-Object { "FEHLER  $_" }; exit 1 }

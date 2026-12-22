@@ -74,8 +74,11 @@ async function start() {
 /* ---------- Sockis: Wer in einer Woche an allen 7 Tagen die 5 Kleinen macht, bekommt den Socki dieser Woche ---------- */
 // farbe: klassischer Socki mit anderem Shirt, sonst ein gemaltes Bild. frei: ohne Wochenaufgabe für alle da
 const sockiBild = s => s.farbe || `sockis/${s.id}.png`;
-const sockiTage = s => stand.tage.filter(t => t >= s.woche && t <= plusTage(s.woche, 6)).length;
-const istFrei = s => !!s.frei || sockiTage(s) >= 7;
+// wochen: Socki steht mehrere Wochen hintereinander bereit, eine volle davon genügt
+const sockiWochen = s => Array.from({ length: s.wochen || 1 }, (_, i) => plusTage(s.woche, 7 * i));
+const sockiEnde = s => plusTage(sockiWochen(s).pop(), 6);
+const sockiTage = mo => stand.tage.filter(t => t >= mo && t <= plusTage(mo, 6)).length;
+const istFrei = s => !!s.frei || sockiWochen(s).some(mo => sockiTage(mo) >= 7);
 function zieheAn(id) {
   const s = sockis.find(s => s.id === id && istFrei(s));
   anzug = s ? esc(sockiBild(s)) : "";
@@ -84,14 +87,14 @@ const langesDatum = d => datum(d).toLocaleDateString("de-DE", { day: "numeric", 
 function sockiStatus(s, tag) {
   if (s.frei) return "Für alle da";
   if (istFrei(s)) return "Freigeschaltet";
-  const n = sockiTage(s), ende = plusTage(s.woche, 6);
+  const wochen = sockiWochen(s), mo = wochen.filter(w => w <= tag).pop() || s.woche, n = sockiTage(mo), ende = plusTage(mo, 6), weiter = wochen.find(w => w > tag);
   if (tag < s.woche) return `${s.woche === plusTage(tag, 1) ? "Ab morgen" : "Ab " + langesDatum(s.woche)}: 7 Tage mitmachen`;
   if (tag > ende) return "Woche bis " + langesDatum(ende);
   const rest = tagNummer(ende) - tagNummer(tag) + (stand.tage.includes(tag) ? 0 : 1);
-  return n + rest < 7 ? `${n} von 7 Tagen. Diese Woche reicht es leider nicht mehr.` : `${n} von 7 Tagen geschafft`;
+  return n + rest < 7 ? `${n} von 7 Tagen. ${weiter ? `Neue Chance ab ${langesDatum(weiter)}.` : "Diese Woche reicht es leider nicht mehr."}` : `${n} von 7 Tagen geschafft`;
 }
 function belohnung(tag) {
-  const bald = sockis.filter(s => s.woche && plusTage(s.woche, 6) >= tag).sort((a, b) => a.woche.localeCompare(b.woche))[0];
+  const bald = sockis.filter(s => s.woche && sockiEnde(s) >= tag).sort((a, b) => a.woche.localeCompare(b.woche))[0];
   if (!bald) return "";
   return `<button class="belohnung"><span class="${istFrei(bald) ? "" : "schatten"}">${figur("", esc(sockiBild(bald)))}</span><span><b>${esc(bald.name)}</b><span class="leise">${sockiStatus(bald, tag)}</span></span></button>`;
 }
