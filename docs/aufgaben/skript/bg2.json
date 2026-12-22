@@ -1,0 +1,12 @@
+{
+  "aufgaben": [
+    { "typ": "tippen", "frage": "Tippe auf den Punkt $P(3|-2)$.", "plot": {"graphen":[],"x":[-4,5],"y":[-4,4]}, "ziel": [3,-2], "erklaerung": "Erst 3 nach rechts, dann 2 nach unten." },
+    { "typ": "wahl", "frage": "Welche Koordinaten hat $A$?", "plot": {"graphen":[],"marken":[[-2,3,"A"]],"x":[-4,4],"y":[-2,4]}, "optionen": ["$A(-2|3)$","$A(3|-2)$","$A(2|3)$","$A(-3|2)$"], "richtig": 0, "erklaerung": "Zuerst kommt der x-Wert, dann der y-Wert: 2 nach links und 3 nach oben." },
+    { "typ": "wahl", "frage": "Welcher Punkt liegt auf der y-Achse?", "optionen": ["$(0|5)$","$(5|0)$","$(1|1)$","$(-5|0)$"], "richtig": 0, "erklaerung": "Auf der y-Achse ist der x-Wert immer 0." },
+    { "typ": "tippen", "frage": "Tippe auf den Mittelpunkt der Strecke $AB$.", "plot": {"graphen":[{"punkte":[[-2,1],[4,3]]}],"marken":[[-2,1,"A"],[4,3,"B"]],"x":[-3,5],"y":[-1,4]}, "ziel": [1,2], "erklaerung": "Mittelpunkt: $x=\\frac{-2+4}{2}=1$ und $y=\\frac{1+3}{2}=2$, also $M(1|2)$." },
+    { "typ": "zahl", "frage": "Wie weit sind $A(2|1)$ und $B(2|7)$ voneinander entfernt?", "antwort": 6, "erklaerung": "Beide Punkte liegen senkrecht übereinander: $7-1=6$." },
+    { "typ": "tippen", "frage": "Spiegele $P$ an der y-Achse. Tippe auf den Bildpunkt.", "plot": {"graphen":[],"marken":[[3,2,"P"]],"x":[-5,5],"y":[-2,4]}, "ziel": [-3,2], "erklaerung": "Beim Spiegeln an der y-Achse wechselt nur der x-Wert das Vorzeichen: $(-3|2)$." },
+    { "typ": "regler", "frage": "Stelle $b$ so ein, dass das Viereck $ABCD$ ein Rechteck ist.", "plot": {"graphen":[{"punkte":[[0,0],[4,0],[4,3],[0,"b"],[0,0]]}],"marken":[[0,0,"A"],[4,0,"B"],[4,3,"C"],[0,"b","D"]],"x":[-1,6],"y":[-1,6]}, "regler": [{"bis":5,"name":"b","schritt":0.5,"start":1.5,"von":1,"ziel":3}], "erklaerung": "$D$ muss genauso hoch liegen wie $C$, also bei $(0|3)$." },
+    { "typ": "tippen", "frage": "Ergänze zum Parallelogramm $ABCD$. Tippe auf den Punkt $D$.", "plot": {"graphen":[{"punkte":[[0,1],[3,0],[4,2]]}],"marken":[[0,1,"A"],[3,0,"B"],[4,2,"C"]],"x":[-1,6],"y":[-1,5]}, "ziel": [1,3], "erklaerung": "Von $B$ nach $C$ geht es 1 nach rechts und 2 nach oben. Von $A$ aus genauso: $D(1|3)$." }
+  ]
+}

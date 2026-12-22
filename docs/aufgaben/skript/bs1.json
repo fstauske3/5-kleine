@@ -1,0 +1,13 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Kürze so weit wie möglich: $\\frac{12}{18}$", "optionen": ["$\\frac{2}{3}$","$\\frac{3}{4}$","$\\frac{1}{6}$","$\\frac{1}{2}$"], "richtig": 0, "erklaerung": "Zähler und Nenner sind beide durch 6 teilbar." },
+    { "typ": "zahl", "frage": "Berechne $\\frac{1}{2}+\\frac{1}{3}$. Gib das Ergebnis als Bruch ein.", "antwort": 0.8333333, "loesung": "$\\frac{5}{6}$", "erklaerung": "Hauptnenner 6: $\\frac{3}{6}+\\frac{2}{6}=\\frac{5}{6}$." },
+    { "typ": "wahl", "frage": "Berechne $\\frac{1}{2}+\\frac{1}{4}$.", "optionen": ["$\\frac{3}{4}$","$\\frac{2}{6}$","$\\frac{1}{8}$","$\\frac{1}{6}$"], "richtig": 0, "erklaerung": "Erst erweitern: $\\frac{2}{4}+\\frac{1}{4}=\\frac{3}{4}$. Zähler und Nenner darfst du nicht einfach einzeln addieren." },
+    { "typ": "zahl", "frage": "Berechne $\\frac{2}{3} \\cdot \\frac{3}{4}$.", "antwort": 0.5, "loesung": "$\\frac{1}{2}$", "erklaerung": "Zähler mal Zähler, Nenner mal Nenner: $\\frac{6}{12}=\\frac{1}{2}$." },
+    { "typ": "zahl", "frage": "Berechne $\\frac{3}{4}:\\frac{1}{2}$.", "antwort": 1.5, "loesung": "$\\frac{3}{2}$", "erklaerung": "Mit dem Kehrwert multiplizieren: $\\frac{3}{4} \\cdot \\frac{2}{1}=\\frac{6}{4}=\\frac{3}{2}$." },
+    { "typ": "reihenfolge", "frage": "Ordne von klein nach groß.", "schritte": ["$\\frac{1}{4}$","$\\frac{1}{3}$","$\\frac{1}{2}$","$\\frac{2}{3}$"], "erklaerung": "Mit dem Nenner 12 sind es $\\frac{3}{12}$, $\\frac{4}{12}$, $\\frac{6}{12}$ und $\\frac{8}{12}$." },
+    { "typ": "zahl", "frage": "Wie viel sind $\\frac{3}{5}$ von 20?", "antwort": 12, "erklaerung": "Ein Fünftel von 20 ist 4. Drei Fünftel sind 12." },
+    { "typ": "paare", "frage": "Was machst du beim Rechnen mit Brüchen?", "paare": [["addieren","Hauptnenner bilden"],["multiplizieren","Zähler mal Zähler"],["dividieren","Kehrwert nehmen"],["kürzen","oben und unten teilen"]], "erklaerung": "Nur beim Addieren und Subtrahieren brauchst du denselben Nenner." },
+    { "typ": "zahl", "frage": "Berechne $1-\\frac{3}{8}$. Gib das Ergebnis als Bruch ein.", "antwort": 0.625, "loesung": "$\\frac{5}{8}$", "erklaerung": "$1=\\frac{8}{8}$, also $\\frac{8}{8}-\\frac{3}{8}=\\frac{5}{8}$." }
+  ]
+}

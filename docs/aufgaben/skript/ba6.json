@@ -1,0 +1,12 @@
+{
+  "aufgaben": [
+    { "typ": "bild", "frage": "Welcher Graph gehört zu $f(x)=2^x$?", "bilder": [{"graphen":[{"term":"2^x"}],"x":[-2,3],"y":[-1,6]},{"graphen":[{"term":"0.5^x"}],"x":[-2,3],"y":[-1,6]},{"graphen":[{"term":"x^2"}],"x":[-2,3],"y":[-1,6]},{"graphen":[{"term":"2x"}],"x":[-2,3],"y":[-1,6]}], "richtig": 0, "erklaerung": "$2^x$ ist immer positiv, geht durch $(0|1)$ und verdoppelt sich, wenn $x$ um 1 wächst." },
+    { "typ": "zahl", "frage": "Ein Bestand von 200 wächst jedes Jahr um 10 %. Wie groß ist er nach 2 Jahren?", "antwort": 242, "erklaerung": "Wachstumsfaktor $1,1$: $200 \\cdot 1,1^2$ $=200 \\cdot 1,21=242$." },
+    { "typ": "wahl", "frage": "Ein Startwert von 50 nimmt jedes Jahr um 20 % ab. Welche Funktion passt?", "optionen": ["$f(t)=50 \\cdot 0,8^t$","$f(t)=50 \\cdot 1,2^t$","$f(t)=50 \\cdot 0,2^t$","$f(t)=50-0,2t$"], "richtig": 0, "erklaerung": "Nach einem Jahr bleiben 80 % übrig. Der Wachstumsfaktor ist also $0,8$." },
+    { "typ": "paare", "frage": "Welcher Graph gehört zu welcher Funktion?", "paare": [["$f(x)=2x+1$","Gerade"],["$f(x)=x^2-1$","Parabel"],["$f(x)=3 \\cdot 2^x$","Exponentialkurve"],["$f(x)=\\sin(x)$","Sinuskurve"]], "erklaerung": "Linear, quadratisch, exponentiell und periodisch: Das sind die vier wichtigsten Funktionstypen aus der Mittelstufe." },
+    { "typ": "wahl", "frage": "Welche Zahlen wachsen exponentiell?", "optionen": ["2, 6, 18, 54","2, 4, 6, 8","1, 4, 9, 16","5, 10, 15, 20"], "richtig": 0, "erklaerung": "Bei exponentiellem Wachstum wird immer mit derselben Zahl multipliziert, hier mit 3." },
+    { "typ": "zahl", "frage": "50 Bakterien verdoppeln sich jede Stunde. Wie viele sind es nach 3 Stunden?", "antwort": 400, "erklaerung": "$50 \\cdot 2^3$ $=50 \\cdot 8=400$." },
+    { "typ": "regler", "frage": "Stelle $a$ so ein, dass der Graph von $y=a \\cdot 2^x$ durch $P$ geht.", "plot": {"graphen":[{"term":"a*2^x"}],"marken":[[1,3,"P"]],"x":[-2,3],"y":[-1,8]}, "regler": [{"bis":3,"name":"a","schritt":0.5,"start":1,"von":0.5,"ziel":1.5}], "erklaerung": "$P(1|3)$ einsetzen: $3=a \\cdot 2^1$. Also $a=1,5$." },
+    { "typ": "zahl", "frage": "Etwas wächst jährlich um 5 %. Wie groß ist der Wachstumsfaktor?", "antwort": 1.05, "erklaerung": "100 % und 5 % sind zusammen 105 %, also $1,05$." }
+  ]
+}

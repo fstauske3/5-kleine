@@ -1,0 +1,13 @@
+{
+  "aufgaben": [
+    { "typ": "paare", "frage": "Was ist gleich groß?", "paare": [["$\\frac{1}{2}$","50 %"],["$\\frac{1}{4}$","0,25"],["$\\frac{1}{5}$","20 %"],["$\\frac{3}{4}$","0,75"]], "erklaerung": "Prozent heißt „von hundert“: 20 % sind $\\frac{20}{100}=\\frac{1}{5}$." },
+    { "typ": "zahl", "frage": "Wie viel sind 20 % von 60?", "antwort": 12, "erklaerung": "10 % sind 6, also sind 20 % das Doppelte: 12." },
+    { "typ": "zahl", "frage": "15 von 60 Personen spielen ein Instrument. Wie viel Prozent sind das?", "antwort": 25, "einheit": "%", "erklaerung": "$\\frac{15}{60}=\\frac{1}{4}=25$ %." },
+    { "typ": "wahl", "frage": "Wie schreibst du 0,07 in Prozent?", "optionen": ["7 %","70 %","0,7 %","0,07 %"], "richtig": 0, "erklaerung": "Mit 100 multiplizieren: Das Komma rückt zwei Stellen nach rechts." },
+    { "typ": "zahl", "frage": "Schreibe $\\frac{3}{8}$ als Dezimalzahl.", "antwort": 0.375, "erklaerung": "$\\frac{1}{8}=0,125$, also $\\frac{3}{8}=0,375$." },
+    { "typ": "regler", "frage": "12 von 30 Losen gewinnen. Stelle den Anteil in Prozent ein.", "regler": [{"bis":100,"einheit":"%","name":"p","schritt":5,"start":10,"von":0,"ziel":40}], "erklaerung": "$\\frac{12}{30}=\\frac{4}{10}=40$ %." },
+    { "typ": "zahl", "frage": "30 % einer Gruppe sind 12 Personen. Wie viele Personen sind in der Gruppe?", "antwort": 40, "erklaerung": "10 % sind 4 Personen, also sind 100 % genau 40." },
+    { "typ": "reihenfolge", "frage": "Ordne von klein nach groß.", "schritte": ["5 %","0,2","$\\frac{1}{4}$","30 %"], "erklaerung": "In Prozent: 5 %, 20 %, 25 % und 30 %." },
+    { "typ": "wahl", "frage": "Ein Preis steigt um 10 % und sinkt danach um 10 %. Wie ist er jetzt?", "optionen": ["niedriger als am Anfang","genauso hoch wie am Anfang","höher als am Anfang","halb so hoch wie am Anfang"], "richtig": 0, "erklaerung": "Aus 100 € werden erst 110 €. Davon 10 % sind 11 €, es bleiben 99 €." }
+  ]
+}

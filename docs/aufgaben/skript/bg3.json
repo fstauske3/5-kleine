@@ -1,0 +1,13 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Zwei Winkel im Dreieck sind 50° und 60° groß. Wie groß ist der dritte?", "antwort": 70, "einheit": "°", "erklaerung": "Die Winkelsumme im Dreieck ist 180°: $180-50-60=70$." },
+    { "typ": "zahl", "frage": "Ein Dreieck hat die Grundseite 8 cm und die Höhe 5 cm. Wie groß ist seine Fläche?", "antwort": 20, "einheit": "cm²", "erklaerung": "$A=\\frac{1}{2} \\cdot g \\cdot h$ $=\\frac{1}{2} \\cdot 8 \\cdot 5=20$." },
+    { "typ": "paare", "frage": "Welche Formel gehört zu welcher Fläche?", "paare": [["Rechteck","$a \\cdot b$"],["Dreieck","$\\frac{1}{2} \\cdot g \\cdot h$"],["Kreis","$\\pi \\cdot r^2$"],["Trapez","$\\frac{a+c}{2} \\cdot h$"]], "erklaerung": "Ein Dreieck ist ein halbes Rechteck. Beim Trapez nimmst du den Mittelwert der parallelen Seiten." },
+    { "typ": "wahl", "frage": "Wie berechnest du den Umfang eines Kreises?", "optionen": ["$2 \\cdot \\pi \\cdot r$","$\\pi \\cdot r^2$","$\\pi \\cdot r$","$4 \\cdot r$"], "richtig": 0, "erklaerung": "Der Umfang ist $2 \\pi r$, die Fläche ist $\\pi r^2$." },
+    { "typ": "zahl", "frage": "Ein Quader ist 2 cm breit, 3 cm lang und 4 cm hoch. Wie groß ist sein Volumen?", "antwort": 24, "einheit": "cm³", "erklaerung": "Grundfläche mal Höhe: $2 \\cdot 3 \\cdot 4=24$." },
+    { "typ": "zahl", "frage": "Ein Kegel hat die Grundfläche $G=12$ cm² und die Höhe $h=5$ cm. Wie groß ist sein Volumen?", "antwort": 20, "einheit": "cm³", "erklaerung": "Für Kegel und Pyramide gilt $V=\\frac{1}{3} \\cdot G \\cdot h$ $=\\frac{1}{3} \\cdot 12 \\cdot 5=20$." },
+    { "typ": "regler", "frage": "Stelle die Höhe $h$ so ein, dass das Dreieck die Fläche 6 hat.", "plot": {"graphen":[{"punkte":[[0,0],[4,0],[1,"h"],[0,0]]}],"x":[-1,6],"y":[-1,6]}, "regler": [{"bis":5,"name":"h","schritt":0.5,"start":1.5,"von":1,"ziel":3}], "erklaerung": "Die Grundseite ist 4 lang: $\\frac{1}{2} \\cdot 4 \\cdot h=6$, also $h=3$." },
+    { "typ": "wahl", "frage": "Die Seiten eines Quadrats werden verdoppelt. Was passiert mit der Fläche?", "optionen": ["Sie wird viermal so groß.","Sie wird doppelt so groß.","Sie wird achtmal so groß.","Sie bleibt gleich."], "richtig": 0, "erklaerung": "Aus $a^2$ wird $(2a)^2=4a^2$." },
+    { "typ": "wahl", "frage": "Zwei Geraden sind orthogonal. Was heißt das?", "optionen": ["Sie schneiden sich im rechten Winkel.","Sie schneiden sich nie.","Sie liegen aufeinander.","Sie sind gleich lang."], "richtig": 0, "erklaerung": "Orthogonal bedeutet senkrecht zueinander, also ein Winkel von 90°." }
+  ]
+}

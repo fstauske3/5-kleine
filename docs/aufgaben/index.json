@@ -1,5 +1,21 @@
 {
   "bausteine": {
+    "Basics": [
+      { "id": "ba1", "nr": 1, "bereich": "Analysis", "titel": "Terme und Gleichungen", "anzahl": 9, "seiten": [] },
+      { "id": "ba2", "nr": 2, "bereich": "Analysis", "titel": "Potenzen und Wurzeln", "anzahl": 8, "seiten": [] },
+      { "id": "ba3", "nr": 3, "bereich": "Analysis", "titel": "Funktionen verstehen", "anzahl": 8, "seiten": [] },
+      { "id": "ba4", "nr": 4, "bereich": "Analysis", "titel": "Geraden und Steigungsdreieck", "anzahl": 9, "seiten": [] },
+      { "id": "ba5", "nr": 5, "bereich": "Analysis", "titel": "Parabeln", "anzahl": 8, "seiten": [] },
+      { "id": "ba6", "nr": 6, "bereich": "Analysis", "titel": "Wachstum und Funktionstypen", "anzahl": 8, "seiten": [] },
+      { "id": "bg1", "nr": 1, "bereich": "Analytische Geometrie", "pfad": false, "titel": "Rechnen mit ganzen Zahlen", "anzahl": 9, "seiten": [] },
+      { "id": "bg2", "nr": 2, "bereich": "Analytische Geometrie", "pfad": false, "titel": "Koordinatensystem", "anzahl": 8, "seiten": [] },
+      { "id": "bg3", "nr": 3, "bereich": "Analytische Geometrie", "pfad": false, "titel": "Winkel, Flächen und Körper", "anzahl": 9, "seiten": [] },
+      { "id": "bg4", "nr": 4, "bereich": "Analytische Geometrie", "pfad": false, "titel": "Pythagoras und Trigonometrie", "anzahl": 8, "seiten": [] },
+      { "id": "bs1", "nr": 1, "bereich": "Stochastik", "titel": "Bruchrechnung", "anzahl": 9, "seiten": [] },
+      { "id": "bs2", "nr": 2, "bereich": "Stochastik", "titel": "Brüche, Dezimalzahlen und Prozente", "anzahl": 9, "seiten": [] },
+      { "id": "bs3", "nr": 3, "bereich": "Stochastik", "titel": "Grundbegriffe der Wahrscheinlichkeit", "anzahl": 8, "seiten": [] },
+      { "id": "bs4", "nr": 4, "bereich": "Stochastik", "titel": "Baumdiagramm und Pfadregeln", "anzahl": 9, "seiten": [] }
+    ],
     "E": [
       { "id": "f1", "nr": 1, "bereich": "Analysis", "titel": "Punkt, Intervall und Steigung deuten", "anzahl": 12, "seiten": ["a01"] },
       { "id": "f2", "nr": 2, "bereich": "Analysis", "titel": "Sekantensteigung und mittlere Änderungsrate", "anzahl": 12, "seiten": ["a02"], "videos": [{"id":"Sa-Yl8Q4PXs","titel":"Mittlere Änderungsrate mit Differenzenquotient"}] },
@@ -53,11 +69,6 @@
       { "id": "s2", "nr": 2, "bereich": "Analysis", "titel": "Funktionsgraphen transformieren", "anzahl": 13, "seiten": ["a19"] },
       { "id": "s3", "nr": 3, "bereich": "Analysis", "titel": "Funktionenscharen und Ortskurven", "anzahl": 13, "seiten": ["a20"] },
       { "id": "v1", "nr": 1, "bereich": "Stochastik", "titel": "Stetige Verteilung und Sigma-Regeln", "anzahl": 15, "seiten": ["t07"] }
-    ],
-    "10": [
-      { "id": "k1", "bereich": "Analysis", "titel": "Klasse 10: Funktionen", "anzahl": 8, "seiten": [] },
-      { "id": "k2", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Klasse 10: Geometrie", "anzahl": 8, "seiten": [] },
-      { "id": "k3", "bereich": "Stochastik", "titel": "Klasse 10: Wahrscheinlichkeit", "anzahl": 8, "seiten": [] }
     ]
   },
   "kurse": {

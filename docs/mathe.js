@@ -131,7 +131,7 @@ const zahlVon = (v, w) => typeof v === "number" ? v : rechne(v, w);
 // Eigene Darstellungen: tafel (Zeilen mit Formeln, erste Zeile und Spalte sind Köpfe), saeulen (Histogramm ab k = ab, farbig:[von,bis]), baum (zwei Stufen)
 // flaeche färbt zwischen Graph 1 und Graph 2 (oder der x-Achse, wenn es nur einen gibt).
 // Graphen mit term:"a*x^2" rechnen mit den Reglerwerten p.werte. gestrichelt:true zeichnet eine gelbe, gestrichelte Vorlage.
-// klein:true (Bildwahl): weniger, größere Achsenzahlen und dickere Linien. tangente:"t" zeichnet die Tangente an Graph 1 bei x = t. marken:[[x, y, "P"]] setzt Punkte. Pfeile und Marken dürfen Terme enthalten.
+// klein:true (Bildwahl): weniger, größere Achsenzahlen und dickere Linien. tangente:"t" zeichnet die Tangente an Graph 1 bei x = t. marken:[[x, y, "P"]] setzt Punkte. Pfeile, Marken und die Punkte eines Graphen dürfen Terme enthalten.
 function wert(g, x, w = {}) {
   if (g.term) return rechne(g.term, { ...w, x });
   if (g.glocke) { const [m, s] = g.glocke.map(v => zahlVon(v, w)); return Math.exp(-(((x - m) / s) ** 2) / 2); }
@@ -210,7 +210,7 @@ function plot(p) {
   (p.pfeile || []).forEach(([a, b, c, d, name], k) => s += pfeil(X(Z(a)), Y(Z(b)), X(Z(c)), Y(Z(d)), name, farben[k % 2]));
   (p.graphen || []).forEach((g, k) => {
     const a = g.punkte ? g.punkte[0][0] : x0, b = g.punkte ? g.punkte[g.punkte.length - 1][0] : x1;
-    const pts = g.punkte || reihe(g, a, b), farbe = g.gestrichelt ? "var(--gelb-tief)" : farben[k % 2];
+    const pts = g.punkte ? g.punkte.map(q => q.map(Z)) : reihe(g, a, b), farbe = g.gestrichelt ? "var(--gelb-tief)" : farben[k % 2];
     let d = "", an = false;
     for (const [x, y] of pts) { const drin = y >= y0 - .01 && y <= y1 + .01; if (drin) d += (an ? "L" : "M") + f2(X(x)) + " " + f2(Y(y)); an = drin; }
     s += `<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${(g.gestrichelt ? 3 : 3.5) * (p.klein ? 1.6 : 1)}"${g.gestrichelt ? ' stroke-dasharray="9 7"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;

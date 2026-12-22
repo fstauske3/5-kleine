@@ -116,7 +116,9 @@ function meldung(t) {
 }
 const pfad = (t, kurs = KURS[code[0]]) => `${kurs}/${t}.json`;
 // Lernpfade je Kurs: erst die früheren Jahrgänge, am Ende der eigene
-const PFADE = { E: ["E"], Q1gA: ["E", "Q1gA"], Q1eA: ["E", "Q1eA"], Q2gA: ["E", "Q1gA", "Q2gA"] };
+const PFADE = { E: ["Basics", "E"], Q1gA: ["Basics", "E", "Q1gA"], Q1eA: ["Basics", "E", "Q1eA"], Q2gA: ["Basics", "E", "Q1gA", "Q2gA"] };
+// Basics: Grundlagen aus der Sekundarstufe 1 am Anfang jedes Lernpfads, ohne Skriptseiten
+const jahrVon = kurs => kurs === "Basics" ? kurs : kurs.slice(0, 2);
 const lade = async f => { try { await f(); } catch (e) { console.error(e); meldung("Diese Aufgaben lassen sich gerade nicht laden."); } };
 const plusTage = (s, n) => { const d = datum(s); d.setDate(d.getDate() + n); return iso(d); };
 
@@ -130,14 +132,14 @@ function setsBis(tag, kurs = KURS[code[0]]) {
 /* Die 5 Kleinen des Tages: 2 aktuelle Aufgaben aus dem Set des Tages und 3 Wiederholungen, je eine aus
    Analysis, Analytischer Geometrie und Stochastik. Wiederholt wird alles, was schon behandelt ist: frühere
    Jahrgänge ganz, der eigene bis zum zuletzt behandelten Baustein; im aktuellen Bereich ohne die Bausteine
-   der letzten 14 Tage. Im E-Jahrgang (und wo sonst nichts da ist) kommt ein Pool aus Klasse 10 dazu.
+   der letzten 14 Tage. Im E-Jahrgang (und wo sonst nichts da ist) kommen die Basics dazu.
    Die Auswahl hängt nur von Kurs und Datum ab, ist also für den ganzen Kurs gleich. Sie wandert
    Tag für Tag durch eine feste, gemischte Reihenfolge, damit sich Aufgaben erst spät wiederholen. */
 const streuwert = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ h >>> 13) >>> 0; };
 const tagNummer = s => { const [j, m, t] = s.split("-").map(Number); return Math.round(Date.UTC(j, m - 1, t) / 864e5) - 20788; };
 const BEREICHE = ["Analysis", "Analytische Geometrie", "Stochastik"];
 function wiederholung(tag) {
-  const kurs = KURS[code[0]], jahre = PFADE[kurs], eigen = jahre.at(-1), sets = setsBis(tag), aktuell = sets.at(-1)?.bereich;
+  const kurs = KURS[code[0]], jahre = PFADE[kurs].filter(j => j !== "Basics" || kurs === "E"), eigen = jahre.at(-1), sets = setsBis(tag), aktuell = sets.at(-1)?.bereich;
   const gesehen = new Set(sets.flatMap(s => s.bausteine || [])), frisch = new Set(sets.filter(s => s.datum >= plusTage(tag, -14)).flatMap(s => s.bausteine || []));
   const behandelt = jahre.flatMap(j => bausteineVon(j).filter((b, _, l) => {
     if (j !== eigen) return true;
@@ -147,16 +149,16 @@ function wiederholung(tag) {
   }));
   return BEREICHE.flatMap((ber, n) => {
     let liste = behandelt.filter(b => b.bereich === ber && !(ber === aktuell && frisch.has(b.id)));
-    if (kurs === "E" || !liste.length) liste = liste.concat((verzeichnis.bausteine?.["10"] || []).filter(b => b.bereich === ber));
+    if (!liste.length) liste = bausteineVon("Basics").filter(b => b.bereich === ber);
     const vorrat = liste.flatMap(b => Array.from({ length: b.anzahl }, (_, i) => ({ b, i, w: streuwert(kurs + b.id + i) }))).sort((x, y) => x.w - y.w);
     return vorrat.length ? [vorrat[(tagNummer(tag) % vorrat.length + vorrat.length) % vorrat.length]] : [];
   });
 }
-const titelVon = b => (b.nr != null ? b.nr + ": " : "") + b.titel;
+const titelVon = b => (b.seiten?.length ? "" : "Basics ") + (b.nr != null ? b.nr + ": " : "") + b.titel;
 // Ist für einen Tag nichts eingestellt, gibt es 5 Aufgaben aus zufälligen Lernpfad-Bausteinen.
 // Der Zufall hängt an Kurs und Datum: Alle im Kurs bekommen dieselben, und morgen lässt sich vorladen.
 const ohneTag = tag => !setsBis(tag).some(s => s.datum === tag);
-const allePfade = () => PFADE[KURS[code[0]]].flatMap(j => bausteineVon(j));
+const allePfade = () => PFADE[KURS[code[0]]].filter(j => j !== "Basics" || KURS[code[0]] === "E").flatMap(j => bausteineVon(j));
 async function zufallsKleine(tag) {
   const z = s => streuwert(KURS[code[0]] + tag + s);
   const wahl = [...allePfade()].sort((x, y) => z(x.id) - z(y.id)), aus = [];
@@ -164,7 +166,7 @@ async function zufallsKleine(tag) {
     if (aus.length >= 5) break;
     try {
       const a = (await hole(`skript/${b.id}.json`)).aufgaben;
-      aus.push({ ...a[z(b.id + "#") % a.length], skript: b.id, rueckblick: titelVon(b) });
+      aus.push({ ...a[z(b.id + "#") % a.length], skript: b.seiten?.length ? b.id : undefined, rueckblick: titelVon(b) });
     } catch (e) { console.warn(e); }
   }
   if (!aus.length) throw new Error("Keine Aufgaben für " + tag);
@@ -246,7 +248,7 @@ function zeigeProfil() {
   <section><h2>Deine 5 Kleinen</h2>
     <div class="ergebnis"><div><b>${alle.von ? prozent(alle) : "–"}</b>auf Anhieb</div><div><b>${new Set(stand.tage).size}</b>${new Set(stand.tage).size === 1 ? "Tag" : "Tage"} geübt</div><div><b>${laengsteSerie()}</b>längste Serie</div></div>
     ${tage.length ? `<p class="leise">${alle.richtig} von ${alle.von} Aufgaben auf Anhieb richtig. Deine letzten Tage:</p><ol class="letzte">${tage.slice(-7).map(t => `<li><span class="punkt" ${kreis(stand.taeglich[t])}>${stand.taeglich[t].richtig}</span>${datum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</li>`).join("")}</ol>` : `<p class="leise">Sobald du deine ersten 5 Kleinen gemacht hast, siehst du hier deine Quote.</p>`}</section>
-  <section><h2>Deine Lernpfade</h2>${pfade.map((p, i) => `<button class="karte fortschritt" data-i="${i}"><span class="zeile"><b>${p.kurs.slice(0, 2)}: ${esc(p.b)}</b><span>${p.n} von ${p.von}</span></span><span class="balken"><i style="width:${p.n / p.von * 100}%"></i></span>${p.n ? `<span class="leise">${p.quote} der Aufgaben auf Anhieb richtig</span>` : ""}</button>`).join("")}</section>
+  <section><h2>Deine Lernpfade</h2>${pfade.map((p, i) => `<button class="karte fortschritt" data-i="${i}"><span class="zeile"><b>${jahrVon(p.kurs)}: ${esc(p.b)}</b><span>${p.n} von ${p.von}</span></span><span class="balken"><i style="width:${p.n / p.von * 100}%"></i></span>${p.n ? `<span class="leise">${p.quote} der Aufgaben auf Anhieb richtig</span>` : ""}</button>`).join("")}</section>
   <section id="sockis"><h2>Dein Socki</h2><p class="leise">Mach eine Woche lang jeden Tag deine 5 Kleinen, von Montag bis Sonntag. Dann gehört dir der Socki dieser Woche.</p><div class="regal"></div></section>
   <section class="zettel code"><h2>Dein Login-Code</h2><p class="nummer">${mitStrich(code)}</p><p class="leise">Schreib ihn dir auf. Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.</p></section>
   <section><h2>Fortschritt sichern</h2><p class="leise">Für einen Handywechsel: Schick dir die Sicherung selbst, zum Beispiel als Nachricht oder Notiz. Auf dem neuen Gerät fügst du sie unter „Wiederherstellen“ ein. Die Sicherung entsteht beim Tippen aus deinem aktuellen Stand. Eine früher verschickte Sicherung bleibt auf ihrem alten Stand, schick dir also ab und zu eine neue.</p><p class="leise">${stand.gesichert ? "Zuletzt gesichert am " + langesDatum(stand.gesichert) + "." : "Noch nicht gesichert."}</p><div class="zwei"><button class="knopf" id="sichern">Sicherung teilen</button><button class="knopf hell" id="einfuegen">Wiederherstellen</button></div></section>
@@ -268,7 +270,7 @@ function zeigeProfil() {
 }
 
 // Skriptseiten und Videos zu einem Baustein, auch während einer Übung
-const baustein = id => Object.values(verzeichnis.bausteine || {}).flat().find(b => b.id === id);
+const baustein = id => Object.values(verzeichnis.bausteine || {}).flat().find(b => b.id === id && b.seiten?.length);
 function zeigeSkript(b, danach) {
   const d = document.createElement("dialog");
   d.className = "skript";
@@ -299,7 +301,7 @@ function zeigeSkript(b, danach) {
 // Die eA-Themen sieht der grundlegende Q1-Kurs nicht.
 // Im Lernpfad sieht jeder Kurs auch die eA-Bausteine (markiert). Zufallsaufgaben, Mix und Fortschritt im Profil
 // nutzen in grundlegenden Kursen nur die Bausteine ohne eA.
-const bausteineVon = (kurs, alle) => (verzeichnis.bausteine?.[kurs.slice(0, 2)] || []).filter(b => alle || !b.ea || !KURS[code[0]].endsWith("gA"));
+const bausteineVon = (kurs, alle) => (verzeichnis.bausteine?.[jahrVon(kurs)] || []).filter(b => alle || !b.ea || !KURS[code[0]].endsWith("gA"));
 // Ein durchgehender Lernpfad je Themenbereich über alle Jahrgänge des Kurses: das Neueste oben,
 // gestrichelte Linien zeigen, welcher Jahrgang beginnt.
 function zeigePfade() {
@@ -307,16 +309,16 @@ function zeigePfade() {
   const bereiche = [...new Set(jahre.flatMap(j => bausteineVon(j, true)).map(b => b.bereich))];
   if (!bereiche.includes(bereich)) bereich = bereiche[0];
   const versatz = [0, 46, 78, 46, 0, 46, 78];
-  const gruppen = [...jahre].reverse().map(j => ({ jahr: j.slice(0, 2), liste: bausteineVon(j, true).filter(b => b.bereich === bereich).reverse() })).filter(g => g.liste.length);
+  const gruppen = [...jahre].reverse().map(j => ({ jahr: jahrVon(j), liste: bausteineVon(j, true).filter(b => b.bereich === bereich).reverse() })).filter(g => g.liste.length);
   const punkte = gruppen.flatMap(g => g.liste).map(b => ({ b, set: "skript/" + b.id, datei: `skript/${b.id}.json`, titel: (b.nr != null ? b.nr + ": " : "") + b.titel, unter: b.anzahl + " Aufgaben" }));
   let i = 0;
   const eintrag = p => { const s = stand.sets[p.set], k = i++; return `<li style="--v:${versatz[k % 7]}">
-    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${k}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span><button class="nachsehen" data-k="${k}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button></div></li>`; };
+    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${k}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span>${p.b.seiten?.length ? `<button class="nachsehen" data-k="${k}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button>` : ""}</div></li>`; };
   app.innerHTML = `${kopf(true)}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b).replace(" ", "<br>")}</button>`).join("")}</div>
   <ul class="pfad">${gruppen.map(g => `<li class="trenner" role="separator"><span>${g.jahr}</span></li>${g.liste.map(b => eintrag(punkte[i])).join("")}`).join("")}</ul>
   <div class="mix">${skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen</p>` : "<p>Hier gibt es noch keine Bausteine.</p>"}</div>${leisteUnten()}`;
   $$(".bereiche button").forEach((b, i) => b.onclick = () => { bereich = bereiche[i]; zeigeStart(); });
-  $$("button.punkt").forEach((k, i) => k.onclick = () => lade(async () => uebung((await hole(punkte[i].datei)).aufgaben, { set: punkte[i].set, hilfe: punkte[i].b })));
+  $$("button.punkt").forEach((k, i) => k.onclick = () => lade(async () => uebung((await hole(punkte[i].datei)).aufgaben, { set: punkte[i].set, hilfe: punkte[i].b.seiten?.length ? punkte[i].b : undefined })));
   $$(".nachsehen").forEach(k => k.onclick = () => zeigeSkript(punkte[k.dataset.k].b));
   if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(skript.map(b => `skript/${b.id}.json`)), {}));
 }

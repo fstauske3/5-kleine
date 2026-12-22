@@ -1,0 +1,12 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Es ist $f(x)=2x-3$. Berechne $f(4)$.", "antwort": 5, "erklaerung": "Setze 4 für $x$ ein: $f(4)=2 \\cdot 4-3=5$." },
+    { "typ": "tippen", "frage": "Tippe auf den Punkt des Graphen an der Stelle $x=2$.", "plot": {"graphen":[{"term":"0.5x^2-1"}],"x":[-3,4],"y":[-2,5]}, "ziel": [2,1], "erklaerung": "Gehe auf der x-Achse zu 2 und dann senkrecht bis zum Graphen. Dort liegt $(2|1)$." },
+    { "typ": "wahl", "frage": "Was bedeutet $f(3)=5$?", "optionen": ["Der Graph geht durch $(3|5)$.","Der Graph geht durch $(5|3)$.","An der Stelle 5 ist der Wert 3.","Der Graph schneidet die x-Achse bei 3."], "richtig": 0, "erklaerung": "In der Klammer steht der x-Wert, hinter dem Gleichheitszeichen der y-Wert." },
+    { "typ": "tippen", "frage": "Tippe auf die Nullstelle der Funktion.", "plot": {"graphen":[{"term":"0.5x-1"}],"x":[-2,5],"y":[-3,3]}, "ziel": [2,0], "erklaerung": "An der Nullstelle schneidet der Graph die x-Achse. Hier ist das bei $x=2$." },
+    { "typ": "bild", "frage": "Welche Kurve gehört zu keiner Funktion $f(x)$?", "bilder": [{"graphen":[{"punkte":[[4,2],[3.06,1.75],[2.25,1.5],[1.56,1.25],[1,1],[0.56,0.75],[0.25,0.5],[0.06,0.25],[0,0],[0.06,-0.25],[0.25,-0.5],[0.56,-0.75],[1,-1],[1.56,-1.25],[2.25,-1.5],[3.06,-1.75],[4,-2]]}],"x":[-3,4],"y":[-3,3]},{"graphen":[{"term":"x^2-2"}],"x":[-3,4],"y":[-3,3]},{"graphen":[{"term":"0.5x+1"}],"x":[-3,4],"y":[-3,3]},{"graphen":[{"term":"2"}],"x":[-3,4],"y":[-3,3]}], "richtig": 0, "erklaerung": "Bei einer Funktion gehört zu jedem x-Wert höchstens ein y-Wert. Die richtige Kurve hat zum Beispiel bei $x=1$ zwei." },
+    { "typ": "paare", "frage": "Was gehört zusammen?", "paare": [["Stelle","Wert auf der x-Achse"],["Funktionswert","Wert auf der y-Achse"],["Nullstelle","$f(x)=0$"],["y-Achsenabschnitt","$f(0)$"]], "erklaerung": "Die Stelle setzt du ein, der Funktionswert kommt heraus." },
+    { "typ": "zahl", "frage": "Die Werte wachsen gleichmäßig. Welche Zahl fehlt?", "plot": {"tafel":[["x","0","1","2","3"],["f(x)","1","3","5","?"]]}, "antwort": 7, "erklaerung": "Bei jedem Schritt nach rechts kommen 2 dazu: $5+2=7$." },
+    { "typ": "wahl", "frage": "Wo schneidet der Graph von $f(x)=x^2-4x+3$ die y-Achse?", "optionen": ["$(0|3)$","$(3|0)$","$(0|-4)$","$(1|0)$"], "richtig": 0, "erklaerung": "Auf der y-Achse ist $x=0$. Es ist $f(0)=3$." }
+  ]
+}

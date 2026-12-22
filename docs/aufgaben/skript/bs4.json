@@ -1,0 +1,13 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Eine Münze wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für zweimal Kopf?", "antwort": 0.25, "erklaerung": "Entlang des Pfades multiplizieren: $0,5 \\cdot 0,5=0,25$." },
+    { "typ": "zahl", "frage": "$R$ bedeutet „Rot“. Welche Wahrscheinlichkeit fehlt im Baumdiagramm?", "plot": {"baum":{"namen":["R","R"],"p":["0,6","?"],"q":["0,6","0,4","0,6","0,4"]}}, "antwort": 0.4, "erklaerung": "Die Äste, die von einem Punkt ausgehen, ergeben zusammen 1: $1-0,6=0,4$." },
+    { "typ": "wahl", "frage": "Was machst du mit den Wahrscheinlichkeiten entlang eines Pfades?", "optionen": ["multiplizieren","addieren","subtrahieren","dividieren"], "richtig": 0, "erklaerung": "Entlang eines Pfades wird multipliziert. Mehrere Pfade werden am Ende addiert." },
+    { "typ": "zahl", "frage": "Welche Wahrscheinlichkeit gehört in das gelbe Feld?", "plot": {"baum":{"namen":["A","B"],"p":["0,5","0,5"],"q":["0,2","0,8","0,6","0,4"],"und":["?","0,4","0,3","0,2"]}}, "antwort": 0.1, "erklaerung": "Entlang des obersten Pfades: $0,5 \\cdot 0,2=0,1$. Alle vier Felder ergeben zusammen 1." },
+    { "typ": "zahl", "frage": "In einer Urne liegen 3 rote und 2 blaue Kugeln. Es werden zwei Kugeln ohne Zurücklegen gezogen. Wie groß ist $P$(beide rot)?", "antwort": 0.3, "erklaerung": "Erst $\\frac{3}{5}$, dann ist eine rote weg: $\\frac{2}{4}$. Also $\\frac{3}{5} \\cdot \\frac{2}{4}=\\frac{6}{20}=0,3$." },
+    { "typ": "wahl", "frage": "Ein Glücksrad wird zweimal gedreht. Was ist das Gegenereignis zu „mindestens einmal Rot“?", "optionen": ["keinmal Rot","genau einmal Rot","höchstens einmal Rot","zweimal Rot"], "richtig": 0, "erklaerung": "„Mindestens einmal“ umfasst einmal und zweimal. Übrig bleibt nur keinmal." },
+    { "typ": "zahl", "frage": "Ein Glücksrad zeigt mit $P=0,4$ Rot. Es wird zweimal gedreht. Wie groß ist $P$(mindestens einmal Rot)?", "antwort": 0.64, "erklaerung": "Über das Gegenereignis „keinmal Rot“: $1-0,6^2$ $=1-0,36=0,64$." },
+    { "typ": "paare", "frage": "Was gehört zusammen?", "paare": [["Produktregel","längs eines Pfades multiplizieren"],["Summenregel","Pfade addieren"],["Gegenereignis","$1-P(A)$"],["Laplace-Regel","$\\frac{\\text{günstige}}{\\text{mögliche}}$"]], "erklaerung": "Mit diesen vier Regeln lassen sich fast alle Aufgaben zu mehrstufigen Zufallsexperimenten lösen." },
+    { "typ": "reihenfolge", "frage": "Du berechnest eine Wahrscheinlichkeit mit einem Baumdiagramm. Ordne die Schritte.", "schritte": ["Baumdiagramm mit Wahrscheinlichkeiten zeichnen","Passende Pfade markieren","Entlang jedes Pfades multiplizieren","Die Pfadergebnisse addieren"], "erklaerung": "Erst das Modell, dann die Pfadregeln: Produktregel vor Summenregel." }
+  ]
+}

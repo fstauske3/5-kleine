@@ -1,0 +1,13 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Berechne $-7+12$.", "antwort": 5, "erklaerung": "Starte bei $-7$ und gehe 12 nach rechts. Du landest bei 5." },
+    { "typ": "zahl", "frage": "Berechne $4-(-6)$.", "antwort": 10, "erklaerung": "Minus und Minus wird zu Plus: $4+6=10$." },
+    { "typ": "wahl", "frage": "Berechne $(-3) \\cdot (-5)$.", "optionen": ["$15$","$-15$","$-8$","$8$"], "richtig": 0, "erklaerung": "Minus mal Minus ergibt Plus." },
+    { "typ": "reihenfolge", "frage": "Ordne von klein nach groß.", "schritte": ["$-8$","$-3$","$0$","$5$"], "erklaerung": "Je weiter links auf der Zahlengeraden, desto kleiner. Deshalb ist $-8$ kleiner als $-3$." },
+    { "typ": "paare", "frage": "Was kommt heraus?", "paare": [["$-3-4$","$-7$"],["$-3+4$","$1$"],["$-3 \\cdot 4$","$-12$"],["$3-(-4)$","$7$"]], "erklaerung": "Achte darauf, ob addiert, subtrahiert oder multipliziert wird." },
+    { "typ": "zahl", "frage": "Berechne $2-3 \\cdot (-4)$.", "antwort": 14, "erklaerung": "Punkt vor Strich: $3 \\cdot (-4)=-12$. Dann $2-(-12)=14$." },
+    { "typ": "zahl", "frage": "Berechne $-20:4$.", "antwort": -5, "erklaerung": "Verschiedene Vorzeichen ergeben ein negatives Ergebnis." },
+    { "typ": "regler", "frage": "Es sind $-4$ °C. Dann wird es 7 Grad wärmer. Stelle die neue Temperatur ein.", "regler": [{"bis":10,"einheit":"°C","name":"T","schritt":1,"start":0,"von":-10,"ziel":3}], "erklaerung": "$-4+7=3$. Es sind also 3 °C." },
+    { "typ": "wahl", "frage": "Wie groß ist der Betrag $|-9|$?", "optionen": ["$9$","$-9$","$0$","$18$"], "richtig": 0, "erklaerung": "Der Betrag ist der Abstand zur 0. Er ist nie negativ." }
+  ]
+}

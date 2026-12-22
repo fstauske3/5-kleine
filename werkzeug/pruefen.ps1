@@ -12,7 +12,7 @@ $bausteinIds = @($index.bausteine.PSObject.Properties | ForEach-Object { $_.Valu
 foreach ($jahr in $index.bausteine.PSObject.Properties) {
   foreach ($b in $jahr.Value) {
     [void]$auftraege.Add(@{ ort = "skript/$($b.id)"; soll = $b.anzahl })
-    if (-not $b.titel -or (-not $b.seiten -and $b.id -notmatch "^k\d$")) { [void]$fehler.Add("skript/$($b.id): Titel oder Seiten fehlen") }
+    if (-not $b.titel -or (-not $b.seiten -and $b.id -notmatch "^b[ags]\d$")) { [void]$fehler.Add("skript/$($b.id): Titel oder Seiten fehlen") }
     foreach ($s in $b.seiten) { if (-not (Test-Path (Join-Path $ordner "..\skript\$s.jpg"))) { [void]$fehler.Add("skript/$($b.id): Bild $s fehlt") } }
   }
 }
