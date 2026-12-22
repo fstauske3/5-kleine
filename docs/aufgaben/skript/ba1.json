@@ -7,7 +7,7 @@
     { "typ": "paare", "frage": "Welche Terme sind gleich?", "paare": [["$(a+b)^2$","$a^2+2ab+b^2$"],["$(a-b)^2$","$a^2-2ab+b^2$"],["$(a+b)(a-b)$","$a^2-b^2$"],["$a(a+b)$","$a^2+ab$"]], "erklaerung": "Die ersten drei sind die binomischen Formeln. Beim letzten Term wird nur ausmultipliziert." },
     { "typ": "reihenfolge", "frage": "Eine Gleichung wird gelöst. Bringe die Zeilen in die richtige Reihenfolge.", "schritte": ["$4x-3=2x+7$","$2x-3=7$","$2x=10$","$x=5$"], "erklaerung": "Erst $2x$ abziehen, dann 3 addieren, dann durch 2 teilen." },
     { "typ": "zahl", "frage": "Setze $x=-2$ in den Term $x^2-3x$ ein. Was kommt heraus?", "antwort": 10, "erklaerung": "$(-2)^2-3 \\cdot (-2)$ $=4+6=10$. Negative Zahlen setzt du immer mit Klammer ein." },
-    { "typ": "regler", "frage": "Löse $2x+1=7$ am Graphen: Verschiebe $P$, bis er auf der Höhe 7 liegt.", "plot": {"graphen":[{"term":"2x+1"},{"gestrichelt":true,"term":"7"}],"marken":[["a","2a+1","P"]],"x":[-1,5],"y":[-1,9]}, "regler": [{"bis":4,"name":"a","schritt":0.5,"start":1,"von":0,"ziel":3}], "erklaerung": "Bei $x=3$ ist $2 \\cdot 3+1=7$. Das ist die Lösung der Gleichung." },
+    { "typ": "wahl", "frage": "Welche Gleichung wird hier am Graphen von $f(x)=2x+1$ gelöst?", "plot": {"graphen":[{"term":"2x+1"},{"gestrichelt":true,"term":"7"}],"marken":[[3,7,"P"]],"x":[-1,5],"y":[-1,9]}, "optionen": ["$2x+1=7$","$2x+1=3$","$2 \\cdot 7+1=x$","$2x+7=1$"], "richtig": 0, "erklaerung": "Gesucht ist die Stelle, an der $f(x)$ den Wert 7 hat. Das ist bei $x=3$, denn $2 \\cdot 3+1=7$." },
     { "typ": "wahl", "frage": "Klammere aus: $6x+9$", "optionen": ["$3(2x+3)$","$3(2x+9)$","$6(x+3)$","$9(x+1)$"], "richtig": 0, "erklaerung": "6 und 9 sind beide durch 3 teilbar. Probe: $3 \\cdot 2x+3 \\cdot 3=6x+9$." }
   ]
 }

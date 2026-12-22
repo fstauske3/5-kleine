@@ -7,7 +7,7 @@
     { "typ": "paare", "frage": "Was kommt heraus?", "paare": [["$-3-4$","$-7$"],["$-3+4$","$1$"],["$-3 \\cdot 4$","$-12$"],["$3-(-4)$","$7$"]], "erklaerung": "Achte darauf, ob addiert, subtrahiert oder multipliziert wird." },
     { "typ": "zahl", "frage": "Berechne $2-3 \\cdot (-4)$.", "antwort": 14, "erklaerung": "Punkt vor Strich: $3 \\cdot (-4)=-12$. Dann $2-(-12)=14$." },
     { "typ": "zahl", "frage": "Berechne $-20:4$.", "antwort": -5, "erklaerung": "Verschiedene Vorzeichen ergeben ein negatives Ergebnis." },
-    { "typ": "regler", "frage": "Es sind $-4$ °C. Dann wird es 7 Grad wärmer. Stelle die neue Temperatur ein.", "regler": [{"bis":10,"einheit":"°C","name":"T","schritt":1,"start":0,"von":-10,"ziel":3}], "erklaerung": "$-4+7=3$. Es sind also 3 °C." },
+    { "typ": "zahl", "frage": "Nachts sind es $-4$ °C, mittags 3 °C. Um wie viel Grad ist es wärmer geworden?", "antwort": 7, "erklaerung": "$3-(-4)=3+4=7$. Von $-4$ bis 0 sind es 4 Grad, dann noch 3." },
     { "typ": "wahl", "frage": "Wie groß ist der Betrag $|-9|$?", "optionen": ["$9$","$-9$","$0$","$18$"], "richtig": 0, "erklaerung": "Der Betrag ist der Abstand zur 0. Er ist nie negativ." }
   ]
 }

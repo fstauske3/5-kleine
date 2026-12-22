@@ -6,7 +6,7 @@
     { "typ": "paare", "frage": "Welcher Graph gehört zu welcher Funktion?", "paare": [["$f(x)=2x+1$","Gerade"],["$f(x)=x^2-1$","Parabel"],["$f(x)=3 \\cdot 2^x$","Exponentialkurve"],["$f(x)=\\sin(x)$","Sinuskurve"]], "erklaerung": "Linear, quadratisch, exponentiell und periodisch: Das sind die vier wichtigsten Funktionstypen aus der Mittelstufe." },
     { "typ": "wahl", "frage": "Welche Zahlen wachsen exponentiell?", "optionen": ["2, 6, 18, 54","2, 4, 6, 8","1, 4, 9, 16","5, 10, 15, 20"], "richtig": 0, "erklaerung": "Bei exponentiellem Wachstum wird immer mit derselben Zahl multipliziert, hier mit 3." },
     { "typ": "zahl", "frage": "50 Bakterien verdoppeln sich jede Stunde. Wie viele sind es nach 3 Stunden?", "antwort": 400, "erklaerung": "$50 \\cdot 2^3$ $=50 \\cdot 8=400$." },
-    { "typ": "regler", "frage": "Stelle $a$ so ein, dass der Graph von $y=a \\cdot 2^x$ durch $P$ geht.", "plot": {"graphen":[{"term":"a*2^x"}],"marken":[[1,3,"P"]],"x":[-2,3],"y":[-1,8]}, "regler": [{"bis":3,"name":"a","schritt":0.5,"start":1,"von":0.5,"ziel":1.5}], "erklaerung": "$P(1|3)$ einsetzen: $3=a \\cdot 2^1$. Also $a=1,5$." },
+    { "typ": "wahl", "frage": "Für welche $b$ fällt der Graph von $y=b^x$?", "plot": {"graphen":[{"term":"b^x"}],"x":[-3,3],"y":[-1,7]}, "optionen": ["$0<b<1$","$b>1$","$b=1$","für kein $b$"], "richtig": 0, "regler": [{"bis":3,"name":"b","schritt":0.25,"start":2,"von":0.25}], "erklaerung": "Bei jedem Schritt nach rechts wird mit $b$ multipliziert. Ist $b$ kleiner als 1, werden die Werte immer kleiner." },
     { "typ": "zahl", "frage": "Etwas wächst jährlich um 5 %. Wie groß ist der Wachstumsfaktor?", "antwort": 1.05, "erklaerung": "100 % und 5 % sind zusammen 105 %, also $1,05$." }
   ]
 }

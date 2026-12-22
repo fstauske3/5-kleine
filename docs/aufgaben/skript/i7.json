@@ -1,7 +1,7 @@
 {
   "aufgaben": [
     { "typ": "wahl", "frage": "Der Graph von $f$ rotiert zwischen $x_1$ und $x_2$ um die $x$-Achse. Wie groß ist das Volumen?", "optionen": ["$\\pi \\cdot \\int_{x_1}^{x_2} (f(x))^2 \\,dx$","$\\pi \\cdot \\int_{x_1}^{x_2} f(x) \\,dx$","$\\int_{x_1}^{x_2} (f(x))^2 \\,dx$","$(\\pi \\cdot \\int_{x_1}^{x_2} f(x) \\,dx)^2$"], "richtig": 0, "erklaerung": "Die Formel steht in der Formelsammlung." },
-    { "typ": "wahl", "frage": "Aus welchen Körpern setzt man den Rotationskörper gedanklich zusammen?", "optionen": ["Aus vielen flachen Zylindern","Aus vielen kleinen Würfeln","Aus vielen Kugeln","Aus vielen Pyramiden"], "richtig": 0, "erklaerung": "Jede Scheibe ist ein Zylinder mit Radius $f(x)$ und Höhe $Δx$." },
+    { "typ": "zahl", "frage": "Der Graph von $f(x)=x^2$ rotiert um die $x$-Achse. Welchen Radius hat die Scheibe an der Stelle $x=2$?", "antwort": 4, "erklaerung": "Der Radius ist der Abstand des Graphen von der $x$-Achse, also $f(2)=2^2=4$." },
     { "typ": "paare", "frage": "Was entspricht in $V=\\pi \\cdot r^2 \\cdot h$ was?", "paare": [["$r$","$f(x)$"],["$h$","$Δx$"],["$\\pi \\cdot r^2$","Querschnittsfläche"]], "erklaerung": "Der Funktionswert ist der Abstand zur Drehachse, also der Radius." },
     { "typ": "zahl", "frage": "$f(x)=3$ rotiert zwischen 0 und 4 um die $x$-Achse. Das Volumen ist $V=k \\cdot \\pi$. Gib $k$ an.", "antwort": 36, "erklaerung": "Das ist ein Zylinder mit Radius 3 und Höhe 4: $\\pi \\cdot 9 \\cdot 4=36\\pi$." },
     { "typ": "zahl", "frage": "$f(x)=\\sqrt{x}$ rotiert zwischen 0 und 6 um die $x$-Achse. Das Volumen ist $V=k \\cdot \\pi$. Gib $k$ an.", "antwort": 18, "erklaerung": "$(\\sqrt{x})^2=x$ und $\\int_0^6 x \\,dx=18$." },

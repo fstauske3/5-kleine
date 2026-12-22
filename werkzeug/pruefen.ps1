@@ -58,18 +58,11 @@ foreach ($auftrag in $auftraege) {
           elseif ($a.plot.saeulen) { if ($a.ziel[0] -lt [int]$a.plot.ab -or $a.ziel[0] -ge [int]$a.plot.ab + @($a.plot.saeulen).Count) { [void]$fehler.Add("${hier}: Säule nicht im Histogramm") } }
           elseif ($a.ziel[0] -le $a.plot.x[0] -or $a.ziel[0] -ge $a.plot.x[1] -or ($null -ne $a.ziel[1] -and ($a.ziel[1] -le $a.plot.y[0] -or $a.ziel[1] -ge $a.plot.y[1]))) { [void]$fehler.Add("${hier}: Ziel außerhalb des Graphen") }
         }
-        'regler' {
-          if (@($a.regler).Count -lt 1) { [void]$fehler.Add("${hier}: keine Regler") }
-          foreach ($r in $a.regler) {
-            if (-not $r.name -or $r.schritt -le 0 -or $r.von -ge $r.bis) { [void]$fehler.Add("${hier}: Regler '$($r.name)' ungültig") ; continue }
-            foreach ($w in $r.start, $r.ziel) {
-              $k = ($w - $r.von) / $r.schritt
-              if ($w -lt $r.von -or $w -gt $r.bis -or [math]::Abs($k - [math]::Round($k)) -gt 1e-6) { [void]$fehler.Add("${hier}: Regler '$($r.name)': $w liegt nicht auf der Skala") }
-            }
-            if ($r.start -eq $r.ziel) { [void]$fehler.Add("${hier}: Regler '$($r.name)' steht schon am Ziel") }
-          }
-        }
         default { [void]$fehler.Add("${hier}: unbekannter Typ '$($a.typ)'") }
+      }
+      # Regler sind nur eine Hilfe bei Auswahlaufgaben mit Graph
+      foreach ($r in @($a.regler | Where-Object { $_ })) {
+        if ($a.typ -ne 'wahl' -or -not $a.plot -or -not $r.name -or $r.schritt -le 0 -or $r.start -lt $r.von -or $r.start -gt $r.bis) { [void]$fehler.Add("${hier}: Regler '$($r.name)' ungültig") }
       }
       foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ })) {
         if (-not $t) { continue }

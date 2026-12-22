@@ -1,6 +1,6 @@
 {
   "aufgaben": [
-    { "typ": "wahl", "frage": "Was ist eine Integralfunktion?", "optionen": ["Ein Integral mit variabler Grenze","Ein Integral ohne Grenzen","Die Ableitung eines Integrals","Ein Integral mit dem Wert 0"], "richtig": 0, "erklaerung": "Zum Beispiel $\\int_0^x f(t) \\,dt$. Für jedes $x$ kommt ein anderer Wert heraus." },
+    { "typ": "wahl", "frage": "Die Zuflussrate $f(t)$ ist positiv. Was macht $\\int_0^x f(t) \\,dt$, wenn $x$ wächst?", "optionen": ["Es wächst mit.","Es bleibt gleich.","Es wird kleiner.","Es ist immer 0."], "richtig": 0, "erklaerung": "Mit jeder weiteren Minute kommt Fläche dazu. Ein Integral mit variabler Grenze heißt Integralfunktion." },
     { "typ": "wahl", "frage": "$f(t)$ ist die Zuflussrate in m³ pro Minute. Welche Gleichung beantwortet die Frage: Wann sind 100 m³ zugeflossen?", "optionen": ["$\\int_0^x f(t) \\,dt=100$","$f(x)=100$","$\\int_0^{100} f(t) \\,dt=x$","$f'(x)=100$"], "richtig": 0, "erklaerung": "Gesucht ist der Zeitpunkt, also die obere Grenze. Der Zufluss ist das Integral." },
     { "typ": "zahl", "frage": "Bestimme $b>0$ so, dass $\\int_0^b 2x \\,dx=16$ gilt.", "antwort": 4, "erklaerung": "$b^2=16$, also $b=4$." },
     { "typ": "zahl", "frage": "Bestimme $b$ so, dass $\\int_0^b 3x^2 \\,dx=27$ gilt.", "antwort": 3, "erklaerung": "$b^3=27$, also $b=3$." },

@@ -1,7 +1,7 @@
 {
   "aufgaben": [
     { "typ": "zahl", "skript": "i2", "frage": "Berechne $\\int_{-1}^2 (3x^2-2) \\,dx$.", "antwort": 3,
-      "erklaerung": "$[x^3-2x]_{-1}^2=(8-4)-(-1+2)=4-1=3$. Setze die negative Grenze am besten in Klammern ein." },
+      "erklaerung": "$[x^3-2x]_{-1}^2$ $=(8-4)-(-1+2)$ $=4-1=3$. Setze die negative Grenze am besten in Klammern ein." },
     { "typ": "wahl", "skript": "i2", "frage": "In dieser Rechnung steckt ein Fehler: $\\int_1^3 2x \\,dx=[x^2]_1^3$ $=1-9=-8$. Welcher?",
       "optionen": ["Es muss obere Grenze minus untere Grenze heißen", "Die Stammfunktion muss $2x^2$ heißen", "Man muss die Grenzen in $2x$ einsetzen", "Die beiden Werte müssen addiert werden"], "richtig": 0,
       "erklaerung": "Richtig ist $3^2-1^2=9-1=8$. Der Graph von $2x$ liegt hier über der x-Achse, das Integral muss also positiv sein." },

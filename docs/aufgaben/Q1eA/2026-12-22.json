@@ -12,6 +12,6 @@
       "erklaerung": "$[-\\frac{9}{x^2}]_3^b=-\\frac{9}{b^2}+1$. Für $b \\to \\infty$ bleibt 1." },
     { "typ": "wahl", "skript": "i7", "frage": "$f(x)=\\sqrt{x+1}$ rotiert zwischen 0 und 3 um die x-Achse. Wie groß ist das Volumen?",
       "optionen": ["$7,5\\pi$", "$4,5\\pi$", "$\\frac{14}{3}\\pi$", "$12\\pi$"], "richtig": 0,
-      "erklaerung": "$V=\\pi \\int_0^3 (x+1) \\,dx=\\pi \\cdot [\\frac{1}{2}x^2+x]_0^3=7,5\\pi$. Beim Quadrieren fällt die Wurzel weg, die $+1$ bleibt." }
+      "erklaerung": "$V=\\pi \\int_0^3 (x+1) \\,dx$ $=\\pi \\cdot [\\frac{1}{2}x^2+x]_0^3=7,5\\pi$. Beim Quadrieren fällt die Wurzel weg, die $+1$ bleibt." }
   ]
 }

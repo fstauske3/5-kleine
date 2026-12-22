@@ -397,17 +397,24 @@ function zahlAus(t) {
   const [a, b] = t.split("/").map(Number);
   return b === undefined ? a : a / b;
 }
-// Formeln setzen: In der Frage stehen breite Formeln und Formeln nach einem Doppelpunkt groß in eigener Zeile.
+// Formeln setzen: In der Frage stehen breite Formeln am Ende und Formeln nach einem Doppelpunkt in eigener Zeile. Mitten im Satz fließen sie mit, solange sie passen.
 // Was dann noch zu breit ist, wird kleiner, bis es passt. Ein Umbruch mitten in einer Formel ist nicht möglich (.f).
 function setze(wo) {
   const breite = e => { const c = getComputedStyle(e); return e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); };
   for (const f of $$(".frage .f", wo)) {
-    const W = breite(f.parentElement), davor = f.previousSibling?.textContent || "";
-    if (f.offsetWidth > W * .5 || (/:\s*$/.test(davor) && !f.nextSibling?.textContent?.trim())) f.classList.add("gross");
+    const W = breite(f.closest(".frage")), davor = f.previousSibling?.textContent || "";
+    const n = (f.closest(".nb") || f).nextSibling, ende = !n || (!n.nextSibling && !n.textContent.trim());
+    const reihe = $$(".f", f.closest(".frage")).filter(x => x.offsetWidth > W * .3).length > 2; // mehrere Gleichungen nacheinander bleiben gleich gesetzt
+    if (f.offsetWidth > W * (ende && !reihe ? .5 : .85) || (/:\s*$/.test(davor) && ende)) f.classList.add("gross");
   }
   for (const f of $$(".f", wo)) {
     const box = f.closest(".karte, .frage, p, div"), W = box ? breite(box) : 0;
     if (W && f.scrollWidth > W + .5) f.style.fontSize = Math.max(.55, W / f.scrollWidth * .98).toFixed(3) + "em";
+  }
+  // Muss auf einer Karte eine Formel kleiner werden, werden es alle Karten der Aufgabe, sonst wirkt eine wichtiger als die andere
+  for (const g of $$(".optionen, .paare, .ablage, .vorrat", wo)) {
+    const alle = $$(".f", g), m = Math.min(1, ...alle.map(f => parseFloat(f.style.fontSize) || 1));
+    if (m < 1) alle.forEach(f => f.style.fontSize = m + "em");
   }
 }
 const alsText = v => String(Math.round(v * 1000) / 1000).replace(".", ",").replace("-", "−");
@@ -424,7 +431,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     const { a, neu, nr } = schlange[0], skript = hilfe || baustein(a.skript);
     let pruefe = null, geprueft = false;
     app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="stand"><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div><span class="zaehler">${neu ? `Aufgabe ${nr} von ${von}` : `Noch einmal: Aufgabe ${nr}`}</span></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
-    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Jetzt klappt es!</p>'}<div class="buehne"><div class="frage${!a.plot && a.frage.replace(/\$[^$]*\$/g, "xxxx").length < 70 ? " kurz" : ""}">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
+    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Jetzt klappt es!</p>'}<div class="buehne"><div class="frage">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });
@@ -469,12 +476,19 @@ function uebung(aufgaben, { tag, set, hilfe }) {
 
     if (a.typ === "wahl" || a.typ === "bild") {
       const bild = a.typ === "bild", liste = bild ? a.bilder : a.optionen;
-      feld.innerHTML = `<div class="${bild ? "bilder" : "optionen"}">${mische(liste.map((o, i) => [o, i])).map(([o, i], k) => `<button class="karte" aria-pressed="false" data-i="${i}"${bild ? ` aria-label="Bild ${k + 1}"` : ""}>${bild ? plot({ ...o, klein: true }) : satz(o)}</button>`).join("")}</div>`;
+      feld.innerHTML = `${a.regler ? `<div class="regler">${a.regler.map((r, k) => `<label><span class="wert" aria-live="polite"></span><input type="range" min="${r.von}" max="${r.bis}" step="${r.schritt}" value="${r.start}" data-k="${k}" aria-label="${esc(r.name)}"></label>`).join("")}</div>` : ""}<div class="${bild ? "bilder" : "optionen"}">${mische(liste.map((o, i) => [o, i])).map(([o, i], k) => `<button class="karte" aria-pressed="false" data-i="${i}"${bild ? ` aria-label="Bild ${k + 1}"` : ""}>${bild ? plot({ ...o, klein: true }) : satz(o)}</button>`).join("")}</div>`;
       const karten = $$(".karte", feld);
+      // Schieberegler sind nur eine Hilfe zum Ausprobieren, bewertet wird allein die Entscheidung
+      if (a.regler) {
+        const werte = Object.fromEntries(a.regler.map(r => [r.name, r.start])), graph = $(".buehne .bild");
+        const zeichne = () => { graph.innerHTML = plot({ ...a.plot, werte }); $$(".wert", feld).forEach((el, k) => { const r = a.regler[k]; el.innerHTML = satz(`$${r.name} = ${zahlTex(werte[r.name])}$`); }); };
+        $$(".regler input", feld).forEach(inp => inp.oninput = () => { werte[a.regler[inp.dataset.k].name] = +inp.value; zeichne(); });
+        zeichne();
+      }
       // Kurze Antworten (Zahlen, Vektoren, kurze Terme) stehen zu zweit nebeneinander, das spart Platz
       if (!bild) {
         const breit = k => { const r = document.createRange(); r.selectNodeContents(k); return r.getBoundingClientRect().width; };
-        if (karten.length % 2 === 0 && karten.every(k => breit(k) <= feld.parentElement.clientWidth / 2 - 50)) $(".optionen", feld).classList.add("zweispaltig");
+        if (karten.length % 2 === 0 && karten.every(k => breit(k) <= feld.parentElement.clientWidth / 2 - 54)) $(".optionen", feld).classList.add("zweispaltig");
       }
       karten.forEach(b => b.onclick = () => {
         karten.forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -510,25 +524,6 @@ function uebung(aufgaben, { tag, set, hilfe }) {
           auswertung(ok, satz(a.loesung || (p.saeulen ? `die Säule bei $k = ${zx}$.` : zy === null ? `$x \\approx ${zahlTex(zx)}$` : `der Punkt $(${zahlTex(zx)} | ${zahlTex(zy)})$`)), () => marke([zx, zy], "var(--gruen-tief)", "soll"));
         });
       };
-    } else if (a.typ === "regler") {
-      // Schieberegler verändern Werte im Graphen (plot mit term und Reglernamen) oder stehen für sich (Schätzen)
-      const werte = Object.fromEntries(a.regler.map(r => [r.name, r.start]));
-      const bild = $(".buehne .bild");
-      feld.innerHTML = `<div class="regler${a.plot ? "" : " allein"}">${a.regler.map((r, k) => `<label><span class="wert" aria-live="polite"></span><input type="range" min="${r.von}" max="${r.bis}" step="${r.schritt}" value="${r.start}" data-k="${k}" aria-label="${esc(r.name)}"></label>`).join("")}</div>`;
-      const zeichne = () => {
-        if (bild) bild.innerHTML = plot({ ...a.plot, werte });
-        $$(".wert", feld).forEach((el, k) => { const r = a.regler[k]; el.innerHTML = satz(`$${r.name} = ${zahlTex(werte[r.name])}$${r.einheit ? " " + r.einheit : ""}`); });
-      };
-      const pruefe = () => {
-        const ok = a.regler.every(r => Math.abs(werte[r.name] - r.ziel) <= (r.toleranz ?? r.schritt / 2) + 1e-9);
-        auswertung(ok, a.regler.map(r => satz(`$${r.name} = ${zahlTex(r.ziel)}$${r.einheit ? " " + r.einheit : ""}`)).join(", "), () => {
-          a.regler.forEach((r, k) => { werte[r.name] = r.ziel; $$("input", feld)[k].value = r.ziel; });
-          zeichne();
-        });
-      };
-      $$("input", feld).forEach(inp => inp.oninput = () => { werte[a.regler[inp.dataset.k].name] = +inp.value; zeichne(); bereit(pruefe); });
-      zeichne();
-      bereit(pruefe);
     } else if (a.typ === "zahl") {
       let t = "";
       feld.innerHTML = `<div class="anzeige" aria-live="polite"><span>&nbsp;</span>${a.einheit ? `<small>${satz(a.einheit)}</small>` : ""}</div>
@@ -621,7 +616,7 @@ app.addEventListener("click", e => {
 
 start();
 // Nur in der lokalen Vorschau: einzelne Aufgaben zum Ansehen öffnen
-if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, wiederholung, sicherungstext, leseSicherung });
+if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, wiederholung, sicherungstext, leseSicherung, setze });
 if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker;
   let neueFassung = false;

@@ -61,7 +61,9 @@ function tex(s) {
     i++;
     if (/[a-zA-Zα-ωΔ]/.test(c)) return `<mi>${c}</mi>`;
     if (c === "'") return mo("′");
-    return mo(c === "-" ? "−" : c, /[()[\]|]/.test(c) ? ' stretchy="false"' : "");
+    // Vorzeichen stehen eng an der Zahl (x = −2), Rechenzeichen mit Abstand (x − 2). Ein | öffnet beim ersten Mal, schließt beim zweiten
+    if (c === "-") { const v = s.slice(0, i - 1).trimEnd(); return mo("−", !v || /[=<>(\[;&{,:]$/.test(v) || /\\(cdot|circ|to|le|ge|ne|approx|pm)$/.test(v) || (v.endsWith("|") && v.split("|").length % 2 === 0) ? ' form="prefix"' : ' form="infix"'); }
+    return mo(c, /[()[\]|]/.test(c) ? ' stretchy="false"' : "");
   }
   function gruppe(ende = "") {
     let aus = "";
@@ -84,9 +86,10 @@ function tex(s) {
 
 // Text mit $Formeln$ zu sicherem HTML
 // Jede Formel steckt samt folgendem Satzzeichen in einer Box, die nie umbricht. Zahl und Einheit bleiben zusammen.
-const satz = t => String(t).split("$").map((x, k) => k % 2 ? tex(x) : esc(x)).join("")
-  .replace(/(<math>(?:(?!<\/math>).)*<\/math>)([.,:;?!)]*)/g, '<span class="f">$1$2</span>')
-  .replace(/(\d) (?=(?:m³|m²|cm³|cm²|km|cm|mm|m|kg|g|l|LE|FE|VE|s|h|min|€|%|Stunden|Minuten|Sekunden|Tage)(?![\wäöüß]))/g, "$1\u00a0");
+const EINHEIT = "(?:m³|m²|cm³|cm²|km|cm|mm|m|kg|g|l|LE|FE|VE|s|h|min|€|%|°C|Stunden|Minuten|Sekunden|Tage)(?![\\wäöüß])";
+const satz = t => String(t).split("$").map((x, k) => k % 2 ? tex(x) : esc(x).replace(/(^|[\s(„])([A-Za-z]-[A-Za-zÄÖÜäöüß]+)/g, '$1<span class="nb">$2</span>')).join("")
+  .replace(new RegExp(`([„(]*)(<math>(?:(?!</math>).)*</math>)([.,:;?!)“]*)(-[A-Za-zÄÖÜäöüß]*[.,:;?!)“]*| ${EINHEIT}[.,:;?!)“]*)?`, "g"), (_, v, m, n, w) => { const f = `<span class="f">${m}${n}</span>`; return v || w ? `<span class="nb">${v}${f}${(w || "").replace(" ", "\u00a0")}</span>` : f; })
+  .replace(new RegExp(`(\\d) (?=${EINHEIT})`, "g"), "$1\u00a0");
 
 // Rechnet einen Term wie "a*(x-2)^2+1" oder "2e^(0.5x)" aus. Erlaubt: + - * / ^, Klammern, Zahlen mit Punkt,
 // einbuchstabige Namen, auch griechisch (x und Reglerwerte; e und pi sind vorbelegt), sqrt exp ln sin cos abs. Malpunkte darf man weglassen.

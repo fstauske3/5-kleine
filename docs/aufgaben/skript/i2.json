@@ -1,6 +1,6 @@
 {
   "aufgaben": [
-    { "typ": "wahl", "frage": "Was entsteht aus der Summe der Rechtecke, wenn es immer mehr und immer schmalere werden?", "optionen": ["Ein Integral","Eine Ableitung","Eine Tangente","Eine Nullstelle"], "richtig": 0, "erklaerung": "Aus der Breite $Δx$ wird $dx$, aus dem Summenzeichen das Integralzeichen." },
+    { "typ": "wahl", "frage": "Du näherst eine Fläche mit Rechtecken an und machst sie immer schmaler. Was passiert?", "optionen": ["Der Fehler wird immer kleiner.","Die Fläche wird immer kleiner.","Die Summe wächst unbegrenzt.","Es ändert sich nichts."], "richtig": 0, "erklaerung": "Schmalere Rechtecke passen sich dem Graphen besser an. Der Grenzwert ihrer Summe ist das Integral." },
     { "typ": "wahl", "frage": "$F$ ist eine Stammfunktion von $f$. Wie berechnest du $\\int_a^b f(x) \\,dx$?", "optionen": ["$F(b)-F(a)$","$F(a)-F(b)$","$f(b)-f(a)$","$F(b)+F(a)$"], "richtig": 0, "erklaerung": "Das ist der Hauptsatz: obere Grenze minus untere Grenze." },
     { "typ": "wahl", "frage": "Was gilt, wenn $F$ eine Stammfunktion von $f$ ist?", "optionen": ["$F'(x)=f(x)$","$f'(x)=F(x)$","$F(x)=f(x)+c$","$F(x)=x \\cdot f(x)$"], "richtig": 0, "erklaerung": "Damit kannst du jede Stammfunktion prüfen: ableiten und vergleichen." },
     { "typ": "paare", "frage": "Finde zu jeder Funktion eine Stammfunktion.", "paare": [["$6x^2$","$2x^3$"],["$6x$","$3x^2$"],["$6$","$6x$"]], "erklaerung": "Exponent um 1 erhöhen, dann durch den neuen Exponenten teilen." },
@@ -11,6 +11,6 @@
     { "typ": "zahl", "frage": "Für eine Stammfunktion gilt $F(1)=7$ und $F(5)=12$. Berechne $\\int_1^5 f(x) \\,dx$.", "antwort": 5, "erklaerung": "$F(5)-F(1)=12-7=5$." },
     { "typ": "zahl", "frage": "Berechne $\\int_0^2 x^3 \\,dx$.", "antwort": 4, "erklaerung": "$F(x)=\\frac{1}{4}x^4$, also $\\frac{1}{4} \\cdot 16=4$." },
     { "typ": "reihenfolge", "frage": "Berechne $\\int_2^4 (6x-1) \\,dx$. Ordne die Schritte.", "schritte": ["Stammfunktion $F(x)=3x^2-x$ bilden","$F(4)=44$ und $F(2)=10$ berechnen","$44-10=34$ rechnen"], "erklaerung": "Setze erst die obere, dann die untere Grenze ein und ziehe ab." },
-    { "typ": "regler", "frage": "Stelle $b$ so ein, dass $\\int_0^b 2x \\,dx=9$ ist.", "plot": {"flaeche":[0,"b"],"graphen":[{"term":"2x"}],"x":[0,5],"y":[0,10]}, "regler": [{"bis":4.5,"name":"b","schritt":0.5,"start":1,"von":0.5,"ziel":3}], "erklaerung": "$\\int_0^b 2x \\,dx=b^2$. Aus $b^2=9$ folgt $b=3$." }
+    { "typ": "wahl", "frage": "Du verdoppelst $b$. Was passiert mit der Fläche $\\int_0^b 2x \\,dx$?", "plot": {"flaeche":[0,"b"],"graphen":[{"term":"2x"}],"x":[0,5],"y":[0,10]}, "optionen": ["Sie wird viermal so groß.","Sie wird doppelt so groß.","Sie wird um 2 größer."], "richtig": 0, "regler": [{"bis":4.5,"name":"b","schritt":0.5,"start":1,"von":0.5}], "erklaerung": "$\\int_0^b 2x \\,dx=b^2$. Aus $b^2$ wird $(2b)^2=4b^2$: Das Dreieck wird doppelt so breit und doppelt so hoch." }
   ]
 }
