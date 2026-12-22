@@ -141,6 +141,7 @@ function wiederholung(tag) {
   const gesehen = new Set(sets.flatMap(s => s.bausteine || [])), frisch = new Set(sets.filter(s => s.datum >= plusTage(tag, -14)).flatMap(s => s.bausteine || []));
   const behandelt = jahre.flatMap(j => bausteineVon(j).filter((b, _, l) => {
     if (j !== eigen) return true;
+    if (verzeichnis.kurse[kurs].behandelt) return verzeichnis.kurse[kurs].behandelt.includes(b.id); // laut Lehrkraft erarbeitet
     const gleich = l.filter(x => x.bereich === b.bereich);
     return gleich.indexOf(b) <= Math.max(-1, ...gleich.map((x, k) => gesehen.has(x.id) ? k : -1));
   }));
