@@ -78,7 +78,9 @@ const sockiBild = s => s.farbe || `sockis/${s.id}.png`;
 const sockiWochen = s => Array.from({ length: s.wochen || 1 }, (_, i) => plusTage(s.woche, 7 * i));
 const sockiEnde = s => plusTage(sockiWochen(s).pop(), 6);
 const sockiTage = mo => stand.tage.filter(t => t >= mo && t <= plusTage(mo, 6)).length;
-const istFrei = s => !!s.frei || sockiWochen(s).some(mo => sockiTage(mo) >= 7);
+// start: Die App beginnt mitten in der Woche ab diesem Montag, dann genügen so viele Tage wie bei "tage" steht, z. B. { "ab": "2027-01-04", "tage": 4 }
+const sockiSoll = (s, mo) => s.start?.ab === mo ? s.start.tage : 7;
+const istFrei = s => !!s.frei || sockiWochen(s).some(mo => sockiTage(mo) >= sockiSoll(s, mo));
 function zieheAn(id) {
   const s = sockis.find(s => s.id === id && istFrei(s));
   anzug = s ? esc(sockiBild(s)) : "";
@@ -87,11 +89,11 @@ const langesDatum = d => datum(d).toLocaleDateString("de-DE", { day: "numeric", 
 function sockiStatus(s, tag) {
   if (s.frei) return "Für alle da";
   if (istFrei(s)) return "Freigeschaltet";
-  const wochen = sockiWochen(s), mo = wochen.filter(w => w <= tag).pop() || s.woche, n = sockiTage(mo), ende = plusTage(mo, 6), weiter = wochen.find(w => w > tag);
-  if (tag < s.woche) return `${s.woche === plusTage(tag, 1) ? "Ab morgen" : "Ab " + langesDatum(s.woche)}: 7 Tage mitmachen`;
+  const wochen = sockiWochen(s), mo = wochen.filter(w => w <= tag).pop() || s.woche, n = sockiTage(mo), ende = plusTage(mo, 6), weiter = wochen.find(w => w > tag), soll = sockiSoll(s, mo);
+  if (tag < s.woche) return `${s.woche === plusTage(tag, 1) ? "Ab morgen" : "Ab " + langesDatum(s.woche)}: ${soll} Tage mitmachen`;
   if (tag > ende) return "Woche bis " + langesDatum(ende);
   const rest = tagNummer(ende) - tagNummer(tag) + (stand.tage.includes(tag) ? 0 : 1);
-  return n + rest < 7 ? `${n} von 7 Tagen. ${weiter ? `Neue Chance ab ${langesDatum(weiter)}.` : "Diese Woche reicht es leider nicht mehr."}` : `${n} von 7 Tagen geschafft`;
+  return n + rest < soll ? `${n} von ${soll} Tagen. ${weiter ? `Neue Chance ab ${langesDatum(weiter)}.` : "Diese Woche reicht es leider nicht mehr."}` : `${n} von ${soll} Tagen geschafft`;
 }
 function belohnung(tag) {
   const bald = sockis.filter(s => s.woche && sockiEnde(s) >= tag).sort((a, b) => a.woche.localeCompare(b.woche))[0];
@@ -107,7 +109,7 @@ function regal() {
 function zeigeGewinn(s) {
   klang("socki");
   app.innerHTML = `<div class="ende"><h1><span class="marker">Neuer Socki!</span></h1>${figur("jubel", esc(sockiBild(s)))}
-  <div class="zettel"><h2>${esc(s.name)}</h2><p>Du warst die ganze Woche jeden Tag dabei. Dieser Socki gehört jetzt dir.</p></div><button class="knopf">Anziehen</button><button class="knopf still">Später</button></div>`;
+  <div class="zettel"><h2>${esc(s.name)}</h2><p>${sockiWochen(s).some(mo => sockiTage(mo) >= 7) ? "Du warst die ganze Woche jeden Tag dabei." : "Du warst in der Startwoche fleißig dabei."} Dieser Socki gehört jetzt dir.</p></div><button class="knopf">Anziehen</button><button class="knopf still">Später</button></div>`;
   const [ja, nein] = $$("button");
   ja.onclick = () => { stand.socki = s.id; sichere(); zieheAn(s.id); zeigeStart(); };
   nein.onclick = () => zeigeStart();
@@ -252,7 +254,7 @@ function zeigeProfil() {
     <div class="ergebnis"><div><b>${alle.von ? prozent(alle) : "–"}</b>auf Anhieb</div><div><b>${new Set(stand.tage).size}</b>${new Set(stand.tage).size === 1 ? "Tag" : "Tage"} geübt</div><div><b>${laengsteSerie()}</b>längste Serie</div></div>
     ${tage.length ? `<p class="leise">${alle.richtig} von ${alle.von} Aufgaben auf Anhieb richtig. Deine letzten Tage:</p><ol class="letzte">${tage.slice(-7).map(t => `<li><span class="punkt" ${kreis(stand.taeglich[t])}>${stand.taeglich[t].richtig}</span>${datum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</li>`).join("")}</ol>` : `<p class="leise">Sobald du deine ersten 5 Kleinen gemacht hast, siehst du hier deine Quote.</p>`}</section>
   <section><h2>Deine Lernpfade</h2>${pfade.map((p, i) => `<button class="karte fortschritt" data-i="${i}"><span class="zeile"><b>${jahrVon(p.kurs)}: ${esc(p.b)}</b><span>${p.n} von ${p.von}</span></span><span class="balken"><i style="width:${p.n / p.von * 100}%"></i></span>${p.n ? `<span class="leise">${p.quote} der Aufgaben auf Anhieb richtig</span>` : ""}</button>`).join("")}</section>
-  <section id="sockis"><h2>Dein Socki</h2><p class="leise">Mach eine Woche lang jeden Tag deine 5 Kleinen, von Montag bis Sonntag. Dann gehört dir der Socki dieser Woche.</p><div class="regal"></div></section>
+  <section id="sockis"><h2>Dein Socki</h2><p class="leise">Mach eine Woche lang jeden Tag deine 5 Kleinen, von Montag bis Sonntag. Dann gehört dir der Socki dieser Woche.${sockis.filter(s => s.start && heute() >= s.start.ab && heute() <= plusTage(s.start.ab, 6)).map(s => ` In der Startwoche reichen ${s.start.tage} Tage.`).join("")}</p><div class="regal"></div></section>
   <section class="zettel code"><h2>Dein Login-Code</h2><p class="nummer">${mitStrich(code)}</p><p class="leise">Schreib ihn dir auf. Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.</p></section>
   <section><h2>Fortschritt sichern</h2><p class="leise">Für einen Handywechsel: Schick dir die Sicherung selbst, zum Beispiel als Nachricht oder Notiz. Auf dem neuen Gerät fügst du sie unter „Wiederherstellen“ ein. Die Sicherung entsteht beim Tippen aus deinem aktuellen Stand. Eine früher verschickte Sicherung bleibt auf ihrem alten Stand, schick dir also ab und zu eine neue.</p><p class="leise">${stand.gesichert ? "Zuletzt gesichert am " + langesDatum(stand.gesichert) + "." : "Noch nicht gesichert."}</p><div class="zwei"><button class="knopf" id="sichern">Sicherung teilen</button><button class="knopf hell" id="einfuegen">Wiederherstellen</button></div></section>
   <button class="knopf hell" id="abmelden">Abmelden</button></main>${leisteUnten()}`;

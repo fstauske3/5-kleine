@@ -1,6 +1,6 @@
 [
   { "id": "rot", "name": "Roter Socki", "farbe": "#ff6f6f", "frei": true },
-  { "id": "baustelle", "name": "Baustellen-Socki", "woche": "2026-12-21", "wochen": 3 },
+  { "id": "baustelle", "name": "Baustellen-Socki", "woche": "2026-12-21", "wochen": 3, "start": { "ab": "2027-01-04", "tage": 4 } },
   { "id": "jahr2027", "name": "2027-Socki", "woche": "2027-01-11" },
   { "id": "vonvorne", "name": "Von-vorne-Socki", "woche": "2027-01-18" }
 ]
