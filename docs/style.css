@@ -185,6 +185,12 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .heft li { position: relative; } .heft li:nth-child(3n + 1 of .zeile) { transform: rotate(-.5deg); } .heft li:nth-child(3n of .zeile) { transform: rotate(.4deg); }
 .heft li.dran::before { content: ""; position: absolute; left: -11px; top: .15em; bottom: .15em; width: 5px; border-radius: 3px; background: var(--gelb); }
 .heft .wort { display: inline-block; } .heft li { text-wrap: pretty; }
+/* Gleichungsumformung wie im Heft: Pfeil, linke Seite, rechte Seite ab dem Gleichheitszeichen, roter Strich mit dem Rechenbefehl */
+.heft .gleichung { display: grid; grid-template-columns: 30px var(--links) minmax(var(--rechts), auto) minmax(var(--strich), 1fr); align-items: baseline; column-gap: 6px; transform: none; }
+.heft .gleichung.probe { position: absolute; visibility: hidden; display: flex; white-space: nowrap; }
+.links { text-align: right; white-space: nowrap; } .gleichung:not(:has(.strich)) .rechts { grid-column: 3 / -1; }
+.pfeil { display: inline-block; } .pfeil svg { display: block; width: 28px; height: 17px; } .marke { white-space: nowrap; }
+.strich { position: relative; white-space: nowrap; color: #d3222a; padding-left: 14px; } .wurzel svg { width: 1.1em; height: .95em; vertical-align: -.12em; } .wurzel sup { font-size: .6em; margin-right: -.3em; } .strich i { font-style: normal; font-size: 1.35em; line-height: 1; }
 .weiterlesen { grid-template-columns: auto 1fr; } .weiterlesen .knopf { white-space: nowrap; padding-inline: 12px; font-size: 20px; }
 .zeile :is(mi, mn, mtext, mo) { font-family: "Patrick Hand", math; text-transform: none; }
 .aufgabe:has(.heft) .buehne { flex: none; } .aufgabe:has(.heft) .frage { font-size: 20px; line-height: 1.35; color: var(--leise); }
@@ -194,6 +200,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .blase { position: relative; flex: 1; align-self: center; min-height: 58px; display: flex; align-items: center; padding: 8px 14px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); font-size: 18px; line-height: 1.3; }
 .blase::before { content: ""; position: absolute; left: -9px; bottom: 16px; width: 14px; height: 14px; border: solid var(--ink); border-width: 0 0 2px 2px; background: var(--papier); transform: rotate(45deg); }
 
+@media (max-width: 350px) { .aufgabe .heft { font-size: 17.5px; } .heft .gleichung { column-gap: 3px; } .strich { padding-left: 8px; } }
 @media (max-height: 740px) {
   .heft { font-size: 21px; gap: 8px; } .aufgabe:has(.heft) .frage { font-size: 18px; } .aufgabe:has(.heft) .bild .plot { max-width: 215px; }
   .aufgabe { gap: 10px; padding: 4px 20px 12px; } .aufgabe:has(.tasten) .plot { max-width: 205px; } .frage { font-size: 21px; line-height: 1.3; }

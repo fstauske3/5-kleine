@@ -70,6 +70,12 @@ foreach ($auftrag in $auftraege) {
         if (-not $w.Count -or -not @($w | Where-Object { $_[1] }).Count) { [void]$fehler.Add("${hier}: Lösungsweg fehlt") }
         elseif ($a.typ -eq 'reihenfolge' -and $w.Count -gt 1 -and $w.Count -ne @($a.schritte).Count) { [void]$fehler.Add("${hier}: Lösungsweg passt nicht zu den Schritten") }
       }
+      # Umformung: "<Rechenbefehl> $Gleichung$", davor muss eine Gleichung stehen
+      $davor = ''
+      foreach ($s in @($a.weg | Where-Object { $_ })) {
+        if ($s[0] -match '^<' -and ($s[0] -notmatch '^<[^>]*> \$[^$]*=' -or $davor -notmatch '=')) { [void]$fehler.Add("${hier}: Umformung '$($s[0])' passt nicht") }
+        $davor = $s[0]
+      }
       foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ }) + @($a.weg | ForEach-Object { $_ })) {
         if (-not $t) { continue }
         if (([regex]::Matches($t, '\$').Count % 2) -ne 0) { [void]$fehler.Add("${hier}: ungerade Zahl von Dollarzeichen") }

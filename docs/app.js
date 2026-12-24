@@ -503,6 +503,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         if (a.optionen && ende.at(-1) === a.optionen[a.richtig]) ende.pop();
         ende.push(null);
       }
+      gleichungen(liste);
       heft.className = "heft";
       if (a.typ !== "bild") feld.hidden = true;
       $(".buehne").after(heft);
@@ -511,6 +512,8 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       socki.className = "kommentar";
       socki.innerHTML = `${figur("")}<p class="blase" role="status"><span></span></p>`;
       heft.append(socki);
+      const maße = spalten(heft, liste);
+      let offen = null; // Umformungsstrich, der erst mit der nächsten Zeile geschrieben wird
       const blase = $(".blase span", socki), ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let nachrollen = 0, gleiten = [];
       // Zeile und Erklärung ganz ins Bild holen
@@ -535,13 +538,21 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       };
       let k = 0, laeuft = null;
       const schritt = still => {
-        const s = liste[k++], neu = s.zeilen.map(z => {
+        const s = liste[k++], stifte = [], neu = s.zeilen.map(z => {
           const li = document.createElement("li");
           li.className = "zeile";
-          li.innerHTML = z === null ? `<span class="marker">Lösung:</span> ${loesung}` : satz(z);
+          if (z?.links) {
+            li.classList.add("gleichung");
+            for (const x in maße[z.block]) li.style.setProperty("--" + x, maße[z.block][x] + "px");
+          }
+          li.innerHTML = z?.links ? gleichung(z) : z === null ? `<span class="marker">Lösung:</span> ${loesung}` : satz(z);
           $$("mi", li).forEach(m => m.setAttribute("mathvariant", "normal")); // aufrecht, sonst fehlt die Handschrift
           heft.append(li);
           setze(li);
+          if (offen) { offen.style.visibility = ""; stifte.push(offen); }
+          stifte.push(li);
+          offen = $(".strich", li);
+          if (offen) offen.style.visibility = "hidden";
           // Antippen holt die Erklärung zu dieser Zeile zurück
           if (!einzeln) li.onclick = () => { sage(s.sagt, neu); $$(".zeile", heft).forEach(x => x.classList.toggle("dran", neu.includes(x))); };
           return li;
@@ -556,7 +567,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         }
         if (still) return;
         sage(s.sagt, neu);
-        laeuft = schreibeAlle(neu);
+        laeuft = schreibeAlle(stifte);
       };
       naechster.onclick = () => { laeuft?.sofort(); schritt(); };
       alles.onclick = () => {

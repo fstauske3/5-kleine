@@ -17,6 +17,42 @@ function loesungsschritte(a) {
   return schritte;
 }
 
+// Gleichungsumformungen: "<-5> $3x=15$" heißt, dass die Zeile durch -5 auf beiden Seiten aus der Zeile davor entsteht, "<>" steht für Umformen ohne Rechenbefehl.
+// Macht aus diesen Zeilen { marke, links, rechts, strich, block }. Der Rechenbefehl gehört wie im Heft hinter die Zeile davor.
+function gleichungen(schritte) {
+  const alle = schritte.flatMap(s => s.zeilen), befehl = z => /^<(.*?)> /.exec(z || "")?.[1];
+  let i = 0, block = 0;
+  for (const s of schritte) s.zeilen = s.zeilen.map(z => {
+    const davor = befehl(z), danach = befehl(alle[++i]);
+    if (davor === undefined && danach === undefined) return z;
+    if (davor === undefined) block++;
+    const t = davor === undefined ? z : z.slice(davor.length + 3), m = /^([IV]+: )?\$([^$=>≈]*?)((?:=|>|\\approx).*)$/.exec(t);
+    return { marke: davor === undefined ? m[1]?.trim() || "" : null, links: `$${m[2].trim()}$`, rechts: "$" + m[3].replace(/ (oder|und) \$/g, " $1\u00a0$$"), strich: danach || "", block };
+  });
+}
+const PFEIL = '<span class="pfeil" role="img" aria-label="äquivalent"><svg viewBox="0 0 34 20" aria-hidden="true"><path d="M11 2 Q5 7 1.500 10 Q6 13 11 18.500 M23 1.500 Q29 7 32.500 10 Q28 14 22.500 18 M6 7.500 Q17 6.500 28 7 M6.500 13 Q17 13.500 27.500 12.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+// Rechenbefehl hinter dem Strich. Eine Wurzel ohne Inhalt wird gezeichnet, im Formelsatz fiele sie in sich zusammen
+const rechenbefehl = b => {
+  const w = /^\\sqrt(?:\[(\d)\])?\{\}$/.exec(b);
+  return w ? `<span class="f wurzel" role="img" aria-label="${w[1] ? w[1] + ". " : ""}Wurzel">${w[1] ? `<sup>${w[1]}</sup>` : ""}<svg viewBox="0 0 26 22" aria-hidden="true"><path d="M1.500 13 L5 11 L9.500 20 L14 2.500 Q19 1.500 24.500 2.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : satz(`$${b}$`);
+};
+const gleichung = g => `<span class="marke">${g.marke === null ? PFEIL : esc(g.marke)}</span><span class="links">${satz(g.links)}</span><span class="rechts">${satz(g.rechts)}</span>${g.strich ? `<span class="strich"><i>|</i> ${rechenbefehl(g.strich)}</span>` : ""}`;
+// Gleichheitszeichen und Umformungsstriche eines Blocks stehen untereinander. Misst alle Zeilen vorab, damit später nichts verrutscht.
+function spalten(heft, schritte) {
+  const probe = document.createElement("li"), maße = {};
+  probe.className = "zeile gleichung probe";
+  heft.append(probe);
+  for (const g of schritte.flatMap(s => s.zeilen)) if (g?.links) {
+    probe.innerHTML = gleichung(g);
+    probe.querySelectorAll("mi").forEach(m => m.setAttribute("mathvariant", "normal"));
+    const b = k => Math.ceil(probe.querySelector(k)?.getBoundingClientRect().width || 0), m = maße[g.block] ??= { links: 0, rechts: 0, strich: 0 };
+    m.links = Math.max(m.links, b(".links")); m.strich = Math.max(m.strich, b(".strich"));
+    if (g.strich) m.rechts = Math.max(m.rechts, b(".rechts"));
+  }
+  probe.remove();
+  return maße;
+}
+
 // Schreibt mehrere Zeilen nacheinander. sofort() zeigt den Rest ohne Schreiben
 function schreibeAlle(zeilen) {
   let lauf = null, abbruch = false;
@@ -36,7 +72,7 @@ function schreibe(zeile) {
           const w = document.createElement("span"); w.className = "wort"; w.textContent = t; woerter.push(w); return w;
         });
         n.replaceWith(...teile);
-      } else if (n.nodeType === 1) { if (n.matches(".f, .marker")) woerter.push(n); else zerlege(n); }
+      } else if (n.nodeType === 1) { if (n.matches(".strich")) continue; if (n.matches(".f, .marker, .pfeil")) woerter.push(n); else zerlege(n); }
     }
   };
   zerlege(zeile);
