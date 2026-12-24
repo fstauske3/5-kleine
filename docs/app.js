@@ -36,9 +36,13 @@ function serie() {
 const mische = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 async function hole(pfad) {
-  const r = await fetch("aufgaben/" + pfad, { cache: "no-cache" });
-  if (!r.ok) throw new Error(pfad + ": " + r.status);
-  return r.json();
+  // Nach 10 Sekunden aufgeben, sonst wartet die App ohne Ende
+  const stopp = new AbortController(), uhr = setTimeout(() => stopp.abort(), 10000);
+  try {
+    const r = await fetch("aufgaben/" + pfad, { cache: "no-cache", signal: stopp.signal });
+    if (!r.ok) throw new Error(pfad + ": " + r.status);
+    return await r.json();
+  } finally { clearTimeout(uhr); }
 }
 
 const flamme = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-3 1-6 3-10z" fill="#ffa23d" stroke="#111" stroke-width="1.4"/><path d="M12 12c2 2 4 3 4 6a4 4 0 0 1-8 0c0-3 3-3 4-6z" fill="#ffe08a"/></svg>`;

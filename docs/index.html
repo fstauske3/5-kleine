@@ -13,7 +13,28 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app"><noscript>Bitte aktiviere JavaScript, damit die App läuft.</noscript></div>
+<div id="app"><noscript>Bitte aktiviere JavaScript, damit die App läuft.</noscript><div class="ende" id="laedt"><h2>5-Kleine lädt …</h2></div></div>
+<script>
+// Nie eine weiße Seite: Startet die App nicht, erscheint eine Meldung. Der Fortschritt bleibt beim Neuladen erhalten.
+(function () {
+  var fehler = "";
+  function hilfe() {
+    var app = document.getElementById("app");
+    if (app.children.length && !document.getElementById("laedt")) return;
+    app.innerHTML = '<div class="ende"><h2>Die App startet gerade nicht.</h2><p>Prüfe deine Internetverbindung und lade sie neu. Dein Fortschritt bleibt erhalten.</p><p class="klein"></p><button class="knopf">Neu laden</button></div>';
+    app.querySelector(".klein").textContent = fehler;
+    app.querySelector("button").onclick = function () {
+      var los = function () { location.reload(); };
+      setTimeout(los, 2500);
+      if (!navigator.onLine || !window.caches) return los();
+      caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf("5-kleine-") === 0; }).map(function (n) { return caches.delete(n); })); }).then(los, los);
+    };
+  }
+  addEventListener("error", function (e) { if (e.message) { fehler = "Fehler: " + e.message; setTimeout(hilfe, 300); } });
+  addEventListener("unhandledrejection", function (e) { fehler = "Fehler: " + (e.reason && e.reason.message || e.reason); setTimeout(hilfe, 300); });
+  setTimeout(hilfe, 12000);
+})();
+</script>
 <script src="mathe.js"></script>
 <script src="figur.js"></script>
 <script src="ton.js"></script>
