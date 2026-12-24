@@ -183,6 +183,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 /* Lösung Schritt für Schritt: alles in der Handschrift der App, auch die Formeln */
 .heft { list-style: none; margin: 0; padding: 2px 0 10px; display: grid; gap: 12px; font-size: 24px; line-height: 1.4; }
 .heft li { position: relative; } .heft li:nth-child(3n + 1) { transform: rotate(-.5deg); } .heft li:nth-child(3n) { transform: rotate(.4deg); }
+.heft li.dran::before { content: ""; position: absolute; left: -11px; top: .15em; bottom: .15em; width: 5px; border-radius: 3px; background: var(--gelb); }
 .heft .wort { display: inline-block; } .heft li { text-wrap: pretty; }
 .weiterlesen { grid-template-columns: auto 1fr; } .weiterlesen .knopf { white-space: nowrap; padding-inline: 12px; font-size: 20px; }
 .heft :is(mi, mn, mtext, mo) { font-family: "Patrick Hand", math; text-transform: none; }

@@ -1,17 +1,9 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "skript": "i2", "frage": "Berechne $\\int_1^5 3 \\,dx$.", "antwort": 12,
-      "erklaerung": "Unter dem Graphen liegt ein Rechteck mit Breite 4 und Höhe 3." },
-    { "typ": "wahl", "skript": "i2", "frage": "Welche Funktion ist eine Stammfunktion von $f(x)=x^3$?",
-      "optionen": ["$F(x)=\\frac{1}{4}x^4$", "$F(x)=3x^2$", "$F(x)=x^4$", "$F(x)=\\frac{1}{3}x^4$"], "richtig": 0,
-      "erklaerung": "Exponent um 1 erhöhen und durch den neuen Exponenten teilen. $3x^2$ ist die Ableitung, nicht die Stammfunktion." },
-    { "typ": "zahl", "skript": "i4", "frage": "Bestimme $\\int_0^4 (4-x) \\,dx$ mithilfe der Zeichnung.", "plot": { "x": [0, 5], "y": [-1, 5], "graphen": [ { "poly": [4, -1] } ], "flaeche": [0, 4] }, "antwort": 8,
-      "erklaerung": "Die Fläche ist ein Dreieck: $\\frac{1}{2} \\cdot 4 \\cdot 4=8$." },
-    { "typ": "reihenfolge", "skript": "i2", "frage": "Berechne $\\int_1^3 (2x+1) \\,dx$. Bringe die Schritte in die richtige Reihenfolge.",
-      "schritte": ["$[x^2+x]_1^3$", "$(3^2+3)-(1^2+1)$", "$12-2$", "$10$"],
-      "erklaerung": "Erst die Stammfunktion, dann obere Grenze minus untere Grenze." },
-    { "typ": "wahl", "skript": "i1", "frage": "In einem Eimer sind 5 Liter Wasser. Für die Zuflussrate $r$ in Litern pro Minute gilt $\\int_0^{10} r(t) \\,dt=20$. Wie viel Wasser ist nach 10 Minuten im Eimer?",
-      "optionen": ["25 Liter", "20 Liter", "15 Liter", "100 Liter"], "richtig": 0,
-      "erklaerung": "Das Integral gibt nur an, was dazukommt. Der Anfangsbestand von 5 Litern gehört noch dazu." }
+    { "typ": "zahl", "skript": "i2", "frage": "Berechne $\\int_1^5 3 \\,dx$.", "antwort": 12, "erklaerung": "Unter dem Graphen liegt ein Rechteck mit Breite 4 und Höhe 3.", "weg": [["$F(x)=3x$","Welche Funktion ergibt abgeleitet wieder 3? Diese Stammfunktion zählt die Fläche mit wie ein Wasserzähler."],["$F(5)-F(1)=15-3$","Obere minus untere Grenze."],["$=12$","Im Bild ist es ein Rechteck: von 1 bis 5, also 4 breit, und 3 hoch."]] },
+    { "typ": "wahl", "skript": "i2", "frage": "Welche Funktion ist eine Stammfunktion von $f(x)=x^3$?", "optionen": ["$F(x)=\\frac{1}{4}x^4$","$F(x)=3x^2$","$F(x)=x^4$","$F(x)=\\frac{1}{3}x^4$"], "richtig": 0, "erklaerung": "Exponent um 1 erhöhen und durch den neuen Exponenten teilen. $3x^2$ ist die Ableitung, nicht die Stammfunktion.", "weg": [["$F(x)=\\frac{1}{4}x^{3+1}$","Rückwärts ableiten: Exponent plus 1, dann durch den neuen Exponenten teilen."],["$F'(x)=\\frac{1}{4} \\cdot 4x^3=x^3$","Probe: Abgeleitet kommt wieder $f$ heraus."]] },
+    { "typ": "zahl", "skript": "i4", "frage": "Bestimme $\\int_0^4 (4-x) \\,dx$ mithilfe der Zeichnung.", "plot": {"flaeche":[0,4],"graphen":[{"poly":[4,-1]}],"x":[0,5],"y":[-1,5]}, "antwort": 8, "erklaerung": "Die Fläche ist ein Dreieck: $\\frac{1}{2} \\cdot 4 \\cdot 4=8$.", "weg": [["Breite $4$, Höhe $f(0)=4$","Unter der Geraden liegt ein Dreieck. Beim Dreieck brauchst du keine Stammfunktion."],["$\\frac{1}{2} \\cdot 4 \\cdot 4$","Es ist die Hälfte eines Quadrats."],["$=8$",""]] },
+    { "typ": "reihenfolge", "skript": "i2", "frage": "Berechne $\\int_1^3 (2x+1) \\,dx$. Bringe die Schritte in die richtige Reihenfolge.", "schritte": ["$[x^2+x]_1^3$","$(3^2+3)-(1^2+1)$","$12-2$","$10$"], "erklaerung": "Erst die Stammfunktion, dann obere Grenze minus untere Grenze.", "weg": [["","Welche Funktion ergibt abgeleitet $2x+1$? $2x$ kommt von $x^2$, die 1 von $x$."],["","Zählerstand am Ende minus Zählerstand am Anfang."],["","Beide Klammern ausrechnen."],["","So viel Fläche kommt zwischen 1 und 3 dazu."]] },
+    { "typ": "wahl", "skript": "i1", "frage": "In einem Eimer sind 5 Liter Wasser. Für die Zuflussrate $r$ in Litern pro Minute gilt $\\int_0^{10} r(t) \\,dt=20$. Wie viel Wasser ist nach 10 Minuten im Eimer?", "optionen": ["25 Liter","20 Liter","15 Liter","100 Liter"], "richtig": 0, "erklaerung": "Das Integral gibt nur an, was dazukommt. Der Anfangsbestand von 5 Litern gehört noch dazu.", "weg": [["$5+20$","Das Integral ist der Wasserzähler: Es sagt nur, was dazukommt. Die 5 Liter waren schon vorher im Eimer."],["$=25$",""]] }
   ]
 }

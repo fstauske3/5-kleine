@@ -4,7 +4,7 @@ $ordner = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\docs\aufgaben'))
 $fehler = New-Object Collections.ArrayList
 $script:anzahl = 0
 function Read-Json($p) { [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) | ConvertFrom-Json }
-$befehle = 'frac','sqrt','int','sum','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix','binom','overline','cap','cup','sigma','mu','Omega','alpha','beta','gamma','sin','cos','tan','ln'
+$befehle = 'frac','sqrt','int','sum','lim','text','cdot','to','infty','pi','approx','le','ge','ne','pm','circ','times','vec','vektor','matrix','binom','overline','cap','cup','sigma','mu','Omega','ldots','sim','alpha','beta','gamma','sin','cos','tan','ln'
 
 $index = Read-Json (Join-Path $ordner 'index.json')
 $auftraege = New-Object Collections.ArrayList
@@ -64,7 +64,13 @@ foreach ($auftrag in $auftraege) {
       foreach ($r in @($a.regler | Where-Object { $_ })) {
         if ($a.typ -ne 'wahl' -or -not $a.plot -or -not $r.name -or $r.schritt -le 0 -or $r.start -lt $r.von -or $r.start -gt $r.bis) { [void]$fehler.Add("${hier}: Regler '$($r.name)' ungültig") }
       }
-      foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ })) {
+      # Lösungsweg: [[Heftzeile, Erklärung], ...], bei Reihenfolge eine Erklärung je Schritt oder eine für alle
+      if ($a.typ -ne 'paare') {
+        $w = @($a.weg | Where-Object { $_ })
+        if (-not $w.Count -or -not @($w | Where-Object { $_[1] }).Count) { [void]$fehler.Add("${hier}: Lösungsweg fehlt") }
+        elseif ($a.typ -eq 'reihenfolge' -and $w.Count -gt 1 -and $w.Count -ne @($a.schritte).Count) { [void]$fehler.Add("${hier}: Lösungsweg passt nicht zu den Schritten") }
+      }
+      foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ }) + @($a.weg | ForEach-Object { $_ })) {
         if (-not $t) { continue }
         if (([regex]::Matches($t, '\$').Count % 2) -ne 0) { [void]$fehler.Add("${hier}: ungerade Zahl von Dollarzeichen") }
         foreach ($m in [regex]::Matches($t, '\\([a-zA-Z]+)')) { if ($befehle -notcontains $m.Groups[1].Value) { [void]$fehler.Add("${hier}: unbekannter Formelbefehl \$($m.Groups[1].Value)") } }

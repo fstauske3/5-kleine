@@ -1,17 +1,9 @@
 {
   "aufgaben": [
-    { "typ": "wahl", "skript": "f3", "frage": "Multipliziere aus: $(2+h)^2$",
-      "optionen": ["$4+4h+h^2$", "$4+h^2$", "$4+2h+h^2$", "$2+4h+h^2$"], "richtig": 0,
-      "erklaerung": "Erste binomische Formel: $2^2+2 \\cdot 2 \\cdot h+h^2$. Den mittleren Teil vergisst man leicht." },
-    { "typ": "wahl", "skript": "f3", "frage": "Warum darf man in $\\frac{(3+h)^2-9}{h}$ nicht sofort $h=0$ einsetzen?",
-      "optionen": ["Weil man dann durch 0 teilen würde", "Weil $h$ immer größer als 1 ist", "Weil das Ergebnis negativ wäre", "Weil $h$ eine feste Zahl ist"], "richtig": 0,
-      "erklaerung": "Das $h$ muss erst aus dem Nenner verschwinden. Nach dem Kürzen bleibt $6+h$, und dann geht $h \\to 0$ problemlos." },
-    { "typ": "zahl", "skript": "f3", "frage": "Für $f(x)=x^2$ an der Stelle 4 vereinfacht sich der Differenzenquotient zu $8+h$. Welchem Wert nähert er sich für $h \\to 0$?", "antwort": 8,
-      "erklaerung": "Wird $h$ immer kleiner, bleibt nur die 8 übrig. Das ist die momentane Änderungsrate an der Stelle 4." },
-    { "typ": "zahl", "skript": "f3", "frage": "Bestimme mit der h-Methode die momentane Änderungsrate von $f(x)=3x^2$ an der Stelle 1.", "antwort": 6,
-      "erklaerung": "$\\frac{3(1+h)^2-3}{h}=\\frac{6h+3h^2}{h}=6+3h$. Für $h \\to 0$ ergibt sich 6." },
-    { "typ": "paare", "skript": "f3", "frage": "Was gehört zusammen?",
-      "paare": [["Steigung der Sekante", "mittlere Änderungsrate"], ["Steigung der Tangente", "momentane Änderungsrate"], ["$h \\to 0$", "Grenzwert bilden"], ["$f(b)-f(a)$", "Änderung der Funktionswerte"]],
-      "erklaerung": "Aus der Sekante wird die Tangente, wenn der zweite Punkt immer näher an den ersten rückt." }
+    { "typ": "wahl", "skript": "f3", "frage": "Multipliziere aus: $(2+h)^2$", "optionen": ["$4+4h+h^2$","$4+h^2$","$4+2h+h^2$","$2+4h+h^2$"], "richtig": 0, "erklaerung": "Erste binomische Formel: $2^2+2 \\cdot 2 \\cdot h+h^2$. Den mittleren Teil vergisst man leicht.", "weg": [["$(2+h) \\cdot (2+h)$","Quadrat heißt: zweimal dieselbe Klammer."],["$=4+2h+2h+h^2$","Denk an ein Quadrat mit der Seite $2+h$: ein großes Quadrat, zwei Streifen und ein winziges in der Ecke."],["$=4+4h+h^2$","Die zwei Streifen werden gern vergessen."]] },
+    { "typ": "wahl", "skript": "f3", "frage": "Warum darf man in $\\frac{(3+h)^2-9}{h}$ nicht sofort $h=0$ einsetzen?", "optionen": ["Weil man dann durch 0 teilen würde","Weil $h$ immer größer als 1 ist","Weil das Ergebnis negativ wäre","Weil $h$ eine feste Zahl ist"], "richtig": 0, "erklaerung": "Das $h$ muss erst aus dem Nenner verschwinden. Nach dem Kürzen bleibt $6+h$, und dann geht $h \\to 0$ problemlos.", "weg": [["","Mit $h=0$ hättest du keinen Schritt gemacht und keine Änderung, also $\\frac{0}{0}$. Aus einem einzigen Foto kannst du kein Tempo ablesen. Erst nach dem Kürzen steht $h$ nicht mehr im Nenner, dann darf es gegen 0 gehen."]] },
+    { "typ": "zahl", "skript": "f3", "frage": "Für $f(x)=x^2$ an der Stelle 4 vereinfacht sich der Differenzenquotient zu $8+h$. Welchem Wert nähert er sich für $h \\to 0$?", "antwort": 8, "erklaerung": "Wird $h$ immer kleiner, bleibt nur die 8 übrig. Das ist die momentane Änderungsrate an der Stelle 4.", "weg": [["$h=0,01$: $8+0,01=8,01$","Probier es mit einem winzigen Schritt. Der Rest spielt kaum noch eine Rolle."],["$h \\to 0$: $8+h \\to 8$","Schrumpft der Schritt auf 0, bleibt genau 8. So steil ist der Graph bei 4."]] },
+    { "typ": "zahl", "skript": "f3", "frage": "Bestimme mit der h-Methode die momentane Änderungsrate von $f(x)=3x^2$ an der Stelle 1.", "antwort": 6, "erklaerung": "$\\frac{3(1+h)^2-3}{h}=\\frac{6h+3h^2}{h}=6+3h$. Für $h \\to 0$ ergibt sich 6.", "weg": [["$\\frac{3 \\cdot (1+h)^2-3 \\cdot 1^2}{h}$","Starte bei 1 und gehe ein Stückchen $h$ weiter."],["$=\\frac{3 \\cdot (1+2h+h^2)-3}{h}$","Binomische Formel."],["$=\\frac{6h+3h^2}{h}$","Die 3 hebt sich auf."],["$=6+3h$","$h$ kürzen."],["$h \\to 0$: $6+3h \\to 6$","Das Stückchen verschwindet, die Steigung bei 1 bleibt übrig."]] },
+    { "typ": "paare", "skript": "f3", "frage": "Was gehört zusammen?", "paare": [["Steigung der Sekante","mittlere Änderungsrate"],["Steigung der Tangente","momentane Änderungsrate"],["$h \\to 0$","Grenzwert bilden"],["$f(b)-f(a)$","Änderung der Funktionswerte"]], "erklaerung": "Aus der Sekante wird die Tangente, wenn der zweite Punkt immer näher an den ersten rückt." }
   ]
 }

@@ -1,18 +1,9 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "skript": "s3", "frage": "Die Schar $f_a(x)=(x-2a) \\cdot e^x$ hat ihre Tiefpunkte bei $x=2a-1$. Für welches $a$ liegt der Tiefpunkt bei $x=5$?", "antwort": 3,
-      "erklaerung": "$2a-1=5$ ergibt $2a=6$, also $a=3$." },
-    { "typ": "wahl", "skript": "s3", "frage": "Die Tiefpunkte einer Schar sind $T(a-1|-e^{a-1})$. Wie lautet die Ortskurve?",
-      "optionen": ["$y=-e^x$", "$y=-e^{x-1}$", "$y=-e^{x+1}$", "$y=e^x$"], "richtig": 0,
-      "erklaerung": "Aus $x=a-1$ folgt $a=x+1$. Eingesetzt: $y=-e^{(x+1)-1}=-e^x$." },
-    { "typ": "wahl", "skript": "s3", "frage": "Für $f_t(x)=x^3-3tx^2$ mit $t>0$ ist $T(2t|-4t^3)$ der Tiefpunkt. Welche Ortskurve gehört dazu?",
-      "optionen": ["$y=-\\frac{1}{2}x^3$", "$y=-4x^3$", "$y=-2x^3$", "$y=-\\frac{1}{8}x^3$"], "richtig": 0,
-      "erklaerung": "$t=\\frac{x}{2}$ einsetzen: $-4 \\cdot \\frac{x^3}{8}=-\\frac{1}{2}x^3$." },
-    { "typ": "wahl", "skript": "s3", "frage": "Für die Tiefpunkte einer Schar gilt $x=2t$, und es ist $t>0$. Für welche $x$ gilt dann die Ortskurve?",
-      "optionen": ["Nur für $x>0$", "Für alle $x$", "Nur für $x>2$", "Nur für $x<0$"], "richtig": 0,
-      "erklaerung": "Ist $t$ positiv, dann ist auch $x=2t$ positiv. Die Ortskurve ist nur dieser Teil des Graphen." },
-    { "typ": "wahl", "skript": "s3", "frage": "Warum kommt in der Gleichung der Ortskurve kein $t$ mehr vor?",
-      "optionen": ["Weil $t$ durch einen Ausdruck mit $x$ ersetzt wurde", "Weil man $t=0$ setzt", "Weil $t$ beim Ableiten wegfällt", "Weil alle Kurven denselben Tiefpunkt haben"], "richtig": 0,
-      "erklaerung": "Wie bei einer Spur im Schnee: Man sieht die ganze Bahn, aber nicht mehr, welcher Punkt zu welchem $t$ gehört." }
+    { "typ": "zahl", "skript": "s3", "frage": "Die Schar $f_a(x)=(x-2a) \\cdot e^x$ hat ihre Tiefpunkte bei $x=2a-1$. Für welches $a$ liegt der Tiefpunkt bei $x=5$?", "antwort": 3, "erklaerung": "$2a-1=5$ ergibt $2a=6$, also $a=3$.", "weg": [["$2a-1=5$","Der Tiefpunkt soll bei $x=5$ liegen. Setze seine Stelle gleich 5."],["$2a=6$",""],["$a=3$",""]] },
+    { "typ": "wahl", "skript": "s3", "frage": "Die Tiefpunkte einer Schar sind $T(a-1|-e^{a-1})$. Wie lautet die Ortskurve?", "optionen": ["$y=-e^x$","$y=-e^{x-1}$","$y=-e^{x+1}$","$y=e^x$"], "richtig": 0, "erklaerung": "Aus $x=a-1$ folgt $a=x+1$. Eingesetzt: $y=-e^{(x+1)-1}=-e^x$.", "weg": [["$x=a-1$ und $y=-e^{a-1}$","Lies beide Koordinaten einzeln ab."],["$a=x+1$","Löse die erste nach $a$ auf."],["$y=-e^{(x+1)-1}$","In der Höhe steckt noch $a$. Ersetze es, dann hängt $y$ nur noch von $x$ ab: Das ist die Kurve, auf der alle diese Punkte liegen."],["$y=-e^x$","Du siehst es auch direkt: Im Exponenten steht genau die Stelle $x$."]] },
+    { "typ": "wahl", "skript": "s3", "frage": "Für $f_t(x)=x^3-3tx^2$ mit $t>0$ ist $T(2t|-4t^3)$ der Tiefpunkt. Welche Ortskurve gehört dazu?", "optionen": ["$y=-\\frac{1}{2}x^3$","$y=-4x^3$","$y=-2x^3$","$y=-\\frac{1}{8}x^3$"], "richtig": 0, "erklaerung": "$t=\\frac{x}{2}$ einsetzen: $-4 \\cdot \\frac{x^3}{8}=-\\frac{1}{2}x^3$.", "weg": [["$x=2t$ und $y=-4t^3$","Lies beide Koordinaten einzeln ab."],["$t=\\frac{x}{2}$","Löse die erste nach $t$ auf."],["$y=-4 \\cdot (\\frac{x}{2})^3$","In der Höhe steckt noch $t$. Ersetze es (mit Klammer), dann hängt $y$ nur noch von $x$ ab: Das ist die Kurve, auf der alle diese Punkte liegen."],["$y=-4 \\cdot \\frac{x^3}{8}$","$2^3=8$."],["$y=-\\frac{1}{2}x^3$",""]] },
+    { "typ": "wahl", "skript": "s3", "frage": "Für die Tiefpunkte einer Schar gilt $x=2t$, und es ist $t>0$. Für welche $x$ gilt dann die Ortskurve?", "optionen": ["Nur für $x>0$","Für alle $x$","Nur für $x>2$","Nur für $x<0$"], "richtig": 0, "erklaerung": "Ist $t$ positiv, dann ist auch $x=2t$ positiv. Die Ortskurve ist nur dieser Teil des Graphen.", "weg": [["$t>0$, also $2t>0$","Doppelt so viel von etwas Positivem ist auch positiv."],["$x>0$","Die Ortskurve ist die Spur des Tiefpunkts. Wo er nie hinkommt, gibt es auch keine Spur. Links von 0 war er nie."]] },
+    { "typ": "wahl", "skript": "s3", "frage": "Warum kommt in der Gleichung der Ortskurve kein $t$ mehr vor?", "optionen": ["Weil $t$ durch einen Ausdruck mit $x$ ersetzt wurde","Weil man $t=0$ setzt","Weil $t$ beim Ableiten wegfällt","Weil alle Kurven denselben Tiefpunkt haben"], "richtig": 0, "erklaerung": "Wie bei einer Spur im Schnee: Man sieht die ganze Bahn, aber nicht mehr, welcher Punkt zu welchem $t$ gehört.", "weg": [["","Denk an eine Spur im Schnee: Du siehst den ganzen Weg, aber nicht mehr, wann jemand wo war. Genauso zeigt die Ortskurve alle Tiefpunkte, verrät aber nicht mehr das $t$. Es wurde durch $x$ ersetzt."]] }
   ]
 }

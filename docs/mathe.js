@@ -5,7 +5,7 @@
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function tex(s) {
-  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±", circ: "∘", times: "×", cap: "∩", cup: "∪", sigma: "σ", mu: "μ", Omega: "Ω", alpha: "α", beta: "β", gamma: "γ" };
+  const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±", circ: "∘", times: "×", cap: "∩", cup: "∪", sigma: "σ", mu: "μ", Omega: "Ω", ldots: "…", sim: "∼", alpha: "α", beta: "β", gamma: "γ" };
   let i = 0;
   const mo = (z, a = "") => `<mo${a}>${esc(z)}</mo>`;
   const arg = () => {
@@ -19,6 +19,7 @@ function tex(s) {
     if (c === "\\") {
       i++;
       if (s[i] === ",") { i++; return '<mspace width="0.17em"></mspace>'; }
+      if ("%{}".includes(s[i])) return mo(s[i++], ' stretchy="false" lspace="0" rspace="0"');
       const n = /^[a-zA-Z]+/.exec(s.slice(i));
       if (!n) throw new Error("Formel: " + s);
       i += n[0].length;

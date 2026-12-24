@@ -1,43 +1,28 @@
-// Lösung Schritt für Schritt: Rechnungen stehen handgeschrieben im Heft, Merksätze spricht Socki in der Sprechblase.
-// Die Schritte entstehen aus der Erklärung der Aufgabe, eigene Texte sind nicht nötig.
+// Lösung Schritt für Schritt: Rechnungen stehen handgeschrieben im Heft, Socki erklärt in der Sprechblase die Idee dahinter.
+// Jede Aufgabe bringt ihren Lösungsweg mit: "weg": [[Heftzeile, Erklärung], …]
 "use strict";
 
-// Zerlegt an einem Muster, aber nie innerhalb einer Formel ($...$)
-const teileText = (t, muster) => {
-  const formeln = [], platz = t.replace(/\$[^$]*\$/g, f => `\u0001${formeln.push(f) - 1}\u0002`);
-  return platz.split(muster).map(x => x.replace(/\u0001(\d+)\u0002/g, (_, k) => formeln[k]).trim()).filter(Boolean);
-};
-// Eine Gleichungskette a = b = c wird zu a = b und darunter = c
-function kette(f) {
-  const s = f.slice(1, -1), teile = [];
-  if (/[<>]|\\(le|ge|ne|approx|to)(?![a-z])/.test(s)) return [f];
-  let tiefe = 0, ab = 0, gleich = 0;
-  for (let i = 0; i < s.length; i++) {
-    if ("{([".includes(s[i])) tiefe++; else if ("})]".includes(s[i])) tiefe--;
-    else if (s[i] === "=" && tiefe === 0 && i > 0 && gleich++) { teile.push(s.slice(ab, i)); ab = i; }
+// Liefert [{ zeilen, sagt }]. Zeilen ohne eigene Erklärung erscheinen zusammen mit der Zeile davor, am Anfang mit der danach.
+function loesungsschritte(a) {
+  const weg = a.weg?.length ? a.weg : [["", a.erklaerung]], folge = a.typ === "reihenfolge", schritte = [];
+  // Bei Reihenfolge-Aufgaben stehen die geordneten Schritte im Heft: jeder mit eigener Erklärung oder alle auf einmal
+  const zeilen = folge ? a.schritte.map((s, k) => [`${k + 1}. ${s}`, weg.length > 1 ? weg[k][1] : k ? "" : weg[0][1]]) : weg;
+  let vorweg = [];
+  for (const [zeile, sagt] of zeilen) {
+    const neu = zeile ? [zeile] : [];
+    if (sagt) { schritte.push({ zeilen: [...vorweg, ...neu], sagt }); vorweg = []; }
+    else if (schritte.length) schritte.at(-1).zeilen.push(...neu);
+    else vorweg.push(...neu);
   }
-  return [...teile, s.slice(ab)].map(x => `$${x.trim()}$`);
+  return schritte;
 }
-// Liefert [{ zeile, sagt }]. zeile: Text mit Formeln für das Heft, sagt: Kommentar von Socki (oder leer)
-function loesungsschritte(erklaerung) {
-  const schritte = []; let vorweg = [];
-  for (const satzteil of teileText(erklaerung, /(?<=[.!?])\s+(?=[A-ZÄÖÜ„\u0001])/)) {
-    const rechnung = /\$[^$]*([=<>]|\\(le|ge|ne|approx|to)(?![a-z]))[^$]*\$/.test(satzteil), ohne = satzteil.replace(/\$[^$]*\$/g, "");
-    // Lange Sätze mit einer kleinen Formel darin sind Kommentare, keine Rechnung
-    if (!rechnung || ohne.length > 62) {
-      if (schritte.length) schritte.at(-1).sagt.push(satzteil); else vorweg.push(satzteil);
-      continue;
-    }
-    let rest = satzteil.replace(/[.]$/, "");
-    const kopf = /^([^$:]{4,70}):\s+(?=\$)/.exec(rest), sagt = [...vorweg];
-    vorweg = [];
-    if (kopf) { sagt.push(kopf[1] + "."); rest = rest.slice(kopf[0].length); }
-    const zeilen = teileText(rest, /,\s+(?=also\s)|\s+(?=\u0001\d+\u0002)(?<=\u0002\s+)/).flatMap(z => /^\$[^$]*\$$/.test(z) ? kette(z) : [z]);
-    zeilen.forEach((z, k) => schritte.push({ zeile: z, sagt: k ? [] : sagt }));
-  }
-  // Ohne Rechnung wird die Begründung selbst aufgeschrieben, den letzten von mehreren Sätzen sagt Socki
-  if (!schritte.length) for (const s of vorweg.length > 1 ? vorweg.splice(0, vorweg.length - 1) : vorweg.splice(0)) schritte.push({ zeile: s, sagt: [] });
-  return { schritte: schritte.map(s => ({ zeile: s.zeile, sagt: s.sagt.join(" ") })), vorweg: vorweg.join(" ") };
+
+// Schreibt mehrere Zeilen nacheinander. sofort() zeigt den Rest ohne Schreiben
+function schreibeAlle(zeilen) {
+  let lauf = null, abbruch = false;
+  zeilen.slice(1).forEach(z => z.style.visibility = "hidden");
+  (async () => { for (const z of zeilen) { z.style.visibility = ""; if (abbruch) continue; lauf = schreibe(z); await lauf.fertig; } })();
+  return { sofort() { abbruch = true; zeilen.forEach(z => z.style.visibility = ""); lauf?.sofort(); } };
 }
 
 // Schreibt eine Zeile Wort für Wort von links nach rechts, ein Bleistift fährt mit. Liefert { fertig, sofort }.
