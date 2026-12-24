@@ -173,7 +173,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .vorrat { display: grid; gap: 8px; }
 .paare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .paare .karte { font-size: 19px; min-height: 72px; text-align: center; padding: 6px 4px; }
-.fuss { position: sticky; bottom: 0; padding: 14px 20px calc(env(safe-area-inset-bottom) + 18px); background: var(--papier); border-top: 2px solid var(--ink); display: grid; gap: 12px; }
+.fuss { position: sticky; bottom: 0; z-index: 2; padding: 14px 20px calc(env(safe-area-inset-bottom) + 18px); background: var(--papier); border-top: 2px solid var(--ink); display: grid; gap: 12px; }
 .fuss .figur { position: absolute; right: 14px; bottom: 100%; width: 84px; }
 .fuss.ok .marker { --m: var(--gruen); }
 .fuss.nein .marker { --m: var(--pink); }
@@ -182,15 +182,15 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 
 /* Lösung Schritt für Schritt: alles in der Handschrift der App, auch die Formeln */
 .heft { list-style: none; margin: 0; padding: 2px 0 10px; display: grid; gap: 12px; font-size: 24px; line-height: 1.4; }
-.heft li { position: relative; } .heft li:nth-child(3n + 1) { transform: rotate(-.5deg); } .heft li:nth-child(3n) { transform: rotate(.4deg); }
+.heft li { position: relative; } .heft li:nth-child(3n + 1 of .zeile) { transform: rotate(-.5deg); } .heft li:nth-child(3n of .zeile) { transform: rotate(.4deg); }
 .heft li.dran::before { content: ""; position: absolute; left: -11px; top: .15em; bottom: .15em; width: 5px; border-radius: 3px; background: var(--gelb); }
 .heft .wort { display: inline-block; } .heft li { text-wrap: pretty; }
 .weiterlesen { grid-template-columns: auto 1fr; } .weiterlesen .knopf { white-space: nowrap; padding-inline: 12px; font-size: 20px; }
-.heft :is(mi, mn, mtext, mo) { font-family: "Patrick Hand", math; text-transform: none; }
+.zeile :is(mi, mn, mtext, mo) { font-family: "Patrick Hand", math; text-transform: none; }
 .aufgabe:has(.heft) .buehne { flex: none; } .aufgabe:has(.heft) .frage { font-size: 20px; line-height: 1.35; color: var(--leise); }
 .stift { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; } .stift svg { position: absolute; left: 0; bottom: 0; width: 30px; height: 30px; }
-.kommentar { display: flex; align-items: flex-end; gap: 16px; } .fuss .kommentar { max-height: none; overflow: visible; padding: 0; }
-.fuss .kommentar .figur { position: static; flex: none; width: 66px; margin-bottom: -14px; }
+.kommentar { display: flex; align-items: flex-end; gap: 16px; } .heft .kommentar { z-index: 1; margin: 2px 0 8px; }
+.kommentar .figur { flex: none; width: 62px; margin: 0; }
 .blase { position: relative; flex: 1; align-self: center; min-height: 58px; display: flex; align-items: center; padding: 8px 14px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); font-size: 18px; line-height: 1.3; }
 .blase::before { content: ""; position: absolute; left: -9px; bottom: 16px; width: 14px; height: 14px; border: solid var(--ink); border-width: 0 0 2px 2px; background: var(--papier); transform: rotate(45deg); }
 
@@ -236,7 +236,7 @@ dialog.skript { width: 100vw; max-width: 900px; height: 100dvh; max-height: none
 /* Maskottchen */
 .figur { display: block; overflow: hidden; pointer-events: none; }
 .figur g, .figur ellipse { stroke-width: 6; }
-.kopf .figur g, .kopf .figur ellipse, .fuss .figur g, .fuss .figur ellipse { stroke-width: 11; }
+.kopf .figur g, .kopf .figur ellipse, .fuss .figur g, .fuss .figur ellipse, .kommentar .figur g, .kommentar .figur ellipse { stroke-width: 11; }
 .figur .f-pupille { stroke: none; }
 .f-leib { transform-origin: 320px 745px; animation: atmen 3.4s ease-in-out infinite; }
 img.f-leib { display: block; width: 100%; transform-origin: 45% 100%; }

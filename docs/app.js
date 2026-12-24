@@ -474,7 +474,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       };
       male();
     }
-    // Lösung zum Mitlesen: ein Schritt nach dem anderen wird ins Heft geschrieben, Socki erklärt darunter, warum man ihn macht.
+    // Lösung zum Mitlesen: ein Schritt nach dem anderen wird ins Heft geschrieben. Socki wandert mit und erklärt direkt unter der Zeile, warum man das macht.
     // a.weg: [[Heftzeile, Erklärung], …]. Wissensfragen haben nur einen Schritt, da steht die Antwort sofort da
     function vorrechnen(f, loesung, zeige) {
       const liste = loesungsschritte(a), heft = document.createElement("ol"), einzeln = liste.length === 1;
@@ -486,23 +486,47 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       heft.className = "heft";
       if (a.typ !== "bild") feld.hidden = true;
       $(".buehne").after(heft);
-      f.innerHTML = `<div class="kommentar">${figur("")}<p class="blase" role="status"><span></span></p></div><div class="zwei weiterlesen"><button class="knopf hell">Alles zeigen</button><button class="knopf">Nächster Schritt</button></div>`;
-      const blase = $(".blase span", f), [alles, naechster] = $$(".knopf", f);
-      const sage = t => { blase.innerHTML = satz(t); setze(blase); };
+      f.innerHTML = `<div class="zwei weiterlesen"><button class="knopf hell">Alles zeigen</button><button class="knopf">Nächster Schritt</button></div>`;
+      const [alles, naechster] = $$(".knopf", f), socki = document.createElement("li");
+      socki.className = "kommentar";
+      socki.innerHTML = `${figur("")}<p class="blase" role="status"><span></span></p>`;
+      heft.append(socki);
+      const blase = $(".blase span", socki), ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let nachrollen = 0, gleiten = [];
+      // Zeile und Erklärung ganz ins Bild holen
+      const insBild = zeile => {
+        const oben = zeile.getBoundingClientRect().top - 12, unten = socki.getBoundingClientRect().bottom - f.getBoundingClientRect().top + 14;
+        const um = oben < 0 ? oben : Math.min(unten, oben);
+        if (um > 1 || um < -1 && oben < 0) scrollBy({ top: um, behavior: ruhig ? "auto" : "smooth" });
+      };
+      // Socki rückt unter die letzte Zeile des Schritts, was dabei Platz macht oder nachrückt, gleitet mit
+      const sage = (t, zeilen) => {
+        const vorher = new Map([...heft.children].filter(x => x !== socki || blase.textContent).map(x => [x, x.getBoundingClientRect().top]));
+        gleiten.forEach(g => g.cancel()); // sonst misst insBild eine Zwischenstellung
+        gleiten = [];
+        blase.innerHTML = satz(t);
+        zeilen.at(-1).after(socki);
+        setze(blase);
+        insBild(zeilen[0]);
+        clearTimeout(nachrollen);
+        nachrollen = setTimeout(() => heft.isConnected && insBild(zeilen[0]), 700); // schnelles Tippen unterbricht das Rollen
+        const wege = [...heft.children].map(x => [x, vorher.has(x) ? vorher.get(x) - x.getBoundingClientRect().top : 0]);
+        if (!ruhig && socki.animate) for (const [x, dy] of wege) if (Math.abs(dy) > 1) gleiten.push(x.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: 450, easing: "ease-in-out" }));
+      };
       let k = 0, laeuft = null;
       const schritt = still => {
         const s = liste[k++], neu = s.zeilen.map(z => {
           const li = document.createElement("li");
+          li.className = "zeile";
           li.innerHTML = z === null ? `<span class="marker">Lösung:</span> ${loesung}` : satz(z);
           $$("mi", li).forEach(m => m.setAttribute("mathvariant", "normal")); // aufrecht, sonst fehlt die Handschrift
           heft.append(li);
           setze(li);
           // Antippen holt die Erklärung zu dieser Zeile zurück
-          if (!einzeln) li.onclick = () => { sage(s.sagt); $$("li", heft).forEach(x => x.classList.toggle("dran", neu.includes(x))); };
+          if (!einzeln) li.onclick = () => { sage(s.sagt, neu); $$(".zeile", heft).forEach(x => x.classList.toggle("dran", neu.includes(x))); };
           return li;
         });
-        $$("li", heft).forEach(x => x.classList.toggle("dran", !einzeln && !still && neu.includes(x)));
-        if (!still) sage(s.sagt);
+        $$(".zeile", heft).forEach(x => x.classList.toggle("dran", !einzeln && !still && neu.includes(x)));
         if (k === liste.length) {
           zeige(); // die richtige Antwort erst am Ende verraten
           $(".weiterlesen", f).outerHTML = '<button class="knopf">Weiter</button>';
@@ -511,16 +535,14 @@ function uebung(aufgaben, { tag, set, hilfe }) {
           w.focus({ preventScroll: true });
         }
         if (still) return;
+        sage(s.sagt, neu);
         laeuft = schreibeAlle(neu);
-        const unten = neu.at(-1).getBoundingClientRect().bottom - f.getBoundingClientRect().top + 14;
-        if (unten > 0) scrollBy({ top: unten, behavior: "smooth" });
       };
       naechster.onclick = () => { laeuft?.sofort(); schritt(); };
       alles.onclick = () => {
         laeuft?.sofort();
         while (k < liste.length) schritt(true);
-        sage("Tippe auf eine Zeile, dann erkläre ich sie dir.");
-        scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        sage("Tippe auf eine Zeile, dann erkläre ich sie dir.", $$(".zeile", heft).slice(-1));
       };
       naechster.focus({ preventScroll: true });
       scrollTo(0, 0);
