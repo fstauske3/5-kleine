@@ -6,7 +6,7 @@
       { "id": "ba3", "nr": 3, "bereich": "Analysis", "titel": "Funktionen verstehen", "anzahl": 8, "seiten": [] },
       { "id": "ba4", "nr": 4, "bereich": "Analysis", "titel": "Geraden und Steigungsdreieck", "anzahl": 9, "seiten": [] },
       { "id": "ba5", "nr": 5, "bereich": "Analysis", "titel": "Parabeln", "anzahl": 8, "seiten": [] },
-      { "id": "ba6", "nr": 6, "bereich": "Analysis", "titel": "Wachstum und Funktionstypen", "anzahl": 8, "seiten": [] },
+      { "id": "ba6", "nr": 6, "bereich": "Analysis", "titel": "Exponentielles Wachstum", "anzahl": 8, "seiten": [] },
       { "id": "bg1", "nr": 1, "bereich": "Analytische Geometrie", "pfad": false, "titel": "Rechnen mit ganzen Zahlen", "anzahl": 9, "seiten": [] },
       { "id": "bg2", "nr": 2, "bereich": "Analytische Geometrie", "pfad": false, "titel": "Koordinatensystem", "anzahl": 8, "seiten": [] },
       { "id": "bg3", "nr": 3, "bereich": "Analytische Geometrie", "pfad": false, "titel": "Winkel, Flächen und Körper", "anzahl": 9, "seiten": [] },
