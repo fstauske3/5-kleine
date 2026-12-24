@@ -77,6 +77,8 @@
     "E": {
       "name": "E-Jahrgang",
       "thema": "Änderungsraten und h-Methode",
+      "behandelt": ["e1","e2","e3","e4","e5","e6","e7","f9","f1","f2"],
+      "aktuell": "f3",
       "tage": [
         { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Punkte und Vektoren", "bausteine": ["e1"] },
         { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Längen und Mittelpunkte", "bausteine": ["e2","e1"] },
@@ -95,6 +97,8 @@
     "Q1gA": {
       "name": "Q1 grundlegend",
       "thema": "Integralrechnung",
+      "behandelt": ["q0","q1","q2","q3","q4","q5","a3","q6","a2","q7","a4","q8","q9","a1","a5","i1","i2","i3","i6","i4","i5"],
+      "aktuell": "i5",
       "tage": [
         { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Skalarprodukt und rechte Winkel", "bausteine": ["q1","q2"] },
         { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Ebenen beschreiben", "bausteine": ["q5"] },
@@ -112,6 +116,8 @@
     "Q1eA": {
       "name": "Q1 erhöht",
       "thema": "Integrale und Rotationskörper",
+      "behandelt": ["q0","q1","q2","q3","q4","q5","a3","q6","a2","q7","a4","q8","q9","a1","a5","i1","i2","i3","i6","i4","i5"],
+      "aktuell": "i7",
       "tage": [
         { "datum": "2026-09-22", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Skalarprodukt und rechte Winkel", "bausteine": ["q1","q2"] },
         { "datum": "2026-09-24", "bereich": "Analytische Geometrie", "pfad": false, "titel": "Ebenen beschreiben", "bausteine": ["q5"] },
@@ -133,6 +139,8 @@
     "Q2gA": {
       "name": "Q2 grundlegend",
       "thema": "Ortskurven und e-Funktionen",
+      "behandelt": ["v1","s1","s2"],
+      "aktuell": "s3",
       "tage": [
         { "datum": "2026-12-18", "bereich": "Analysis", "titel": "Scharen und e-Funktionen", "bausteine": ["s1","s3","f9"] },
         { "datum": "2026-12-19", "bereich": "Analysis", "titel": "Die Spur der Tiefpunkte", "bausteine": ["s3"] },

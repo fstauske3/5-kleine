@@ -1,8 +1,8 @@
 // Erst Netz, dann Zwischenspeicher: online immer aktuell, offline mit dem zuletzt geladenen Stand.
 // Bei jeder Änderung an der App die Nummer erhöhen, dann laden sich offene Apps neu.
-const SPEICHER = "5-kleine-v36";
+const SPEICHER = "5-kleine-v37";
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(["./", "style.css", "mathe.js", "figur.js", "ton.js", "loesung.js", "app.js", "aufgaben/index.json", "sockis/index.json", "icon.svg", "schrift/patrick-hand.woff2"].map(u => new Request(u, { cache: "reload" })))));
+  e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(["./", "style.css", "mathe.js", "figur.js", "ton.js", "loesung.js", "app.js", "aufgaben/index.json", "aufgaben/plan.json", "sockis/index.json", "icon.svg", "schrift/patrick-hand.woff2"].map(u => new Request(u, { cache: "reload" })))));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("5-kleine-") && n !== SPEICHER).map(n => caches.delete(n)))).then(() => self.clients.claim())));

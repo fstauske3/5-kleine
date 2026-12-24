@@ -15,7 +15,7 @@ function leseCode(t) {
 /* ---------- Speicher: nur auf diesem Gerät ---------- */
 const lies = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) ?? sonst; } catch { return sonst; } };
 const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privater Modus */ } };
-let code = leseCode(lies("5k-code", "") || ""), stand, verzeichnis, sockis = [];
+let code = leseCode(lies("5k-code", "") || ""), stand, verzeichnis, sockis = [], plan = {};
 // sets: Ergebnisse im Lernpfad, taeglich: Ergebnisse der 5 Kleinen, tage: Übungstage für die Serie
 tonAn = lies("5k-ton", true);
 const ladeStand = () => stand = { sets: {}, tage: [], taeglich: {}, ...lies("5k-stand-" + code, {}) };
@@ -69,9 +69,11 @@ let reiter = "heute", bereich = null, gezeigt = "";
 async function start() {
   if (!code) return zeigeLogin();
   ladeStand();
+  const planung = hole("plan.json").catch(() => ({}));
   try { verzeichnis = await hole("index.json"); }
   catch { return meldung("Die Aufgaben lassen sich gerade nicht laden. Prüfe deine Internetverbindung."); }
   sockis = await hole("../sockis/index.json").catch(() => []);
+  plan = await planung;
   zieheAn(stand.socki);
   zeigeStart();
 }
@@ -138,53 +140,72 @@ function setsBis(tag, kurs = KURS[code[0]]) {
     .map(t => ({ ...t, bereich: b = t.bereich || b })).filter(t => t.datum <= tag);
 }
 
-/* Die 5 Kleinen des Tages: 2 aktuelle Aufgaben aus dem Set des Tages und 3 Wiederholungen, je eine aus
+/* Die 5 Kleinen des Tages: 2 Aufgaben zum aktuellen Thema und 3 Wiederholungen, je eine aus
    Analysis, Analytischer Geometrie und Stochastik. Wiederholt wird alles, was schon behandelt ist: frühere
-   Jahrgänge ganz, der eigene bis zum zuletzt behandelten Baustein; im aktuellen Bereich ohne die Bausteine
-   der letzten 14 Tage. Im E-Jahrgang (und wo sonst nichts da ist) kommen die Basics dazu.
-   Die Auswahl hängt nur von Kurs und Datum ab, ist also für den ganzen Kurs gleich. Sie wandert
-   Tag für Tag durch eine feste, gemischte Reihenfolge, damit sich Aufgaben erst spät wiederholen. */
+   Jahrgänge ganz, der eigene laut Lehrkraft, ohne das aktuelle Thema und die Bausteine der letzten
+   Aufgabenwoche. Im E-Jahrgang (und wo sonst nichts da ist) kommen die Basics dazu.
+   Was an welchem Tag kommt, steht in plan.json (dort ist auch geprüft, dass sich aufeinanderfolgende Tage unterscheiden).
+   Die Auswahl hier unten ist nur der Ersatz, falls ein Tag im Plan fehlt. Beides ist für den ganzen Kurs gleich. */
 const streuwert = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ h >>> 13) >>> 0; };
 const tagNummer = s => { const [j, m, t] = s.split("-").map(Number); return Math.round(Date.UTC(j, m - 1, t) / 864e5) - 20788; };
 const BEREICHE = ["Analysis", "Analytische Geometrie", "Stochastik"];
+// Sets der letzten Aufgabenwoche: alle bis 6 Tage vor dem jüngsten
+function letzteWoche(tag) {
+  const sets = setsBis(tag), ende = sets.at(-1)?.datum;
+  return ende ? sets.filter(s => s.datum >= plusTage(ende, -6) && s.bereich === sets.at(-1).bereich) : [];
+}
+const aktuellerBaustein = tag => verzeichnis.kurse[KURS[code[0]]].aktuell || letzteWoche(tag).at(-1)?.bausteine?.[0];
 function wiederholung(tag) {
-  const kurs = KURS[code[0]], jahre = PFADE[kurs].filter(j => j !== "Basics" || kurs === "E"), eigen = jahre.at(-1), sets = setsBis(tag), aktuell = sets.at(-1)?.bereich;
-  const gesehen = new Set(sets.flatMap(s => s.bausteine || [])), frisch = new Set(sets.filter(s => s.datum >= plusTage(tag, -14)).flatMap(s => s.bausteine || []));
+  const kurs = KURS[code[0]], jahre = PFADE[kurs].filter(j => j !== "Basics" || kurs === "E"), eigen = jahre.at(-1), eintrag = verzeichnis.kurse[kurs];
+  const gesehen = new Set(setsBis(tag).flatMap(s => s.bausteine || [])), frisch = new Set([aktuellerBaustein(tag), ...letzteWoche(tag).flatMap(s => s.bausteine || [])]);
   const behandelt = jahre.flatMap(j => bausteineVon(j).filter((b, _, l) => {
     if (j !== eigen) return true;
-    if (verzeichnis.kurse[kurs].behandelt) return verzeichnis.kurse[kurs].behandelt.includes(b.id); // laut Lehrkraft erarbeitet
+    if (eintrag.behandelt) return eintrag.behandelt.includes(b.id); // laut Lehrkraft erarbeitet
     const gleich = l.filter(x => x.bereich === b.bereich);
     return gleich.indexOf(b) <= Math.max(-1, ...gleich.map((x, k) => gesehen.has(x.id) ? k : -1));
   }));
-  return BEREICHE.flatMap((ber, n) => {
-    let liste = behandelt.filter(b => b.bereich === ber && !(ber === aktuell && frisch.has(b.id)));
+  return BEREICHE.flatMap(ber => {
+    let liste = behandelt.filter(b => b.bereich === ber && !frisch.has(b.id));
     if (!liste.length) liste = bausteineVon("Basics").filter(b => b.bereich === ber);
-    const vorrat = liste.flatMap(b => Array.from({ length: b.anzahl }, (_, i) => ({ b, i, w: streuwert(kurs + b.id + i) }))).sort((x, y) => x.w - y.w);
-    return vorrat.length ? [vorrat[(tagNummer(tag) % vorrat.length + vorrat.length) % vorrat.length]] : [];
+    // Feste Reihenfolge: jeder Baustein gleichmäßig verteilt und nie an Tagen kurz hintereinander, eine Aufgabe erst nach einem ganzen Umlauf wieder
+    let rest = liste.flatMap(b => Array.from({ length: b.anzahl }, (_, i) => ({ b, i, w: streuwert(kurs + b.id + i) })).sort((x, y) => x.w - y.w)
+      .map((x, k) => ({ ...x, w: (k + (streuwert(kurs + b.id) % 1000) / 1000) / b.anzahl }))).sort((x, y) => x.w - y.w);
+    const folge = [], abstand = Math.min(4, liste.length - 1);
+    while (rest.length) {
+      const zuletzt = abstand ? folge.slice(-abstand).map(x => x.b.id) : [];
+      const x = rest.find(x => !zuletzt.includes(x.b.id)) || rest.find(x => x.b.id !== zuletzt.at(-1)) || rest[0];
+      folge.push(x); rest = rest.filter(y => y !== x);
+    }
+    return folge.length ? [folge[(tagNummer(tag) % folge.length + folge.length) % folge.length]] : [];
   });
 }
 const titelVon = b => (b.seiten?.length ? "" : "Basics ") + (b.nr != null ? b.nr + ": " : "") + b.titel;
-// Ist für einen Tag nichts eingestellt, gibt es 5 Aufgaben aus zufälligen Lernpfad-Bausteinen.
-// Der Zufall hängt an Kurs und Datum: Alle im Kurs bekommen dieselben, und morgen lässt sich vorladen.
-const ohneTag = tag => !setsBis(tag).some(s => s.datum === tag);
+// Eingestellte Aufgaben eines Tages: die 2, die gezeigt werden, zuerst
+async function setVon(tag) {
+  const z = i => streuwert(KURS[code[0]] + tag + i);
+  return (await hole(pfad(tag))).aufgaben.filter(a => a.typ).map((a, i) => ({ a, w: z(i) })).sort((x, y) => x.w - y.w).map(x => x.a);
+}
+// Nichts eingestellt (Ferien, Lücke): 2 Aufgaben aus dem Baustein, der gerade dran ist
+async function ersatzAktuell(tag) {
+  const id = aktuellerBaustein(tag), b = Object.values(verzeichnis.bausteine).flat().find(b => b.id === id);
+  if (!b) return [];
+  const l = (await hole(`skript/${id}.json`)).aufgaben.map((a, i) => ({ a, w: streuwert(id + i) })).sort((x, y) => x.w - y.w).map(x => x.a), n = tagNummer(tag) * 2;
+  return [0, 1].map(k => ({ ...l[((n + k) % l.length + l.length) % l.length], skript: b.seiten?.length ? id : undefined }));
+}
 const allePfade = () => PFADE[KURS[code[0]]].filter(j => j !== "Basics" || KURS[code[0]] === "E").flatMap(j => bausteineVon(j));
-async function zufallsKleine(tag) {
-  const z = s => streuwert(KURS[code[0]] + tag + s);
-  const wahl = [...allePfade()].sort((x, y) => z(x.id) - z(y.id)), aus = [];
-  for (const b of wahl) {
-    if (aus.length >= 5) break;
-    try {
-      const a = (await hole(`skript/${b.id}.json`)).aufgaben;
-      aus.push({ ...a[z(b.id + "#") % a.length], skript: b.seiten?.length ? b.id : undefined, rueckblick: titelVon(b) });
-    } catch (e) { console.warn(e); }
-  }
-  if (!aus.length) throw new Error("Keine Aufgaben für " + tag);
-  return aus;
+const ohneTag = tag => !setsBis(tag).some(s => s.datum === tag);
+// Verweise aus dem Plan: "f3#4" ist Aufgabe 4 im Baustein f3, "E/2026-12-21#0" kommt aus der Tagesdatei
+async function ausPlan(liste) {
+  return Promise.all(liste.map(async (v, k) => {
+    const [ort, i] = v.split("#"), b = ort.includes("/") ? null : Object.values(verzeichnis.bausteine).flat().find(b => b.id === ort);
+    const a = (await hole((b ? "skript/" : "") + ort + ".json")).aufgaben.filter(a => a.typ);
+    return { ...a[i % a.length], ...(b && { skript: b.seiten?.length ? ort : undefined }), rueckblick: k < 2 ? "" : titelVon(b) };
+  }));
 }
 async function tagesKleine(tag) {
-  if (ohneTag(tag) && allePfade().length) return zufallsKleine(tag);
-  const z = s => streuwert(KURS[code[0]] + tag + s);
-  const neu = (await hole(pfad(tag))).aufgaben.filter(a => a.typ).map((a, i) => ({ a, w: z(i) })).sort((x, y) => x.w - y.w).slice(0, 2).map(x => ({ ...x.a, rueckblick: "" }));
+  const liste = plan[KURS[code[0]]]?.[tag];
+  if (liste?.length === 5) try { return await ausPlan(liste); } catch (e) { console.warn(e); }
+  const neu = (ohneTag(tag) ? await ersatzAktuell(tag) : (await setVon(tag)).slice(0, 2)).map(a => ({ ...a, rueckblick: "" }));
   const alt = (await Promise.all(wiederholung(tag).map(async ({ b, i }) => {
     try { const a = (await hole(`skript/${b.id}.json`)).aufgaben; return { ...a[i % a.length], skript: b.seiten?.length ? b.id : undefined, rueckblick: titelVon(b) }; }
     catch (e) { console.warn(e); return null; }
@@ -218,7 +239,7 @@ function zeigeStart() {
 }
 
 function zeigeHeute() {
-  const tag = heute(), s = stand.taeglich[tag], alt = ohneTag(tag) ? 0 : wiederholung(tag).length;
+  const tag = heute(), s = stand.taeglich[tag], alt = wiederholung(tag).length;
   const montag = plusTage(tag, -((datum(tag).getDay() + 6) % 7));
   const woche = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((name, i) => {
     const d = plusTage(montag, i), da = stand.tage.includes(d);
@@ -226,8 +247,7 @@ function zeigeHeute() {
   }).join("");
   app.innerHTML = `${kopf(false)}<main class="tag">${figur(s ? "jubel" : "")}<div class="zettel">${s
     ? `<div class="tagesstand"><span class="punkt" ${kreis(s)}>${s.richtig}</span><div><h2>Geschafft!</h2><p>${s.richtig} von ${s.von} auf Anhieb. Morgen warten neue Aufgaben auf dich.</p></div></div><button class="knopf blau" id="weiter">Weiter üben</button>`
-    : ohneTag(tag) && allePfade().length ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>Fünf zufällige Aufgaben aus deinen Lernpfaden</p><button class="knopf" id="los">Los geht’s</button>`
-    : !ohneTag(tag) ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>2 aktuelle Aufgaben${alt ? ` und ${alt} zur Wiederholung` : ""}</p><button class="knopf" id="los">Los geht’s</button>`
+    : aktuellerBaustein(tag) || !ohneTag(tag) ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>2 aktuelle Aufgaben${alt ? ` und ${alt} zur Wiederholung` : ""}</p><button class="knopf" id="los">Los geht’s</button>`
     : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>
   <ol class="woche" aria-label="Diese Woche">${woche}</ol>${belohnung(tag)}</main>${leisteUnten()}`;
   if ($("#los")) $("#los").onclick = () => lade(async () => { const t = heute(); uebung(await tagesKleine(t), { tag: t }); });
@@ -440,7 +460,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     const { a, neu, nr } = schlange[0], skript = hilfe || baustein(a.skript);
     let pruefe = null, geprueft = false;
     app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="stand"><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div><span class="zaehler">${neu ? `Aufgabe ${nr} von ${von}` : `Noch einmal: Aufgabe ${nr}`}</span></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
-    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : "") : '<p class="leise">Jetzt klappt es!</p>'}<div class="buehne"><div class="frage">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
+    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : a.rueckblick === "" ? '<p class="leise">Aktuelles Thema</p>' : "") : '<p class="leise">Jetzt klappt es!</p>'}<div class="buehne"><div class="frage">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });

@@ -79,6 +79,19 @@ foreach ($auftrag in $auftraege) {
   }
 }
 $belegt = $null
+# Tagesplan: jeden Tag 5 verschiedene vorhandene Aufgaben, mindestens 7 Tage im Voraus
+$plan = Read-Json (Join-Path $ordner 'plan.json'); $laengen = @{}
+foreach ($k in 'E', 'Q1gA', 'Q1eA', 'Q2gA') {
+  if (-not $plan.$k.((Get-Date).AddDays(7).ToString('yyyy-MM-dd'))) { [void]$fehler.Add("Plan ${k}: reicht keine 7 Tage voraus, plan.pl ausführen") }
+  foreach ($t in $plan.$k.PSObject.Properties) {
+    if (@($t.Value | Select-Object -Unique).Count -ne 5) { [void]$fehler.Add("Plan ${k} $($t.Name): nicht 5 verschiedene Aufgaben") }
+    foreach ($v in $t.Value) {
+      $q, $n = $v -split '#'; $pfadZu = if ($q -match '/') { "$q.json" } else { "skript/$q.json" }
+      if (-not $laengen.ContainsKey($q)) { $d = Join-Path $ordner $pfadZu; $laengen[$q] = if (Test-Path $d) { @((Read-Json $d).aufgaben).Count } else { 0 } }
+      if ([int]$n -ge $laengen[$q]) { [void]$fehler.Add("Plan ${k} $($t.Name): $v gibt es nicht") }
+    }
+  }
+}
 foreach ($s in (Read-Json (Join-Path $ordner '..\sockis\index.json'))) {
   if ($s.frei -and $s.name -and $s.farbe -match '^#[0-9a-f]{6}$') { continue } # anderes Shirt, für alle da
   $tag = [datetime]::MinValue
