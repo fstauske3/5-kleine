@@ -1,0 +1,15 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Was folgt aus $a \\cdot b=0$?", "optionen": ["$a=0$ oder $b=0$","$a=0$ und $b=0$","$a=b$","$a=-b$"], "richtig": 0, "erklaerung": "Satz vom Nullprodukt: Ein Produkt ist genau dann 0, wenn mindestens ein Faktor 0 ist. Es müssen nicht beide sein." },
+    { "typ": "wahl", "frage": "Welche Lösungen hat $(x-3)(x+5)=0$?", "optionen": ["$3$ und $-5$","$-3$ und $5$","$3$ und $5$","nur $-15$"], "richtig": 0, "erklaerung": "Setze jede Klammer einzeln gleich 0: $x-3=0$ ergibt 3 und $x+5=0$ ergibt $-5$." },
+    { "typ": "paare", "frage": "Was kommt beim Ausklammern heraus?", "paare": [["$x^2+4x$","$x(x+4)$"],["$4x^2+4x$","$4x(x+1)$"],["$2x^2-8x$","$2x(x-4)$"],["$x^3-4x^2$","$x^2(x-4)$"]], "erklaerung": "Klammere aus, was in beiden Teilen steckt. Mit Ausmultiplizieren kannst du das Ergebnis prüfen." },
+    { "typ": "reihenfolge", "frage": "Löse $2x^2=6x$. Ordne die Schritte.", "schritte": ["$2x^2-6x=0$","$2x(x-3)=0$","$2x=0$ oder $x-3=0$","$x=0$ oder $x=3$"], "erklaerung": "Erst alles auf eine Seite bringen, dann ausklammern. Wer durch $x$ teilt, verliert die Lösung 0." },
+    { "typ": "wahl", "frage": "Jemand löst $x(x-4)=5$ so: $x=5$ oder $x-4=5$. Was ist der Fehler?", "optionen": ["Rechts muss 0 stehen.","Die Lösung $x=0$ fehlt.","Es muss $x+4=5$ heißen.","Es gibt keinen Fehler."], "richtig": 0, "erklaerung": "Der Satz vom Nullprodukt gilt nur für 0. Bringe die Gleichung erst auf die Form $x^2-4x-5=0$." },
+    { "typ": "zahl", "frage": "$3x^2+12x=0$ hat die Lösung $x=0$. Wie heißt die andere Lösung?", "antwort": -4, "erklaerung": "Ausklammern: $3x(x+4)=0$. Aus $x+4=0$ folgt $x=-4$." },
+    { "typ": "zahl", "frage": "Wie viele verschiedene Lösungen hat $x^2(x-6)=0$?", "antwort": 2, "erklaerung": "$x^2=0$ ergibt nur $x=0$ und $x-6=0$ ergibt $x=6$. Das sind zwei Lösungen." },
+    { "typ": "wahl", "frage": "Welches Produkt ist gleich $x^2-7x+12$?", "optionen": ["$(x-3)(x-4)$","$(x+3)(x+4)$","$(x-2)(x-6)$","$(x+3)(x-4)$"], "richtig": 0, "erklaerung": "Satz von Vieta: Gesucht sind zwei Zahlen mit Produkt 12 und Summe 7. Das sind 3 und 4." },
+    { "typ": "paare", "frage": "Welche Lösungen gehören zu welcher Gleichung?", "paare": [["$x^2-5x+6=0$","$2$ und $3$"],["$x^2+5x+6=0$","$-2$ und $-3$"],["$x^2-x-6=0$","$-2$ und $3$"],["$x^2+x-6=0$","$2$ und $-3$"]], "erklaerung": "Satz von Vieta für $x^2+px+q=0$: Das Produkt der Lösungen ist $q$, ihre Summe ist $-p$." },
+    { "typ": "zahl", "frage": "Eine Lösung von $x^2-8x+15=0$ ist 3. Finde die andere ohne p-q-Formel.", "antwort": 5, "erklaerung": "Satz von Vieta: Das Produkt der Lösungen ist 15, also $15:3=5$. Probe: $3+5=8$." },
+    { "typ": "zahl", "frage": "$x^2+px+10=0$ hat die Lösungen 2 und 5. Wie groß ist $p$?", "antwort": -7, "erklaerung": "Satz von Vieta: Die Summe der Lösungen ist $-p$. Aus $2+5=7$ folgt $p=-7$." }
+  ]
+}
