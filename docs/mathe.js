@@ -63,6 +63,7 @@ function tex(s) {
     if (c === "'") return mo("′");
     // Vorzeichen stehen eng an der Zahl (x = −2), Rechenzeichen mit Abstand (x − 2). Ein | öffnet beim ersten Mal, schließt beim zweiten
     if (c === "-") { const v = s.slice(0, i - 1).trimEnd(); return mo("−", !v || /[=<>(\[;&{,:]$/.test(v) || /\\(cdot|circ|to|le|ge|ne|approx|pm)$/.test(v) || (v.endsWith("|") && v.split("|").length % 2 === 0) ? ' form="prefix"' : ' form="infix"'); }
+    if (c === "|" && s.split("|").length % 2) return mo(c, ' stretchy="false" lspace="0.06em" rspace="0.06em"'); // Betragsstriche stehen eng
     return mo(c, /[()[\]|]/.test(c) ? ' stretchy="false"' : "");
   }
   function gruppe(ende = "") {

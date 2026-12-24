@@ -180,7 +180,21 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .fuss > div { max-height: 36dvh; overflow: auto; padding-left: .2em; }
 .fuss > .zwei, .fuss > .drei { max-height: none; overflow: visible; padding: 0; }
 
+/* Lösung Schritt für Schritt: alles in der Handschrift der App, auch die Formeln */
+.heft { list-style: none; margin: 0; padding: 2px 0 10px; display: grid; gap: 12px; font-size: 24px; line-height: 1.4; }
+.heft li { position: relative; } .heft li:nth-child(3n + 1) { transform: rotate(-.5deg); } .heft li:nth-child(3n) { transform: rotate(.4deg); }
+.heft .wort { display: inline-block; } .heft li { text-wrap: pretty; }
+.weiterlesen { grid-template-columns: auto 1fr; } .weiterlesen .knopf { white-space: nowrap; padding-inline: 12px; font-size: 20px; }
+.heft :is(mi, mn, mtext, mo) { font-family: "Patrick Hand", math; text-transform: none; }
+.aufgabe:has(.heft) .buehne { flex: none; } .aufgabe:has(.heft) .frage { font-size: 20px; line-height: 1.35; color: var(--leise); }
+.stift { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; } .stift svg { position: absolute; left: 0; bottom: 0; width: 30px; height: 30px; }
+.kommentar { display: flex; align-items: flex-end; gap: 16px; } .fuss .kommentar { max-height: none; overflow: visible; padding: 0; }
+.fuss .kommentar .figur { position: static; flex: none; width: 66px; margin-bottom: -14px; }
+.blase { position: relative; flex: 1; align-self: center; min-height: 58px; display: flex; align-items: center; padding: 8px 14px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); font-size: 18px; line-height: 1.3; }
+.blase::before { content: ""; position: absolute; left: -9px; bottom: 16px; width: 14px; height: 14px; border: solid var(--ink); border-width: 0 0 2px 2px; background: var(--papier); transform: rotate(45deg); }
+
 @media (max-height: 740px) {
+  .heft { font-size: 21px; gap: 8px; } .aufgabe:has(.heft) .frage { font-size: 18px; } .aufgabe:has(.heft) .bild .plot { max-width: 215px; }
   .aufgabe { gap: 10px; padding: 4px 20px 12px; } .aufgabe:has(.tasten) .plot { max-width: 205px; } .frage { font-size: 21px; line-height: 1.3; }
   .karte { min-height: 48px; padding: 7px 14px; } .optionen { gap: 8px; } .ablage { min-height: 64px; padding: 8px; } .vorrat { gap: 6px; } .buehne { gap: 10px; } .aufgabe:has(.optionen) .bild .plot { max-width: 270px; } .aufgabe:has(.regler) .bild .plot { max-width: 200px; } .aufgabe:has(.tasten, .regler) .plot:not(.raum, .baum) text:not(.name) { font-size: 18px; } .aufgabe:has(.optionen):not(:has(.regler)) .plot:not(.raum, .baum) text:not(.name) { font-size: 16px; } .regler input { height: 30px; } .regler .wert { font-size: 20px; line-height: 1.1; }
   .anzeige { min-height: 46px; font-size: 27px; } .tasten { gap: 6px; } .tasten button { min-height: 44px; }

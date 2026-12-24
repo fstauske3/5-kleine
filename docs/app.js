@@ -454,7 +454,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       $$("button", feld).forEach(b => b.disabled = true);
       const f = $(".fuss");
       f.className = "fuss " + (ok ? "ok" : "nein");
-      if (!ok && zeige) return rat(f, () => { zeige(); urteil(f, ok, loesung); });
+      if (!ok && zeige) return rat(f, () => vorrechnen(f, loesung, zeige));
       urteil(f, ok, loesung);
     }
     // Falsche Antwort: nochmal versuchen, ins Skript schauen oder die Lösung ansehen
@@ -469,6 +469,53 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         k[0].focus({ preventScroll: true });
       };
       male();
+    }
+    // Lösung zum Mitlesen: ein Schritt nach dem anderen wird ins Heft geschrieben, Socki kommentiert darunter
+    function vorrechnen(f, loesung, zeige) {
+      const { schritte, vorweg } = loesungsschritte(a.erklaerung), folge = a.typ === "reihenfolge";
+      const liste = folge ? a.schritte.map((s, k) => ({ html: `${k + 1}. ${satz(s)}`, sagt: "" })) : schritte.map(s => ({ html: satz(s.zeile), sagt: s.sagt }));
+      if (folge) liste.at(-1).sagt = a.erklaerung;
+      else liste.push({ html: `<span class="marker">Lösung:</span> ${loesung}`, sagt: vorweg, ende: true });
+      const heft = document.createElement("ol");
+      heft.className = "heft";
+      if (a.typ !== "bild") feld.hidden = true;
+      $(".buehne").after(heft);
+      f.innerHTML = `<div class="kommentar">${figur("")}<p class="blase" role="status"><span></span></p></div><div class="zwei weiterlesen"><button class="knopf hell">Alles zeigen</button><button class="knopf">Nächster Schritt</button></div>`;
+      const blase = $(".blase span", f), [alles, naechster] = $$(".knopf", f);
+      const sprueche = ["Schau mir über die Schulter.", "Und weiter geht’s.", "Kannst du den Schritt nachvollziehen?", "Zeile für Zeile, ganz in Ruhe."];
+      let k = 0, laeuft = null;
+      const zeile = still => {
+        const s = liste[k], li = document.createElement("li"), letzter = k === liste.length - 1;
+        li.innerHTML = s.html;
+        $$("mi", li).forEach(m => m.setAttribute("mathvariant", "normal")); // aufrecht, sonst fehlt die Handschrift
+        heft.append(li);
+        setze(li);
+        blase.innerHTML = satz(s.sagt || (letzter ? "Alles klar? Die Aufgabe kommt gleich noch einmal." : sprueche[k % sprueche.length]));
+        setze(blase);
+        k++;
+        if (letzter) {
+          zeige(); // die richtige Antwort erst am Ende verraten
+          alles.parentElement.outerHTML = '<button class="knopf">Weiter</button>';
+          const w = $(".knopf", f);
+          w.onclick = weiter;
+          w.focus({ preventScroll: true });
+        }
+        if (still) return;
+        laeuft = schreibe(li);
+        const unten = li.getBoundingClientRect().bottom - f.getBoundingClientRect().top + 14;
+        if (unten > 0) scrollBy({ top: unten, behavior: "smooth" });
+      };
+      naechster.onclick = () => { laeuft?.sofort(); zeile(); };
+      alles.onclick = () => {
+        laeuft?.sofort();
+        const gesagt = liste.slice(k - 1).map(s => s.sagt).filter(Boolean).join(" ");
+        while (k < liste.length) zeile(true);
+        if (gesagt) { blase.innerHTML = satz(gesagt); setze(blase); }
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+      };
+      naechster.focus({ preventScroll: true });
+      scrollTo(0, 0);
+      zeile();
     }
     function urteil(f, ok, loesung) {
       f.innerHTML = `${figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? "Richtig!" : "Noch nicht ganz"}</span></h2>${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
