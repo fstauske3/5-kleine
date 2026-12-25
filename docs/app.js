@@ -16,9 +16,9 @@ function leseCode(t) {
 const lies = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) ?? sonst; } catch { return sonst; } };
 const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privater Modus */ } };
 let code = leseCode(lies("5k-code", "") || ""), stand, verzeichnis, sockis = [], plan = {};
-// sets: Ergebnisse im Lernpfad, taeglich: Ergebnisse der 5 Kleinen, tage: Übungstage für die Serie
+// sets: Ergebnisse im Lernpfad, taeglich: Ergebnisse der 5 Kleinen, tage: Übungstage für die Serie, merk: Merkliste
 tonAn = lies("5k-ton", true);
-const ladeStand = () => stand = { sets: {}, tage: [], taeglich: {}, ...lies("5k-stand-" + code, {}) };
+const ladeStand = () => stand = { sets: {}, tage: [], taeglich: {}, merk: [], ...lies("5k-stand-" + code, {}) };
 // 1 XP je Aufgabe der 5 Kleinen, die auf Anhieb richtig war. Lernpfade und Mix zählen nicht.
 const xp = () => Object.values(stand.taeglich).reduce((s, t) => s + t.richtig, 0);
 const sichere = () => schreib("5k-stand-" + code, stand);
@@ -41,7 +41,10 @@ async function hole(pfad) {
   try {
     const r = await fetch("aufgaben/" + pfad, { cache: "no-cache", signal: stopp.signal });
     if (!r.ok) throw new Error(pfad + ": " + r.status);
-    return await r.json();
+    const d = await r.json();
+    // Jede Aufgabe weiß, aus welcher Datei sie kommt. Das braucht die Merkliste
+    if (Array.isArray(d.aufgaben)) d.aufgaben.forEach(a => a.ort = pfad.replace(".json", ""));
+    return d;
   } finally { clearTimeout(uhr); }
 }
 
@@ -257,7 +260,43 @@ function zeigeHeute() {
   if (navigator.serviceWorker?.controller) [tag, plusTage(tag, 1)].forEach(t => tagesKleine(t).catch(() => {}));
 }
 
-/* ---------- Profil: Code, Statistik, Sockis, Abmelden ---------- */
+/* ---------- Merkliste: Aufgaben, nach denen man im Unterricht fragen möchte ----------
+   Gespeichert wird nur ein Verweis: { id, ort, frage, am }. id hängt allein am Inhalt der Aufgabe, nicht an ihrem Platz in der Datei. */
+const merkId = a => streuwert(JSON.stringify([a.frage, a.optionen, a.paare, a.schritte, a.bilder, a.plot, a.antwort, a.ziel]));
+const gemerkt = a => stand.merk.some(m => m.id === merkId(a));
+const lesezeichen = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500c4-.700 8-.700 12 0 .400 5.500.300 11.500 0 17.500L12 16l-6 5c-.400-6-.400-12 0-17.500z"/></svg>';
+let merkOffen = false;
+function merke(a) {
+  const id = merkId(a);
+  stand.merk = gemerkt(a) ? stand.merk.filter(m => m.id !== id) : [...stand.merk, { id, ort: a.ort || "", frage: a.frage, am: heute() }];
+  sichere();
+}
+const merkBaustein = m => {
+  // Eine Tagesdatei wie "E/2026-12-21" gehört zu dem Baustein, der dort eingetragen ist
+  const [kurs, tag] = m.ort.split("/"), id = kurs === "skript" ? tag : verzeichnis.kurse[kurs]?.tage.find(t => t.datum === tag)?.bausteine?.[0];
+  return Object.values(verzeichnis.bausteine || {}).flat().find(b => b.id === id);
+};
+const merkHerkunft = m => { const b = merkBaustein(m); return b ? titelVon(b) : "5 Kleine"; };
+// Ganze Aufgabe zum Zeigen und Nochmalrechnen. Zählt wie der Mix nicht für XP und Serie
+async function zeigeGemerkt(m) {
+  const l = (await hole(m.ort + ".json")).aufgaben, a = l.find(a => merkId(a) === m.id) || l.find(a => a.frage === m.frage);
+  if (!a) return hinweis("Aufgabe geändert", "Diese Aufgabe gibt es in der App nicht mehr. Die Frage bleibt aber auf deiner Merkliste stehen.");
+  const b = merkBaustein(m);
+  uebung([{ ...a, skript: b?.seiten?.length ? b.id : undefined }], {});
+}
+function zeigeMerkliste() {
+  const n = stand.merk.length, wo = $("#merkliste");
+  wo.innerHTML = `<details${merkOffen ? " open" : ""}><summary><h2>Merkliste</h2><span>${n === 1 ? "1 Aufgabe" : n ? n + " Aufgaben" : "noch leer"}</span></summary>${n
+    ? `<p class="leise">Danach willst du im Unterricht fragen. Tippe auf eine Aufgabe, um sie ganz zu sehen.</p><ul>${stand.merk.map((m, i) => `<li><button class="karte" data-i="${i}"><span class="leise">${esc(merkHerkunft(m))}</span><span class="text">${satz(m.frage)}</span></button><button class="weg" data-i="${i}" aria-label="Von der Merkliste entfernen">✕</button></li>`).join("")}</ul>`
+    : `<p class="leise">Hier ist noch nichts. Tippe bei einer Aufgabe oben auf das Lesezeichen ${lesezeichen} und frag dann im Unterricht danach.</p>`}</details>`;
+  const d = $("details", wo), passe = () => { if (d.open) setze(d); };
+  d.ontoggle = () => { merkOffen = d.open; passe(); };
+  $$("li .karte", wo).forEach(k => k.onclick = () => lade(() => zeigeGemerkt(stand.merk[k.dataset.i])));
+  $$(".weg", wo).forEach(k => k.onclick = () => { stand.merk.splice(k.dataset.i, 1); sichere(); zeigeMerkliste(); $("summary", wo).focus({ preventScroll: true }); });
+  passe();
+}
+
+/* ---------- Profil: Merkliste, Code, Statistik, Sockis, Abmelden ---------- */
 function laengsteSerie() {
   let best = 0, n = 0, vor = null;
   for (const t of [...new Set(stand.tage)].map(tagNummer).sort((a, b) => a - b)) { n = t - 1 === vor ? n + 1 : 1; vor = t; best = Math.max(best, n); }
@@ -274,6 +313,7 @@ function zeigeProfil() {
     pfade.push({ kurs, b, n: fertig.length, von: liste.length, quote: fertig.length ? prozent(summe) : "" });
   }
   app.innerHTML = `${kopf(true)}<main class="profil">
+  <section class="zettel" id="merkliste"></section>
   <section><h2>Deine 5 Kleinen</h2>
     <div class="ergebnis"><div><b>${alle.von ? prozent(alle) : "–"}</b>auf Anhieb</div><div><b>${new Set(stand.tage).size}</b>${new Set(stand.tage).size === 1 ? "Tag" : "Tage"} geübt</div><div><b>${laengsteSerie()}</b>längste Serie</div></div>
     ${tage.length ? `<p class="leise">${alle.richtig} von ${alle.von} Aufgaben auf Anhieb richtig. Deine letzten Tage:</p><ol class="letzte">${tage.slice(-7).map(t => `<li><span class="punkt" ${kreis(stand.taeglich[t])}>${stand.taeglich[t].richtig}</span>${datum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</li>`).join("")}</ol>` : `<p class="leise">Sobald du deine ersten 5 Kleinen gemacht hast, siehst du hier deine Quote.</p>`}</section>
@@ -292,6 +332,7 @@ function zeigeProfil() {
     });
   };
   male();
+  zeigeMerkliste();
   $("#sichern").onclick = sicherungTeilen;
   $("#einfuegen").onclick = sicherungEinfuegen;
   $$(".fortschritt").forEach(k => k.onclick = () => { const p = pfade[k.dataset.i]; bereich = p.b; reiter = "pfade"; zeigeStart(); });
@@ -388,6 +429,8 @@ function stelleWiederHer(b) {
   for (const [k, v] of Object.entries(b.s.sets || {})) stand.sets[k] = besser(stand.sets[k], v);
   for (const [k, v] of Object.entries(b.s.taeglich || {})) stand.taeglich[k] = !stand.taeglich[k] || v.richtig > stand.taeglich[k].richtig ? v : stand.taeglich[k];
   stand.tage = [...new Set([...stand.tage, ...(b.s.tage || [])])].sort();
+  const neu = (Array.isArray(b.s.merk) ? b.s.merk : []).filter(m => m && typeof m.frage === "string" && typeof m.ort === "string" && !stand.merk.some(x => x.id === m.id));
+  stand.merk = [...stand.merk, ...neu];
   stand.socki ??= b.s.socki;
   sichere();
 }
@@ -407,6 +450,14 @@ function sicherungEinfuegen() {
     if (!b) { $(".fehler", d).textContent = "Das ist keine vollständige Sicherung. Kopiere den ganzen Text noch einmal."; return; }
     d.close(); stelleWiederHer(b); reiter = "profil"; start();
   };
+  d.showModal();
+}
+function hinweis(titel, text) {
+  const d = document.createElement("dialog");
+  d.innerHTML = `<h2>${esc(titel)}</h2><p>${esc(text)}</p><button class="knopf">OK</button>`;
+  document.body.append(d);
+  d.onclose = () => d.remove();
+  $("button", d).onclick = () => d.close();
   d.showModal();
 }
 function frage(titel, text, ja, tun) {
@@ -459,12 +510,30 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     if (!schlange.length) return schluss();
     const { a, neu, nr } = schlange[0], skript = hilfe || baustein(a.skript);
     let pruefe = null, geprueft = false;
-    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="stand"><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div><span class="zaehler">${neu ? `Aufgabe ${nr} von ${von}` : `Noch einmal: Aufgabe ${nr}`}</span></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}${tonKnopf()}</div>
+    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="stand"><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div><span class="zaehler">${neu ? `Aufgabe ${nr} von ${von}` : `Nochmal: Aufgabe ${nr}`}</span></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}<button class="merken bild"></button>${tonKnopf()}</div>
     <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : a.rueckblick === "" ? '<p class="leise">Aktuelles Thema</p>' : "") : '<p class="leise">Jetzt klappt es!</p>'}<div class="buehne"><div class="frage">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });
     if ($(".buch")) $(".buch").onclick = () => zeigeSkript(skript);
+    // Lesezeichen oben, nach einem Fehler und unter der Lösung steht es zusätzlich ausgeschrieben
+    const merkKnopf = '<button class="merken nachsehen"></button>';
+    const merkStand = () => $$(".merken").forEach(b => {
+      const da = gemerkt(a), t = b.classList.contains("bild") ? "" : da ? "Auf der Merkliste" : "Für den Unterricht merken";
+      b.innerHTML = lesezeichen + t;
+      b.setAttribute("aria-pressed", da);
+      if (!t) b.setAttribute("aria-label", "Für den Unterricht merken");
+      b.onclick = () => {
+        merke(a); merkStand();
+        $(".gemerkt")?.remove();
+        const p = document.createElement("p");
+        p.className = "gemerkt"; p.setAttribute("role", "status");
+        p.textContent = gemerkt(a) ? "Gemerkt! Du findest die Aufgabe im Profil." : "Von der Merkliste entfernt.";
+        $(".leiste").append(p);
+        setTimeout(() => p.remove(), 2500);
+      };
+    });
+    merkStand();
     const feld = $(".feld"), knopf = $(".fuss .knopf");
     const bereit = f => { pruefe = f; knopf.disabled = !f; };
 
@@ -485,7 +554,8 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     function rat(f, loese) {
       // Frei wählbar: nochmal versuchen, ins Skript schauen (falls es eins gibt) oder die Lösung ansehen
       const male = () => {
-        f.innerHTML = `${figur("oje")}<div role="status"><h2><span class="marker">Noch nicht ganz</span></h2><p>Versuch es nochmal${skript ? ", wirf einen Blick ins Skript" : ""} oder lass dir die Lösung zeigen.</p></div><div class="${skript ? "drei" : "zwei"}"><button class="knopf">Nochmal</button>${skript ? '<button class="knopf hell">Blick ins Skript</button>' : ""}<button class="knopf hell">Lösung</button></div>`;
+        f.innerHTML = `${figur("oje")}<div role="status"><h2><span class="marker">Noch nicht ganz</span></h2><p>Versuch es nochmal${skript ? ", wirf einen Blick ins Skript" : ""} oder lass dir die Lösung zeigen.</p></div><div class="${skript ? "drei" : "zwei"}"><button class="knopf">Nochmal</button>${skript ? '<button class="knopf hell">Blick ins Skript</button>' : ""}<button class="knopf hell">Lösung</button></div>${merkKnopf}`;
+        merkStand();
         const k = $$(".knopf", f);
         k[0].onclick = () => { schlange.unshift(schlange.pop()); weiter(); };
         if (skript) k[1].onclick = () => zeigeSkript(skript, male);
@@ -560,7 +630,8 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         $$(".zeile", heft).forEach(x => x.classList.toggle("dran", !einzeln && !still && neu.includes(x)));
         if (k === liste.length) {
           zeige(); // die richtige Antwort erst am Ende verraten
-          $(".weiterlesen", f).outerHTML = '<button class="knopf">Weiter</button>';
+          $(".weiterlesen", f).outerHTML = '<button class="knopf">Weiter</button>' + merkKnopf;
+          merkStand();
           const w = $(".knopf", f);
           w.onclick = weiter;
           w.focus({ preventScroll: true });
