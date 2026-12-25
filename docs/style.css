@@ -125,6 +125,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 #merkliste ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; } #merkliste li { display: flex; align-items: center; gap: 4px; }
 #merkliste li .karte { flex: 1; } #merkliste li .karte span.leise, #merkliste .text { display: block; } #merkliste .text { text-wrap: pretty; }
 #merkliste .weg { flex: none; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: none; font-size: 24px; }
+#merkliste #merkloesen { margin: 12px 0 2px; }
 .letzte { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0; padding: 0; text-align: center; font-size: 16px; }
 .letzte .punkt { display: grid; place-items: center; width: 38px; height: 36px; margin: 0 auto 4px; font-size: 20px; box-shadow: none; }
 .fortschritt { display: grid; gap: 7px; } .fortschritt .zeile { display: flex; justify-content: space-between; gap: 10px; } .fortschritt .balken { display: block; width: 100%; }

@@ -298,20 +298,23 @@ function zeigeHeute() {
     return `<li class="${da ? "da" : ""} ${d === tag ? "jetzt" : ""}"><i role="img" aria-label="${da ? "geübt" : "nicht geübt"}">${da ? "✓" : ""}</i>${name}</li>`;
   }).join("");
   app.innerHTML = `${kopf(false)}<main class="tag">${figur(s ? "jubel" : "")}<div class="zettel">${s
-    ? `<div class="tagesstand"><span class="punkt" ${kreis(s)}>${s.richtig}</span><div><h2>Geschafft!</h2><p>${s.richtig} von ${s.von} auf Anhieb. Morgen warten neue Aufgaben auf dich.</p></div></div><button class="knopf blau" id="weiter">Zu den Lernpfaden</button>`
+    ? `<div class="tagesstand"><span class="punkt" ${kreis(s)}>${s.richtig}</span><div><h2>Geschafft!</h2><p>${s.richtig} von ${s.von} auf Anhieb. Morgen warten neue Aufgaben auf dich.</p></div></div>${stand.merk.length ? `<button class="knopf" id="merkloesen">Merkliste lösen</button><p class="leise">${merkText()}</p>` : ""}<button class="knopf blau" id="weiter">Zu den Lernpfaden</button>`
     : aktuellerBaustein(tag) || !ohneTag(tag) ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p id="mischung">2 aktuelle Aufgaben${alt ? ` und ${alt} zur Wiederholung` : ""}</p><button class="knopf" id="los">Los geht’s</button>`
     : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>
   <ol class="woche" aria-label="Diese Woche">${woche}</ol>${belohnung(tag)}</main>${leisteUnten()}`;
   if ($("#los")) $("#los").onclick = () => lade(async () => { const t = heute(); uebung(await meineKleinen(t, true), { tag: t }); });
   if ($("#mischung") && faellig(tag).length) meineKleinen(tag).then(l => { if ($("#mischung") && mischung(l)) $("#mischung").textContent = mischung(l); }, () => {});
   if ($(".belohnung")) $(".belohnung").onclick = () => { reiter = "profil"; zeigeStart(); $("#sockis").scrollIntoView(); };
+  if ($("#merkloesen")) $("#merkloesen").onclick = merkLoesen;
   if ($("#weiter")) $("#weiter").onclick = () => { reiter = "pfade"; zeigeStart(); };
   // Heute und morgen schon laden, damit es unterwegs auch ohne Netz klappt
   if (navigator.serviceWorker?.controller) [tag, plusTage(tag, 1)].forEach(t => meineKleinen(t).catch(() => {}));
 }
 
 /* ---------- Merkliste: Aufgaben, nach denen man im Unterricht fragen möchte ----------
-   Gespeichert wird nur ein Verweis: { id, ort, frage, am }. id hängt allein am Inhalt der Aufgabe, nicht an ihrem Platz in der Datei. */
+   Gespeichert wird nur ein Verweis: { id, ort, frage, am }. id hängt allein am Inhalt der Aufgabe, nicht an ihrem Platz in der Datei.
+   auto: Falsche Aufgaben landen von selbst hier und verschwinden, sobald man sie richtig löst. Selbst Gemerktes bleibt, bis man es entfernt.
+   zuletzt: wann die Aufgabe von der Merkliste aus geübt wurde, damit bei einer langen Liste nicht immer dieselben kommen. */
 const merkId = a => streuwert(JSON.stringify([a.frage, a.optionen, a.paare, a.schritte, a.bilder, a.plot, a.antwort, a.ziel, ...(a.rechnung ? [a.rechnung] : [])]));
 const gemerkt = a => stand.merk.some(m => m.id === merkId(a));
 const lesezeichen = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500c4-.700 8-.700 12 0 .400 5.500.300 11.500 0 17.500L12 16l-6 5c-.400-6-.400-12 0-17.500z"/></svg>';
@@ -321,6 +324,30 @@ function merke(a) {
   stand.merk = gemerkt(a) ? stand.merk.filter(m => m.id !== id) : [...stand.merk, { id, ort: a.ort || "", frage: a.frage, am: heute() }];
   sichere();
 }
+// Erster Versuch einer Aufgabe, egal in welcher Übung. Liefert true, wenn sie dadurch von der Merkliste verschwindet
+function merkeErgebnis(a, ok) {
+  const id = merkId(a), m = stand.merk.find(x => x.id === id), fort = !!(ok && m?.auto);
+  if (m) m.zuletzt = Date.now();
+  if (fort) stand.merk = stand.merk.filter(x => x !== m);
+  else if (!ok && !m) {
+    stand.merk = [...stand.merk, { id, ort: a.ort || "", frage: a.frage, am: heute(), auto: true }];
+    if (stand.merk.length > 60) { const alt = stand.merk.findIndex(x => x.auto); stand.merk.splice(alt, 1); }
+  }
+  sichere();
+  return fort;
+}
+const MERKMENGE = 5; // so viele Aufgaben der Merkliste kommen auf einmal
+const merkText = () => { const n = stand.merk.length; return n > MERKMENGE ? `${MERKMENGE} von ${n} Aufgaben` : n === 1 ? "1 Aufgabe" : n + " Aufgaben"; };
+const merkLoesen = () => lade(async () => {
+  const aus = [];
+  for (const m of [...stand.merk].sort((x, y) => (x.zuletzt || 0) - (y.zuletzt || 0))) {
+    if (aus.length === MERKMENGE) break;
+    const a = m.ort && await holeGemerkt(m).catch(() => null), b = merkBaustein(m);
+    if (a) aus.push({ ...a, skript: b?.seiten?.length ? b.id : undefined });
+  }
+  if (!aus.length) return hinweis("Gerade nicht möglich", "Die Aufgaben auf deiner Merkliste lassen sich gerade nicht laden. Versuch es später noch einmal.");
+  uebung(aus, {});
+});
 const merkBaustein = m => {
   // Eine Tagesdatei wie "E/2026-12-21" gehört zu dem Baustein, der dort eingetragen ist
   const [kurs, tag] = m.ort.split("/"), id = kurs === "skript" || kurs === "kleine" ? tag : verzeichnis.kurse[kurs]?.tage.find(t => t.datum === tag)?.bausteine?.[0];
@@ -339,11 +366,12 @@ async function zeigeGemerkt(m) {
 function zeigeMerkliste() {
   const n = stand.merk.length, wo = $("#merkliste");
   wo.innerHTML = `<details${merkOffen ? " open" : ""}><summary><h2>Merkliste</h2><span>${n === 1 ? "1 Aufgabe" : n ? n + " Aufgaben" : "noch leer"}</span></summary>${n
-    ? `<p class="leise">Danach willst du im Unterricht fragen. Tippe auf eine Aufgabe, um sie ganz zu sehen.</p><ul>${stand.merk.map((m, i) => `<li><button class="karte" data-i="${i}"><span class="leise">${esc(merkHerkunft(m))}</span><span class="text">${satz(m.frage)}</span></button><button class="weg" data-i="${i}" aria-label="Von der Merkliste entfernen">✕</button></li>`).join("")}</ul>`
-    : `<p class="leise">Hier ist noch nichts. Tippe bei einer Aufgabe oben auf das Lesezeichen ${lesezeichen} und frag dann im Unterricht danach.</p>`}</details>`;
+    ? `<p class="leise">Frag im Unterricht nach diesen Aufgaben oder löse sie noch einmal. Was falsch war, verschwindet von hier, sobald du es richtig löst. Was du selbst gemerkt hast, bleibt.</p><button class="knopf" id="merkloesen">Merkliste lösen</button>${n > MERKMENGE ? `<p class="leise">Es kommen immer ${MERKMENGE} Aufgaben auf einmal.</p>` : ""}<ul>${stand.merk.map((m, i) => `<li><button class="karte" data-i="${i}"><span class="leise">${esc(merkHerkunft(m))}</span><span class="text">${satz(m.frage)}</span></button><button class="weg" data-i="${i}" aria-label="Von der Merkliste entfernen">✕</button></li>`).join("")}</ul>`
+    : `<p class="leise">Hier ist noch nichts. Falsche Aufgaben landen von selbst hier. Andere merkst du dir mit dem Lesezeichen ${lesezeichen} oben in der Aufgabe.</p>`}</details>`;
   const d = $("details", wo), passe = () => { if (d.open) setze(d); };
   d.ontoggle = () => { merkOffen = d.open; passe(); };
   $$("li .karte", wo).forEach(k => k.onclick = () => lade(() => zeigeGemerkt(stand.merk[k.dataset.i])));
+  if ($("#merkloesen", wo)) $("#merkloesen", wo).onclick = merkLoesen;
   $$(".weg", wo).forEach(k => k.onclick = () => { stand.merk.splice(k.dataset.i, 1); sichere(); zeigeMerkliste(); $("summary", wo).focus({ preventScroll: true }); });
   passe();
 }
@@ -555,17 +583,19 @@ const alsText = v => String(Math.round(v * 1000) / 1000).replace(".", ",").repla
 // Zahl für eine Formel: negative Zahlen mit Vorzeichen statt Rechenzeichen-Abstand
 const zahlTex = v => v < 0 ? "{-" + alsText(-v) + "}" : alsText(v);
 
-// ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für den Mix. hilfe: Baustein mit Skript und Videos
+// Jede Aufgabe kommt einmal. Was falsch war, steht danach auf der Merkliste und lässt sich von dort aus lösen.
+// ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für Mix und Merkliste. hilfe: Baustein mit Skript und Videos
 function uebung(aufgaben, { tag, set, hilfe }) {
   const schlange = aufgaben.map((a, i) => ({ a, neu: true, nr: i + 1 })), von = aufgaben.length;
-  let fertig = 0, richtig = 0, taste = null;
+  let richtig = 0, taste = null;
 
   function weiter() {
     if (!schlange.length) return schluss();
     const { a, neu, nr } = schlange[0], skript = hilfe || baustein(a.skript);
-    let pruefe = null, geprueft = false;
+    let pruefe = null, geprueft = false, gestrichen = false;
+    const fort = () => { $(".balken i").style.width = nr / von * 100 + "%"; $(".balken").setAttribute("aria-valuenow", nr); };
     const detektiv = a.typ === "fehler", thema = neu ? (a.eigen ? `Noch einmal für dich: ${esc(a.rueckblick)}` : a.rueckblick ? `Wiederholung: ${esc(a.rueckblick)}` : a.rueckblick === "" ? "Aktuelles Thema" : "") : "Jetzt klappt es!";
-    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="stand"><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div><span class="zaehler">${neu ? `Aufgabe ${nr} von ${von}` : `Nochmal: Aufgabe ${nr}`}</span></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}<button class="merken bild"></button>${tonKnopf()}</div>
+    app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="stand"><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${nr - 1}"><i style="width:${(nr - 1) / von * 100}%"></i></div><span class="zaehler">${neu ? `Aufgabe ${nr} von ${von}` : `Nochmal: Aufgabe ${nr}`}</span></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}<button class="merken bild"></button>${tonKnopf()}</div>
     <main class="aufgabe">${thema ? `<p class="leise">${thema}</p>` : ""}<div class="buehne">${detektiv ? `<div class="kommentar">${figur("")}<div class="blase"><div class="frage">${satz(a.frage)}</div></div></div>` : `<div class="frage">${satz(a.frage)}</div>`}${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
@@ -597,10 +627,9 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     function auswertung(ok, loesung, zeige, tipp) {
       klang(ok ? "richtig" : "falsch");
       geprueft = true;
-      if (neu) lerne(a, ok);
+      if (neu) { lerne(a, ok); gestrichen = merkeErgebnis(a, ok); merkStand(); if (ok) richtig++; }
       schlange.shift();
-      if (ok) { fertig++; if (neu) richtig++; } else schlange.push({ a, neu: false, nr });
-      $(".balken i").style.width = fertig / von * 100 + "%";
+      if (ok || !zeige) fort();
       $$("button", feld).forEach(b => b.disabled = true);
       const f = $(".fuss");
       f.className = "fuss " + (ok ? "ok" : "nein");
@@ -616,7 +645,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         merkStand();
         setze(f);
         const k = $$(".knopf", f);
-        k[0].onclick = () => { schlange.unshift(schlange.pop()); weiter(); };
+        k[0].onclick = () => { schlange.unshift({ a, neu: false, nr }); weiter(); }; // die Lösung ist noch nicht verraten
         if (skript) k[1].onclick = () => zeigeSkript(skript, male);
         k.at(-1).onclick = loese;
         k[0].focus({ preventScroll: true });
@@ -626,6 +655,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     // Lösung zum Mitlesen: ein Schritt nach dem anderen wird ins Heft geschrieben. Socki wandert mit und erklärt direkt unter der Zeile, warum man das macht.
     // a.weg: [[Heftzeile, Erklärung], …]. Wissensfragen haben nur einen Schritt, da steht die Antwort sofort da
     function vorrechnen(f, loesung, zeige) {
+      fort();
       const liste = loesungsschritte(a), heft = document.createElement("ol"), einzeln = liste.length === 1;
       if (a.typ !== "reihenfolge" && !detektiv) { // null: die Zeile mit der Lösung. Steht die Antwort schon genauso da, wird sie nicht wiederholt
         const ende = liste.at(-1).zeilen;
@@ -715,7 +745,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       schritt();
     }
     function urteil(f, ok, loesung) {
-      f.innerHTML = `${detektiv ? "" : figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? detektiv ? "Gefunden!" : "Richtig!" : "Noch nicht ganz"}</span></h2>${ok && neu && a.eigen ? "<p>Neulich hat das noch nicht geklappt, jetzt kannst du es.</p>" : ""}${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
+      f.innerHTML = `${detektiv ? "" : figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? detektiv ? "Gefunden!" : "Richtig!" : "Noch nicht ganz"}</span></h2>${ok && neu && a.eigen ? "<p>Neulich hat das noch nicht geklappt, jetzt kannst du es.</p>" : ""}${!ok && loesung ? `<p>${a.typ === "paare" ? "" : "<b>Lösung:</b> "}${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p>${gestrichen ? "<p>Die Aufgabe ist jetzt von deiner Merkliste verschwunden.</p>" : ""}</div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
       setze(f);
       $("button", f).onclick = weiter;
       $("button", f).focus({ preventScroll: true });
@@ -854,7 +884,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         w.setAttribute("aria-pressed", false);
         if (w.dataset.i === b.dataset.i) {
           [w, b].forEach(x => { x.classList.add("ok", "weg"); x.disabled = true; });
-          if (--offen) klang("paar"); else auswertung(fehler === 0, fehler ? "Alle Paare gefunden, aber mit Fehlversuch. Die Aufgabe kommt noch einmal." : "");
+          if (--offen) klang("paar"); else auswertung(fehler === 0, fehler ? "Alle Paare gefunden, aber mit Fehlversuch. Die Aufgabe steht jetzt auf deiner Merkliste." : "");
         } else {
           fehler++;
           klang("falsch");
@@ -877,11 +907,12 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       if (!stand.tage.includes(tag)) stand.tage.push(tag);
     }
     sichere();
-    const neu = sockis.find(s => istFrei(s) && !vorher.includes(s));
+    const neu = sockis.find(s => istFrei(s) && !vorher.includes(s)), loesen = tag && !neu && stand.merk.length > 0; // nach den 5 Kleinen, ein neuer Socki geht vor
     klang(perfekt ? "perfekt" : richtig / von >= .6 ? "gut" : "weiter");
     app.innerHTML = `<div class="ende"><h1><span class="marker">${perfekt ? "Alles auf Anhieb!" : "Geschafft!"}</span></h1>${figur("jubel")}
-    <div class="ergebnis">${tag ? `<div><b>+${richtig}</b>XP</div>` : ""}<div><b>${richtig}/${von}</b>auf Anhieb</div>${tag ? `<div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div>` : `<div><b>${prozent({ richtig, von })}</b>Quote</div>`}</div><button class="knopf">Fertig</button></div>`;
-    $("button").onclick = () => neu ? zeigeGewinn(neu) : zeigeStart();
+    <div class="ergebnis">${tag ? `<div><b>+${richtig}</b>XP</div>` : ""}<div><b>${richtig}/${von}</b>auf Anhieb</div>${tag ? `<div><b>${serie()}</b>${serie() === 1 ? "Tag" : "Tage"} Serie</div>` : `<div><b>${prozent({ richtig, von })}</b>Quote</div>`}</div>${loesen ? `<div><button class="knopf" id="merkloesen">Merkliste lösen</button><p class="leise">${merkText()}</p></div>` : ""}<button class="knopf ${loesen ? "hell" : ""}" id="fertig">Fertig</button></div>`;
+    if (loesen) $("#merkloesen").onclick = merkLoesen;
+    $("#fertig").onclick = () => neu ? zeigeGewinn(neu) : zeigeStart();
     scrollTo(0, 0);
   }
   document.onkeydown = e => {
@@ -906,7 +937,7 @@ app.addEventListener("click", e => {
 
 start();
 // Nur in der lokalen Vorschau: einzelne Aufgaben zum Ansehen öffnen
-if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, meineKleinen, merkId, wiederholung, sicherungstext, leseSicherung, setze });
+if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, meineKleinen, merkId, wiederholung, sicherungstext, leseSicherung, setze, merke });
 if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker;
   let neueFassung = false;
