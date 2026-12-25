@@ -1,5 +1,0 @@
-{
-  "aufgaben": [
-    { "typ": "fehler", "frage": "Ebene durch $A(3;0;1)$ mit $\\vec{n}=\\vektor{2;1;-1}$. Bei der rechten Seite verrechne ich mich.", "rechnung": ["$2x_1+x_2-x_3=d$","$d=2 \\cdot 3+0+1=7$","$2x_1+x_2-x_3=7$"], "richtig": 1, "erklaerung": "Vor $x_3$ steht ein Minus: $d=6+0-1=5$.", "weg": [["$d=2 \\cdot 3+0-1=5$","$A$ wird genau in die linke Seite eingesetzt, mit allen Vorzeichen. Das Minus vor $x_3$ habe ich übersehen."],["$2x_1+x_2-x_3=5$","Der Punkt $A$ muss die Gleichung erfüllen, sonst liegt er gar nicht in der Ebene."]] }
-  ]
-}

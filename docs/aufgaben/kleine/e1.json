@@ -1,5 +1,0 @@
-{
-  "aufgaben": [
-    { "typ": "fehler", "frage": "Welcher Vektor führt von $A(2;-1)$ nach $B(5;3)$? In einer Zeile stimmt ein Vorzeichen nicht.", "rechnung": ["$\\vec{AB}=B-A$","$=\\vektor{5-2;3-1}$","$=\\vektor{3;2}$"], "richtig": 1, "erklaerung": "$A$ hat die zweite Koordinate $-1$. Also ist $3-(-1)=4$ und $\\vec{AB}=\\vektor{3;4}$.", "weg": [["$=\\vektor{5-2;3-(-1)}$","Setz die $-1$ mit ihrem Vorzeichen ein, am besten in einer Klammer. Minus minus wird plus."],["$=\\vektor{3;4}$","Kontrolle: Von der Höhe $-1$ bis zur Höhe 3 sind es 4 Schritte nach oben."]] }
-  ]
-}

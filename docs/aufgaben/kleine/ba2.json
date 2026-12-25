@@ -1,5 +1,0 @@
-{
-  "aufgaben": [
-    { "typ": "fehler", "frage": "Ich vereinfache eine Wurzel. Welche Zeile ist zu schön, um wahr zu sein?", "rechnung": ["$\\sqrt{9+16}$","$=3+4$","$=7$"], "richtig": 1, "erklaerung": "Erst addieren, dann die Wurzel ziehen: $\\sqrt{25}=5$.", "weg": [["$=\\sqrt{25}$","Eine Wurzel darf man nicht auf die Summanden verteilen. Prüf es rückwärts: $7^2=49$, unter der Wurzel steht aber nur 25."],["$=5$","Denk an ein rechtwinkliges Dreieck mit den Seiten 3 und 4: Die lange Seite ist 5, die Abkürzung ist kürzer als der Umweg $3+4$."]] }
-  ]
-}

@@ -7,7 +7,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 function tex(s) {
   const zeichen = { cdot: "·", to: "→", infty: "∞", pi: "π", approx: "≈", le: "≤", ge: "≥", ne: "≠", pm: "±", circ: "∘", times: "×", cap: "∩", cup: "∪", sigma: "σ", mu: "μ", Omega: "Ω", ldots: "…", sim: "∼", alpha: "α", beta: "β", gamma: "γ" };
   let i = 0;
-  const mo = (z, a = "") => `<mo${a}>${esc(z)}</mo>`;
+  // Zeichen, die es in der Handschrift nicht gibt, bekommen class="z" und bleiben in der Formelschrift. Safari zeichnet ∫ und ∑ sonst gar nicht
+  const mo = (z, a = "") => `<mo${/^[\w.,:;!?=+<>()[\]|/%{}*±·×…−′]+$/.test(z) ? "" : ' class="z"'}${a}>${esc(z)}</mo>`;
   const arg = () => {
     while (s[i] === " ") i++;
     if (s[i] === "{") { i++; const g = gruppe("}"); i++; return `<mrow>${g}</mrow>`; }
@@ -28,8 +29,8 @@ function tex(s) {
         case "sqrt":
           if (s[i] === "[") { i++; const g = gruppe("]"); i++; return `<mroot>${arg()}<mrow>${g}</mrow></mroot>`; }
           return `<msqrt>${arg()}</msqrt>`;
-        case "vec": return `<mover accent="true">${arg()}<mo stretchy="true">→</mo></mover>`;
-        case "overline": return `<mover accent="true">${arg()}<mo stretchy="true">‾</mo></mover>`;
+        case "vec": return `<mover accent="true">${arg()}<mo class="z" stretchy="true">→</mo></mover>`;
+        case "overline": return `<mover accent="true">${arg()}<mo class="z" stretchy="true">‾</mo></mover>`;
         case "binom": { const a = arg(), b = arg(); return `<mtable class="binom"><mtr><mtd>${a}</mtd></mtr><mtr><mtd>${b}</mtd></mtr></mtable>`; }
         case "vektor": { // die Klammern zeichnet style.css, weil viele Handyschriften sie nicht strecken
           let z = "";

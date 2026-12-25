@@ -1,5 +1,0 @@
-{
-  "aufgaben": [
-    { "typ": "fehler", "frage": "Ich löse $x^2-6x+5=0$ mit der p-q-Formel. Was habe ich falsch eingesetzt?", "rechnung": ["$p=-6$ und $q=5$","$x=-3 \\pm \\sqrt{9-5}$","$x=-3 \\pm 2$","$x=-1$ oder $x=-5$"], "richtig": 1, "erklaerung": "$-\\frac{p}{2}$ ist $+3$, weil $p$ negativ ist. Die Lösungen sind 5 und 1.", "weg": [["$x=3 \\pm \\sqrt{9-5}$","Vorn steht $-\\frac{p}{2}$. Mit $p=-6$ ist das $-(-3)$, also plus 3."],["$x=5$ oder $x=1$","Probe: $1-6+5=0$. Mit $x=-1$ käme $1+6+5=12$ heraus."]] }
-  ]
-}

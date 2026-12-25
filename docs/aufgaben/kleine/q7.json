@@ -1,5 +1,0 @@
-{
-  "aufgaben": [
-    { "typ": "fehler", "frage": "Unter welchem Winkel trifft $g$ auf $E$? Ich höre einen Schritt zu früh auf.", "rechnung": ["$\\vec{v}$ und $\\vec{n}$ bilden den Winkel $β$.","$\\text{cos}(β)=0,5$, also $β=60°$","Der Schnittwinkel ist $60°$."], "richtig": 2, "erklaerung": "$β$ ist der Winkel zur Normalen. Der Winkel zur Ebene ist $90°-60°=30°$.", "weg": [["Schnittwinkel: $90°-60°=30°$","Der Normalenvektor steht wie ein Fahnenmast auf der Ebene. Wer 60° vom Mast abweicht, ist nur noch 30° vom Boden entfernt."]] }
-  ]
-}

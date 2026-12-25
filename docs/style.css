@@ -202,7 +202,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .pfeil { display: inline-block; } .pfeil svg { display: block; width: 28px; height: 17px; } .marke { white-space: nowrap; }
 .strich { position: relative; white-space: nowrap; color: #d3222a; padding-left: 14px; } .wurzel svg { width: 1.1em; height: .95em; vertical-align: -.12em; } .wurzel sup { font-size: .6em; margin-right: -.3em; } .strich i { font-style: normal; font-size: 1.35em; line-height: 1; }
 .weiterlesen { grid-template-columns: auto 1fr; } .weiterlesen .knopf { white-space: nowrap; padding-inline: 12px; font-size: 20px; }
-.zeile :is(mi, mn, mtext, mo) { font-family: "Patrick Hand", math; text-transform: none; }
+.zeile :is(mi, mn, mtext, mo:not(.z)) { font-family: "Patrick Hand", math; text-transform: none; }
 .aufgabe:has(.heft:not(.suche)) .buehne { flex: none; } .aufgabe:has(.heft:not(.suche)) .frage { font-size: 20px; line-height: 1.35; color: var(--leise); }
 /* Finde den Fehler: Sockis Rechnung, jede Zeile lässt sich antippen */
 .suche { padding: 10px 12px; gap: 2px !important; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); }

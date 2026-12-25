@@ -1,6 +1,0 @@
-{
-  "aufgaben": [
-    { "typ": "fehler", "frage": "Die Gerade $g$ trifft die Ebene $x_1+x_2+2x_3=9$. Wo lande ich falsch?", "rechnung": ["$X_g=\\vektor{1+t;2;t}$","$(1+t)+2+2t=9$, also $t=2$","Schnittpunkt: $S(2;2;2)$"], "richtig": 2, "erklaerung": "$t=2$ gehört in jede Koordinate: $1+2=3$. Der Schnittpunkt ist $S(3;2;2)$.", "weg": [["Schnittpunkt: $S(1+2;2;2)$","$t$ ist noch kein Punkt, sondern nur die Zeitangabe: Nach 2 Schritten ist man da. Wo „da“ ist, sagt erst das Einsetzen in die Gerade."],["$S(3;2;2)$","Probe in der Ebene: $3+2+4=9$. Mit meinem Punkt kam nur 8 heraus."]] },
-    { "typ": "fehler", "frage": "Ich setze eine Gerade in eine Ebene ein und alle $t$ fallen weg. Was schließe ich falsch?", "rechnung": ["Übrig bleibt $5=5$.","Das stimmt für jedes $t$.","Also gibt es keinen gemeinsamen Punkt."], "richtig": 2, "erklaerung": "Wenn es für jedes $t$ stimmt, liegt jeder Punkt der Geraden in der Ebene.", "weg": [["Also liegt $g$ ganz in $E$.","Jedes $t$ steht für einen Punkt der Geraden, und jeder erfüllt die Ebenengleichung. Keinen gemeinsamen Punkt gäbe es bei einem Widerspruch wie $5=3$."]] }
-  ]
-}

@@ -1,6 +1,5 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "frage": "Du faltest ein Blatt Papier immer wieder in der Mitte. Wie viele Lagen liegen nach 6-mal Falten übereinander?", "antwort": 64, "erklaerung": "Jedes Falten verdoppelt: $2^6=64$.", "weg": [["$1 \\to 2 \\to 4 \\to 8$","Jedes Falten verdoppelt die Lagen. Das ist exponentielles Wachstum mit dem Faktor 2."],["$2^6=64$","Sechs Verdopplungen. Es werden so schnell mehr, dass du ein Blatt kaum öfter als 7-mal falten kannst."]] },
-    { "typ": "fehler", "frage": "200 € wachsen jedes Jahr um 5 %. Wie viel ist es nach 2 Jahren? Mein Ergebnis ist zu schön.", "rechnung": ["Startwert: 200 €","Faktor pro Jahr: $1,5$","$200 \\cdot 1,5^2=450$ €"], "richtig": 1, "erklaerung": "5 % sind 0,05. Der Faktor ist 1,05, und nach 2 Jahren sind es 220,50 €.", "weg": [["Faktor pro Jahr: $1,05$","100 % bleiben, 5 % kommen dazu: 105 %, also 1,05. Der Faktor 1,5 wären 50 % Zinsen im Jahr."],["$200 \\cdot 1,05^2=220,50$ €","Kontrolle: 5 % von 200 € sind 10 €. Nach 2 Jahren müssen es etwas mehr als 220 € sein."]] }
+    { "typ": "zahl", "frage": "Du faltest ein Blatt Papier immer wieder in der Mitte. Wie viele Lagen liegen nach 6-mal Falten übereinander?", "antwort": 64, "erklaerung": "Jedes Falten verdoppelt: $2^6=64$.", "weg": [["$1 \\to 2 \\to 4 \\to 8$","Jedes Falten verdoppelt die Lagen. Das ist exponentielles Wachstum mit dem Faktor 2."],["$2^6=64$","Sechs Verdopplungen. Es werden so schnell mehr, dass du ein Blatt kaum öfter als 7-mal falten kannst."]] }
   ]
 }

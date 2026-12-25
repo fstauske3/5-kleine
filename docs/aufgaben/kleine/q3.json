@@ -1,5 +1,0 @@
-{
-  "aufgaben": [
-    { "typ": "fehler", "frage": "Ich berechne $\\vektor{1;0;2} \\times \\vektor{0;1;3}$. In welcher Zeile vertausche ich etwas?", "rechnung": ["I: $0 \\cdot 3-2 \\cdot 1=-2$","II: $1 \\cdot 3-2 \\cdot 0=3$","III: $1 \\cdot 1-0 \\cdot 0=1$"], "richtig": 1, "rueck": ["","","Diese Zeile ist richtig. Der Fehler steckt in einer Zeile, in der die Reihenfolge nicht stimmt."], "erklaerung": "In der zweiten Zeile dreht sich die Reihenfolge: $2 \\cdot 0-1 \\cdot 3=-3$.", "weg": [["II: $2 \\cdot 0-1 \\cdot 3=-3$","In der mittleren Zeile beginnt man unten: erst dritte mal erste, dann erste mal dritte Koordinate. Darum kippt bei mir das Vorzeichen."],["Ergebnis: $\\vektor{-2;-3;1}$","Probe mit dem Skalarprodukt: $-2 \\cdot 1+0+1 \\cdot 2=0$ und $0-3+3=0$. Der Vektor ist zu beiden orthogonal, meiner war es nicht."]] }
-  ]
-}
