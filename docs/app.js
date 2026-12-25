@@ -206,8 +206,10 @@ async function ausPlan(liste) {
   }));
 }
 async function tagesKleine(tag) {
-  const liste = plan[KURS[code[0]]]?.[tag];
-  if (liste?.length === 5) try { return await ausPlan(liste); } catch (e) { console.warn(e); }
+  const liste = plan[KURS[code[0]]]?.[tag], ea = new Set(Object.values(verzeichnis.bausteine).flat().filter(b => b.ea).map(b => b.id));
+  // Grundkurse bekommen nie eA-Aufgaben. Stünde doch eine im Plan, gilt der Ersatz unten
+  const erlaubt = liste?.length === 5 && !(KURS[code[0]].endsWith("gA") && liste.some(v => ea.has(v.split("#")[0])));
+  if (erlaubt) try { return await ausPlan(liste); } catch (e) { console.warn(e); }
   const neu = (ohneTag(tag) ? await ersatzAktuell(tag) : (await setVon(tag)).slice(0, 2)).map(a => ({ ...a, rueckblick: "" }));
   const alt = (await Promise.all(wiederholung(tag).map(async ({ b, i }) => {
     try { const a = (await hole(`skript/${b.id}.json`)).aufgaben; return { ...a[i % a.length], skript: b.seiten?.length ? b.id : undefined, rueckblick: titelVon(b) }; }
