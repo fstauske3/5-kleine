@@ -187,8 +187,8 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .fuss .figur { position: absolute; right: 14px; bottom: 100%; width: 84px; }
 .fuss.ok .marker { --m: var(--gruen); }
 .fuss.nein .marker { --m: var(--pink); }
-.fuss > div { max-height: 36dvh; overflow: auto; padding-left: .2em; }
-.fuss > .zwei, .fuss > .drei { max-height: none; overflow: visible; padding: 0; }
+.fuss > div { max-height: 36dvh; overflow: auto; padding: 0 0 8px .2em; margin-bottom: -8px; }
+.fuss > .zwei, .fuss > .drei { max-height: none; overflow: visible; padding: 0; margin: 0; }
 
 /* Lösung Schritt für Schritt: alles in der Handschrift der App, auch die Formeln */
 .heft { list-style: none; margin: 0; padding: 2px 0 10px; display: grid; gap: 12px; font-size: 24px; line-height: 1.4; }
@@ -203,7 +203,15 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .strich { position: relative; white-space: nowrap; color: #d3222a; padding-left: 14px; } .wurzel svg { width: 1.1em; height: .95em; vertical-align: -.12em; } .wurzel sup { font-size: .6em; margin-right: -.3em; } .strich i { font-style: normal; font-size: 1.35em; line-height: 1; }
 .weiterlesen { grid-template-columns: auto 1fr; } .weiterlesen .knopf { white-space: nowrap; padding-inline: 12px; font-size: 20px; }
 .zeile :is(mi, mn, mtext, mo) { font-family: "Patrick Hand", math; text-transform: none; }
-.aufgabe:has(.heft) .buehne { flex: none; } .aufgabe:has(.heft) .frage { font-size: 20px; line-height: 1.35; color: var(--leise); }
+.aufgabe:has(.heft:not(.suche)) .buehne { flex: none; } .aufgabe:has(.heft:not(.suche)) .frage { font-size: 20px; line-height: 1.35; color: var(--leise); }
+/* Finde den Fehler: Sockis Rechnung, jede Zeile lässt sich antippen */
+.suche { padding: 10px 12px; gap: 2px !important; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); }
+.suche .zeile { min-height: 46px; padding: 5px 8px; border-radius: 10px 14px 9px 13px; cursor: pointer; align-content: center; } .suche .zeile:not(.gleichung) { display: flow-root; line-height: 36px; }
+.suche .zeile[aria-pressed=true] { background: var(--gelb); } .suche .zeile:not([role]) { cursor: default; }
+.suche .stimmt { background: var(--pink); }
+.suche .ertappt::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 9px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='9'%3E%3Cpath d='M0 5 Q5.500 -1 11 5 T22 5' fill='none' stroke='%23d3222a' stroke-width='2.400'/%3E%3C/svg%3E") repeat-x; }
+.berichtigung { margin: 0 0 -6px; } .buehne > .kommentar .frage { flex: 1; } .buehne > .kommentar .blase { font-size: inherit; }
+.aufgabe:has(.suche) .buehne { flex: none; }
 .stift { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; } .stift svg { position: absolute; left: 0; bottom: 0; width: 30px; height: 30px; }
 .kommentar { display: flex; align-items: flex-end; gap: 16px; } .heft .kommentar { z-index: 1; margin: 2px 0 8px; }
 .kommentar .figur { flex: none; width: 62px; margin: 0; }
@@ -213,7 +221,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 @media (max-width: 380px) { .leiste { gap: 6px; padding-inline: 10px; } .leiste button { width: 40px; } }
 @media (max-width: 350px) { .aufgabe .heft { font-size: 17.5px; } .heft .gleichung { column-gap: 3px; } .strich { padding-left: 8px; } }
 @media (max-height: 740px) {
-  .heft { font-size: 21px; gap: 8px; } .aufgabe:has(.heft) .frage { font-size: 18px; } .aufgabe:has(.heft) .bild .plot { max-width: 215px; }
+  .heft { font-size: 21px; gap: 8px; } .aufgabe:has(.heft:not(.suche)) .frage { font-size: 18px; } .aufgabe:has(.heft) .bild .plot { max-width: 215px; }
   .aufgabe { gap: 10px; padding: 4px 20px 12px; } .aufgabe:has(.tasten) .plot { max-width: 205px; } .frage { font-size: 21px; line-height: 1.3; }
   .karte { min-height: 48px; padding: 7px 14px; } .optionen { gap: 8px; } .ablage { min-height: 64px; padding: 8px; } .vorrat { gap: 6px; } .buehne { gap: 10px; } .aufgabe:has(.optionen) .bild .plot { max-width: 270px; } .aufgabe:has(.regler) .bild .plot { max-width: 200px; } .aufgabe:has(.tasten, .regler) .plot:not(.raum, .baum) text:not(.name) { font-size: 18px; } .aufgabe:has(.optionen):not(:has(.regler)) .plot:not(.raum, .baum) text:not(.name) { font-size: 16px; } .regler input { height: 30px; } .regler .wert { font-size: 20px; line-height: 1.1; }
   .anzeige { min-height: 46px; font-size: 27px; } .tasten { gap: 6px; } .tasten button { min-height: 44px; }

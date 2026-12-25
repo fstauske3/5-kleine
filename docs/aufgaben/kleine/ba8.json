@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Ich löse $(x-2)(x+3)=0$. Eine Lösung ist falsch. Aus welcher Zeile kommt sie?", "rechnung": ["Ein Faktor muss 0 sein.","$x-2=0$, also $x=2$","$x+3=0$, also $x=3$"], "richtig": 2, "erklaerung": "$3+3=6$, nicht 0. Die zweite Lösung ist $-3$.", "weg": [["$x+3=0$, also $x=-3$","Frag dich: Welche Zahl plus 3 ergibt 0? Das kann nur $-3$ sein. In der Klammer steht immer das umgekehrte Vorzeichen der Lösung."]] }
+  ]
+}

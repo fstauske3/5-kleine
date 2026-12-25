@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Die lange Seite ist 13, eine kurze 5. Ich suche die andere kurze Seite. Wo hakt es?", "rechnung": ["$a^2+5^2=13^2$","<> $a^2+25=169$","<-25> $a^2=194$","Also ist $a \\approx 13,9$."], "richtig": 2, "erklaerung": "$169-25=144$. Die Seite ist 12 lang.", "weg": [["$a^2+25=169$","Der Ansatz stimmt: Die beiden Quadrate der kurzen Seiten ergeben zusammen das der langen."],["<-25> $a^2=144$","Die 25 wird auf beiden Seiten abgezogen. Ich habe sie rechts addiert."],["Also ist $a=12$.","Meine 13,9 war länger als die längste Seite. Das kann in einem rechtwinkligen Dreieck nie sein."]] }
+  ]
+}

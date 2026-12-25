@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Abstand von $P$ zu $g$ mit $\\vec{AP} \\times \\vec{v}=\\vektor{2;4;4}$ und $|\\vec{v}|=3$. Welche Zeile ist falsch?", "rechnung": ["$d=\\frac{|\\vec{AP} \\times \\vec{v}|}{|\\vec{v}|}$","$|\\vec{AP} \\times \\vec{v}|=2+4+4=10$","$d=\\frac{10}{3}$"], "richtig": 1, "erklaerung": "Die Länge ist $\\sqrt{2^2+4^2+4^2}=6$. Also ist $d=\\frac{6}{3}=2$.", "weg": [["$|\\vec{AP} \\times \\vec{v}|=\\sqrt{4+16+16}=6$","Die Länge eines Vektors ist der direkte Weg, nicht der Weg an den Achsen entlang. Den direkten Weg liefert Pythagoras."],["$d=\\frac{6}{3}=2$","Fläche des Parallelogramms geteilt durch seine Grundseite ergibt die Höhe, und das ist der Abstand."]] }
+  ]
+}

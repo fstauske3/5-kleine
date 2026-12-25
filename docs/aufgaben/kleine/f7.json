@@ -1,0 +1,6 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Ich leite $f(x)=(x^2+1)^3$ mit der Kettenregel ab. Was ist schiefgegangen?", "rechnung": ["$v(x)=x^2+1$ und $v'(x)=2x$","$u(v)=v^3$ und $u'(v)=3v^2$","$f'(x)=2x \\cdot 3x^2$","$f'(x)=6x^3$"], "richtig": 2, "erklaerung": "In $3v^2$ gehört für $v$ die ganze Klammer: $f'(x)=2x \\cdot 3(x^2+1)^2$.", "weg": [["$f'(x)=2x \\cdot 3(x^2+1)^2$","$v$ ist nur ein Platzhalter für das ganze Paket $x^2+1$. Ich habe stattdessen nur $x$ eingesetzt und das Paket unterwegs verloren."],["$f'(x)=6x \\cdot (x^2+1)^2$","Die Klammer bleibt beim Ableiten der äußeren Funktion unverändert, die innere Ableitung $2x$ kommt als Faktor dazu."]] },
+    { "typ": "fehler", "frage": "Wie steil ist $f(x)=\\sqrt{6x+4}$ bei $x=2$? In einer Zeile habe ich etwas verloren.", "rechnung": ["$v(x)=6x+4$ und $v'(x)=6$","$f'(x)=\\frac{6}{2\\sqrt{6x+4}}$","$f'(2)=\\frac{6}{2 \\cdot 16}$","$f'(2)=\\frac{3}{16}$"], "richtig": 2, "erklaerung": "Unter der Wurzel steht 16, die Wurzel selbst ist 4. Also ist $f'(2)=\\frac{6}{8}=\\frac{3}{4}$.", "weg": [["$f'(2)=\\frac{6}{2\\sqrt{16}}$","Beim Einsetzen bleibt das Wurzelzeichen stehen. Ich habe die 16 ausgerechnet und dabei die Wurzel fallen lassen."],["$f'(2)=\\frac{6}{2 \\cdot 4}=\\frac{3}{4}$","Kontrolle: Von $x=2$ auf $x=3$ wächst $f$ von 4 auf etwa 4,7. Das passt gut zu einer Steigung um 0,75."]] }
+  ]
+}

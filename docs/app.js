@@ -16,9 +16,10 @@ function leseCode(t) {
 const lies = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) ?? sonst; } catch { return sonst; } };
 const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privater Modus */ } };
 let code = leseCode(lies("5k-code", "") || ""), stand, verzeichnis, sockis = [], plan = {};
-// sets: Ergebnisse im Lernpfad, taeglich: Ergebnisse der 5 Kleinen, tage: Übungstage für die Serie, merk: Merkliste
+// sets: Ergebnisse im Lernpfad, taeglich: Ergebnisse der 5 Kleinen, tage: Übungstage für die Serie, merk: Merkliste,
+// nochmal: eigene Fehler, die später noch einmal kommen, eigene: welche davon heute dran sind, gesucht: zuletzt gelöste Fehlersuchen
 tonAn = lies("5k-ton", true);
-const ladeStand = () => stand = { sets: {}, tage: [], taeglich: {}, merk: [], ...lies("5k-stand-" + code, {}) };
+const ladeStand = () => stand = { sets: {}, tage: [], taeglich: {}, merk: [], nochmal: [], gesucht: [], ...lies("5k-stand-" + code, {}) };
 // 1 XP je Aufgabe der 5 Kleinen, die auf Anhieb richtig war. Lernpfade und Mix zählen nicht.
 const xp = () => Object.values(stand.taeglich).reduce((s, t) => s + t.richtig, 0);
 const sichere = () => schreib("5k-stand-" + code, stand);
@@ -221,6 +222,62 @@ async function tagesKleine(tag) {
   return aus;
 }
 
+/* ---------- Persönliche Wiederholung: Was falsch war, kommt nach 2 Tagen, einer Woche und drei Wochen noch einmal ----------
+   Gespeichert wird nur auf diesem Gerät und nur ein Verweis: { id, ort, frage, stufe, am }. am ist der Tag, ab dem die Aufgabe wieder dran ist.
+   Bis zu 2 der 3 Wiederholungen in den 5 Kleinen werden dadurch ersetzt. Es bleiben immer 5 Aufgaben, 2 davon aktuell. */
+const ABSTAND = [2, 7, 21];
+function lerne(a, ok) {
+  if (!a.ort) return;
+  const id = merkId(a), tag = heute(), e = stand.nochmal.find(x => x.id === id);
+  if (!ok) stand.nochmal = [...stand.nochmal.filter(x => x !== e), { id, ort: a.ort, frage: a.frage, stufe: 0, am: plusTage(tag, ABSTAND[0]) }].slice(-80);
+  else if (e && e.am <= tag) { // rechtzeitig wieder gekonnt: der nächste Abstand ist größer, nach dem dritten Mal sitzt es
+    if (++e.stufe < ABSTAND.length) e.am = plusTage(tag, ABSTAND[e.stufe]); else stand.nochmal = stand.nochmal.filter(x => x !== e);
+  } else return;
+  sichere();
+}
+// Eigene Fehler, die an einem Tag dran sind. Grundkurse bekommen auch hier keine eA-Aufgaben
+const faellig = tag => stand.nochmal.filter(m => m.am <= tag && !(merkBaustein(m)?.ea && KURS[code[0]].endsWith("gA"))).sort((x, y) => x.am.localeCompare(y.am));
+async function meineKleinen(tag, beginnt) {
+  const liste = await tagesKleine(tag);
+  if (liste.length < 5) return liste;
+  // Wer die Übung verlässt und neu beginnt, bekommt am selben Tag dieselben Aufgaben
+  const dran = stand.eigene?.tag === tag ? stand.eigene.liste : faellig(tag), genommen = [];
+  for (const m of dran) {
+    if (genommen.length === 2) break;
+    if (liste.some(a => merkId(a) === m.id)) continue; // kommt heute ohnehin
+    const b = merkBaustein(m), a = b && await holeGemerkt(m).catch(() => null);
+    if (!a) continue;
+    // möglichst die Wiederholung aus demselben Themenbereich ersetzen
+    const frei = [2, 3, 4].filter(k => !liste[k].eigen), k = frei.find(k => Object.values(verzeichnis.bausteine).flat().find(x => titelVon(x) === liste[k].rueckblick)?.bereich === b.bereich) ?? frei.at(-1);
+    liste[k] = { ...a, skript: b.seiten?.length ? b.id : undefined, rueckblick: titelVon(b), eigen: true };
+    genommen.push(m);
+  }
+  if (beginnt) { stand.eigene = { tag, liste: genommen.map(({ id, ort, frage }) => ({ id, ort, frage })) }; sichere(); }
+  return liste;
+}
+const mischung = liste => {
+  const e = liste.filter(a => a.eigen).length, w = liste.length - 2 - e;
+  return e ? `2 aktuelle Aufgaben, ${e} aus deinen Fehlern und ${w} zur Wiederholung` : "";
+};
+
+/* ---------- Finde den Fehler: fünf Rechnungen von Socki aus dem, was schon behandelt ist ---------- */
+function suchThemen() {
+  const eigen = PFADE[KURS[code[0]]].at(-1), e = verzeichnis.kurse[KURS[code[0]]], da = new Set(verzeichnis.fehler || []);
+  return allePfade().filter(b => da.has(b.id) && (!bausteineVon(eigen).includes(b) || !e.behandelt || e.behandelt.includes(b.id) || b.id === e.aktuell));
+}
+async function fehlersuche() {
+  const alle = (await Promise.all(suchThemen().map(b => hole(`kleine/${b.id}.json`).then(d => d.aufgaben.filter(a => a.typ === "fehler").map(a => ({ a: { ...a, skript: b.seiten?.length ? b.id : undefined }, b, id: merkId(a) })), () => [])))).flat();
+  if (!alle.length) throw new Error("Keine Fehlersuche für diesen Kurs");
+  // Zuerst, was am längsten nicht dran war, und möglichst fünf verschiedene Themen
+  const alt = new Map(stand.gesucht.map((id, i) => [id, i])), rest = mische(alle).sort((x, y) => (alt.get(x.id) ?? -1) - (alt.get(y.id) ?? -1)), aus = [];
+  while (aus.length < 5 && rest.length) {
+    const k = Math.max(0, rest.findIndex(x => !aus.some(y => y.b === x.b)));
+    aus.push(...rest.splice(k, 1));
+  }
+  return aus.map(x => x.a);
+}
+const starteSuche = () => lade(async () => uebung(await fehlersuche(), { suche: true }));
+
 // Von Rot (nichts richtig) bis Grün (alles richtig)
 const STUFEN = ["#ff8f8f", "#ffb07c", "#ffd071", "#fff06a", "#d2ef7b", "#8ce38a"];
 const kreis = s => `style="background:${STUFEN[Math.floor(s.richtig * 5 / s.von)]}"`;
@@ -252,20 +309,22 @@ function zeigeHeute() {
     return `<li class="${da ? "da" : ""} ${d === tag ? "jetzt" : ""}"><i role="img" aria-label="${da ? "geübt" : "nicht geübt"}">${da ? "✓" : ""}</i>${name}</li>`;
   }).join("");
   app.innerHTML = `${kopf(false)}<main class="tag">${figur(s ? "jubel" : "")}<div class="zettel">${s
-    ? `<div class="tagesstand"><span class="punkt" ${kreis(s)}>${s.richtig}</span><div><h2>Geschafft!</h2><p>${s.richtig} von ${s.von} auf Anhieb. Morgen warten neue Aufgaben auf dich.</p></div></div><button class="knopf blau" id="weiter">Weiter üben</button>`
-    : aktuellerBaustein(tag) || !ohneTag(tag) ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p>2 aktuelle Aufgaben${alt ? ` und ${alt} zur Wiederholung` : ""}</p><button class="knopf" id="los">Los geht’s</button>`
+    ? `<div class="tagesstand"><span class="punkt" ${kreis(s)}>${s.richtig}</span><div><h2>Geschafft!</h2><p>${s.richtig} von ${s.von} auf Anhieb. Morgen warten neue Aufgaben auf dich.</p></div></div>${suchThemen().length ? '<button class="knopf" id="suche">Finde Sockis Fehler</button>' : ""}<button class="knopf ${suchThemen().length ? "hell" : "blau"}" id="weiter">Zu den Lernpfaden</button>`
+    : aktuellerBaustein(tag) || !ohneTag(tag) ? `<h2><span class="marker">Deine 5 Kleinen für heute</span></h2><p id="mischung">2 aktuelle Aufgaben${alt ? ` und ${alt} zur Wiederholung` : ""}</p><button class="knopf" id="los">Los geht’s</button>`
     : "<p>Für deinen Kurs gibt es noch keine Aufgaben.</p>"}</div>
   <ol class="woche" aria-label="Diese Woche">${woche}</ol>${belohnung(tag)}</main>${leisteUnten()}`;
-  if ($("#los")) $("#los").onclick = () => lade(async () => { const t = heute(); uebung(await tagesKleine(t), { tag: t }); });
+  if ($("#los")) $("#los").onclick = () => lade(async () => { const t = heute(); uebung(await meineKleinen(t, true), { tag: t }); });
+  if ($("#suche")) $("#suche").onclick = starteSuche;
+  if ($("#mischung") && faellig(tag).length) meineKleinen(tag).then(l => { if ($("#mischung") && mischung(l)) $("#mischung").textContent = mischung(l); }, () => {});
   if ($(".belohnung")) $(".belohnung").onclick = () => { reiter = "profil"; zeigeStart(); $("#sockis").scrollIntoView(); };
   if ($("#weiter")) $("#weiter").onclick = () => { reiter = "pfade"; zeigeStart(); };
   // Heute und morgen schon laden, damit es unterwegs auch ohne Netz klappt
-  if (navigator.serviceWorker?.controller) [tag, plusTage(tag, 1)].forEach(t => tagesKleine(t).catch(() => {}));
+  if (navigator.serviceWorker?.controller) [tag, plusTage(tag, 1)].forEach(t => meineKleinen(t).catch(() => {}));
 }
 
 /* ---------- Merkliste: Aufgaben, nach denen man im Unterricht fragen möchte ----------
    Gespeichert wird nur ein Verweis: { id, ort, frage, am }. id hängt allein am Inhalt der Aufgabe, nicht an ihrem Platz in der Datei. */
-const merkId = a => streuwert(JSON.stringify([a.frage, a.optionen, a.paare, a.schritte, a.bilder, a.plot, a.antwort, a.ziel]));
+const merkId = a => streuwert(JSON.stringify([a.frage, a.optionen, a.paare, a.schritte, a.bilder, a.plot, a.antwort, a.ziel, ...(a.rechnung ? [a.rechnung] : [])]));
 const gemerkt = a => stand.merk.some(m => m.id === merkId(a));
 const lesezeichen = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500c4-.700 8-.700 12 0 .400 5.500.300 11.500 0 17.500L12 16l-6 5c-.400-6-.400-12 0-17.500z"/></svg>';
 let merkOffen = false;
@@ -280,9 +339,11 @@ const merkBaustein = m => {
   return Object.values(verzeichnis.bausteine || {}).flat().find(b => b.id === id);
 };
 const merkHerkunft = m => { const b = merkBaustein(m); return b ? titelVon(b) : "5 Kleine"; };
+// Aufgabe zu einem gespeicherten Verweis, auch wenn sie inzwischen etwas geändert wurde
+const holeGemerkt = async m => { const l = (await hole(m.ort + ".json")).aufgaben; return l.find(a => merkId(a) === m.id) || l.find(a => a.frage === m.frage); };
 // Ganze Aufgabe zum Zeigen und Nochmalrechnen. Zählt wie der Mix nicht für XP und Serie
 async function zeigeGemerkt(m) {
-  const l = (await hole(m.ort + ".json")).aufgaben, a = l.find(a => merkId(a) === m.id) || l.find(a => a.frage === m.frage);
+  const a = await holeGemerkt(m);
   if (!a) return hinweis("Aufgabe geändert", "Diese Aufgabe gibt es in der App nicht mehr. Die Frage bleibt aber auf deiner Merkliste stehen.");
   const b = merkBaustein(m);
   uebung([{ ...a, skript: b?.seiten?.length ? b.id : undefined }], {});
@@ -319,7 +380,7 @@ function zeigeProfil() {
   <section class="zettel" id="merkliste"></section>
   <section><h2>Deine 5 Kleinen</h2>
     <div class="ergebnis"><div><b>${alle.von ? prozent(alle) : "–"}</b>auf Anhieb</div><div><b>${new Set(stand.tage).size}</b>${new Set(stand.tage).size === 1 ? "Tag" : "Tage"} geübt</div><div><b>${laengsteSerie()}</b>längste Serie</div></div>
-    ${tage.length ? `<p class="leise">${alle.richtig} von ${alle.von} Aufgaben auf Anhieb richtig. Deine letzten Tage:</p><ol class="letzte">${tage.slice(-7).map(t => `<li><span class="punkt" ${kreis(stand.taeglich[t])}>${stand.taeglich[t].richtig}</span>${datum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</li>`).join("")}</ol>` : `<p class="leise">Sobald du deine ersten 5 Kleinen gemacht hast, siehst du hier deine Quote.</p>`}</section>
+    ${tage.length ? `<p class="leise">${alle.richtig} von ${alle.von} Aufgaben auf Anhieb richtig. Deine letzten Tage:</p><ol class="letzte">${tage.slice(-7).map(t => `<li><span class="punkt" ${kreis(stand.taeglich[t])}>${stand.taeglich[t].richtig}</span>${datum(t).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}</li>`).join("")}</ol>` : `<p class="leise">Sobald du deine ersten 5 Kleinen gemacht hast, siehst du hier deine Quote.</p>`}${stand.nochmal.length ? `<p class="leise">${stand.nochmal.length === 1 ? "Eine Aufgabe, die noch nicht geklappt hat, kommt" : `${stand.nochmal.length} Aufgaben, die noch nicht geklappt haben, kommen`} später noch einmal. Wenn du eine davon dreimal mit Abstand kannst, sitzt sie.</p>` : ""}</section>
   <section><h2>Deine Lernpfade</h2>${pfade.map((p, i) => `<button class="karte fortschritt" data-i="${i}"><span class="zeile"><b>${jahrVon(p.kurs)}: ${esc(p.b)}</b><span>${p.n} von ${p.von}</span></span><span class="balken"><i style="width:${p.n / p.von * 100}%"></i></span>${p.n ? `<span class="leise">${p.quote} der Aufgaben auf Anhieb richtig</span>` : ""}</button>`).join("")}</section>
   <section id="sockis"><h2>Dein Socki</h2><p class="leise">Mach eine Woche lang jeden Tag deine 5 Kleinen, von Montag bis Sonntag. Dann gehört dir der Socki dieser Woche.${sockis.filter(s => s.start && heute() >= s.start.ab && heute() <= plusTage(s.start.ab, 6)).map(s => ` In der Startwoche reichen ${s.start.tage} Tage.`).join("")}</p><div class="regal"></div></section>
   <section class="zettel code"><h2>Dein Login-Code</h2><p class="nummer">${mitStrich(code)}</p><p class="leise">Schreib ihn dir auf. Mit ihm findest du deinen Fortschritt auf diesem Gerät wieder.</p></section>
@@ -389,10 +450,11 @@ function zeigePfade() {
     <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${k}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span>${p.b.seiten?.length ? `<button class="nachsehen" data-k="${k}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button>` : ""}</div></li>`; };
   app.innerHTML = `${kopf(true)}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b).replace(" ", "<br>")}</button>`).join("")}</div>
   <ul class="pfad">${gruppen.map(g => `<li class="trenner" role="separator"><span>${g.jahr}</span></li>${g.liste.map(b => eintrag(punkte[i])).join("")}`).join("")}</ul>
-  <div class="mix">${skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen</p>` : "<p>Hier gibt es noch keine Bausteine.</p>"}</div>${leisteUnten()}`;
+  <div class="mix">${skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen</p>${suchThemen().length ? '<button class="knopf" id="suche">Finde Sockis Fehler</button><p class="leise">Fünf Rechnungen von Socki, in jeder ist eine Zeile falsch</p>' : ""}` : "<p>Hier gibt es noch keine Bausteine.</p>"}</div>${leisteUnten()}`;
   $$(".bereiche button").forEach((b, i) => b.onclick = () => { bereich = bereiche[i]; zeigeStart(); });
   $$("button.punkt").forEach((k, i) => k.onclick = () => lade(async () => uebung((await hole(punkte[i].datei)).aufgaben, { set: punkte[i].set, hilfe: punkte[i].b.seiten?.length ? punkte[i].b : undefined })));
   $$(".nachsehen").forEach(k => k.onclick = () => zeigeSkript(punkte[k.dataset.k].b));
+  if ($("#suche")) $("#suche").onclick = starteSuche;
   if ($("#mix")) $("#mix").onclick = () => lade(async () => uebung(await mix(skript.map(b => `skript/${b.id}.json`)), {}));
 }
 // Bleibt die App über Nacht offen, gibt es beim nächsten Hinsehen die neuen Aufgaben.
@@ -434,6 +496,8 @@ function stelleWiederHer(b) {
   stand.tage = [...new Set([...stand.tage, ...(b.s.tage || [])])].sort();
   const neu = (Array.isArray(b.s.merk) ? b.s.merk : []).filter(m => m && typeof m.frage === "string" && typeof m.ort === "string" && !stand.merk.some(x => x.id === m.id));
   stand.merk = [...stand.merk, ...neu];
+  const offen = (Array.isArray(b.s.nochmal) ? b.s.nochmal : []).filter(m => m && typeof m.frage === "string" && typeof m.ort === "string" && /^\d{4}-\d\d-\d\d$/.test(m.am) && ABSTAND[m.stufe] && !stand.nochmal.some(x => x.id === m.id));
+  stand.nochmal = [...stand.nochmal, ...offen];
   stand.socki ??= b.s.socki;
   sichere();
 }
@@ -504,8 +568,8 @@ const alsText = v => String(Math.round(v * 1000) / 1000).replace(".", ",").repla
 // Zahl für eine Formel: negative Zahlen mit Vorzeichen statt Rechenzeichen-Abstand
 const zahlTex = v => v < 0 ? "{-" + alsText(-v) + "}" : alsText(v);
 
-// ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {} für den Mix. hilfe: Baustein mit Skript und Videos
-function uebung(aufgaben, { tag, set, hilfe }) {
+// ziel: {tag} für die 5 Kleinen des Tages, {set} für ein Set im Lernpfad, {suche} für Sockis Fehler, {} für den Mix. hilfe: Baustein mit Skript und Videos
+function uebung(aufgaben, { tag, set, suche, hilfe }) {
   const schlange = aufgaben.map((a, i) => ({ a, neu: true, nr: i + 1 })), von = aufgaben.length;
   let fertig = 0, richtig = 0, taste = null;
 
@@ -513,8 +577,9 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     if (!schlange.length) return schluss();
     const { a, neu, nr } = schlange[0], skript = hilfe || baustein(a.skript);
     let pruefe = null, geprueft = false;
+    const detektiv = a.typ === "fehler", thema = neu ? (a.eigen ? `Noch einmal für dich: ${esc(a.rueckblick)}` : a.rueckblick ? `Wiederholung: ${esc(a.rueckblick)}` : a.rueckblick === "" ? "Aktuelles Thema" : "") : "Jetzt klappt es!";
     app.innerHTML = `<div class="leiste"><button aria-label="Übung verlassen">✕</button><div class="stand"><div class="balken" role="progressbar" aria-valuemin="0" aria-valuemax="${von}" aria-valuenow="${fertig}"><i style="width:${fertig / von * 100}%"></i></div><span class="zaehler">${neu ? `Aufgabe ${nr} von ${von}` : `Nochmal: Aufgabe ${nr}`}</span></div>${hilfe || (skript && !neu) ? '<button class="buch" aria-label="Skript und Videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button>' : ""}<button class="merken bild"></button>${tonKnopf()}</div>
-    <main class="aufgabe">${neu ? (a.rueckblick ? `<p class="leise">Wiederholung: ${esc(a.rueckblick)}</p>` : a.rueckblick === "" ? '<p class="leise">Aktuelles Thema</p>' : "") : '<p class="leise">Jetzt klappt es!</p>'}<div class="buehne"><div class="frage">${satz(a.frage)}</div>${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
+    <main class="aufgabe">${thema ? `<p class="leise">${thema}</p>` : ""}<div class="buehne">${detektiv ? `<div class="kommentar">${figur("")}<div class="blase"><div class="frage">${satz(a.frage)}</div></div></div>` : `<div class="frage">${satz(a.frage)}</div>`}${a.plot ? `<div class="bild">${plot(a.regler ? { ...a.plot, werte: Object.fromEntries(a.regler.map(r => [r.name, r.start])) } : a.plot)}</div>` : ""}</div><div class="feld" style="display:contents"></div></main>
     <footer class="fuss"><button class="knopf" disabled>Prüfen</button></footer>`;
     scrollTo(0, 0);
     $(".leiste button").onclick = () => frage("Übung verlassen?", "Dein Fortschritt in dieser Übung geht verloren.", "Verlassen", () => { taste = null; zeigeStart(); });
@@ -541,24 +606,29 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     const bereit = f => { pruefe = f; knopf.disabled = !f; };
 
     // zeige: färbt die richtige Antwort ein. Nach einem Fehler erst, wenn man die Lösung sehen möchte.
-    function auswertung(ok, loesung, zeige) {
+    // tipp: Rückmeldung genau zu dieser falschen Antwort, falls es eine gibt
+    function auswertung(ok, loesung, zeige, tipp) {
       klang(ok ? "richtig" : "falsch");
       geprueft = true;
+      if (neu) lerne(a, ok);
+      if (neu && detektiv) { const id = merkId(a); stand.gesucht = [...stand.gesucht.filter(x => x !== id), id].slice(-200); sichere(); }
       schlange.shift();
       if (ok) { fertig++; if (neu) richtig++; } else schlange.push({ a, neu: false, nr });
       $(".balken i").style.width = fertig / von * 100 + "%";
       $$("button", feld).forEach(b => b.disabled = true);
       const f = $(".fuss");
       f.className = "fuss " + (ok ? "ok" : "nein");
-      if (!ok && zeige) return rat(f, () => vorrechnen(f, loesung, zeige));
+      if (detektiv) $(".buehne .kommentar .figur").outerHTML = figur(ok ? "jubel" : "oje"); // Socki sitzt schon oben, unten würde er die Rechnung verdecken
+      if (!ok && zeige) return rat(f, () => vorrechnen(f, loesung, zeige), tipp);
       urteil(f, ok, loesung);
     }
     // Falsche Antwort: nochmal versuchen, ins Skript schauen oder die Lösung ansehen
-    function rat(f, loese) {
+    function rat(f, loese, tipp) {
       // Frei wählbar: nochmal versuchen, ins Skript schauen (falls es eins gibt) oder die Lösung ansehen
       const male = () => {
-        f.innerHTML = `${figur("oje")}<div role="status"><h2><span class="marker">Noch nicht ganz</span></h2><p>Versuch es nochmal${skript ? ", wirf einen Blick ins Skript" : ""} oder lass dir die Lösung zeigen.</p></div><div class="${skript ? "drei" : "zwei"}"><button class="knopf">Nochmal</button>${skript ? '<button class="knopf hell">Blick ins Skript</button>' : ""}<button class="knopf hell">Lösung</button></div>${merkKnopf}`;
+        f.innerHTML = `${detektiv ? "" : figur("oje")}<div role="status"><h2><span class="marker">Noch nicht ganz</span></h2><p>${tipp ? satz(tipp) : `Versuch es nochmal${skript ? ", wirf einen Blick ins Skript" : ""} oder lass dir die Lösung zeigen.`}</p></div><div class="${skript ? "drei" : "zwei"}"><button class="knopf">Nochmal</button>${skript ? '<button class="knopf hell">Blick ins Skript</button>' : ""}<button class="knopf hell">Lösung</button></div>${merkKnopf}`;
         merkStand();
+        setze(f);
         const k = $$(".knopf", f);
         k[0].onclick = () => { schlange.unshift(schlange.pop()); weiter(); };
         if (skript) k[1].onclick = () => zeigeSkript(skript, male);
@@ -571,15 +641,20 @@ function uebung(aufgaben, { tag, set, hilfe }) {
     // a.weg: [[Heftzeile, Erklärung], …]. Wissensfragen haben nur einen Schritt, da steht die Antwort sofort da
     function vorrechnen(f, loesung, zeige) {
       const liste = loesungsschritte(a), heft = document.createElement("ol"), einzeln = liste.length === 1;
-      if (a.typ !== "reihenfolge") { // null: die Zeile mit der Lösung. Steht die Antwort schon genauso da, wird sie nicht wiederholt
+      if (a.typ !== "reihenfolge" && !detektiv) { // null: die Zeile mit der Lösung. Steht die Antwort schon genauso da, wird sie nicht wiederholt
         const ende = liste.at(-1).zeilen;
         if (a.optionen && ende.at(-1) === a.optionen[a.richtig]) ende.pop();
         ende.push(null);
       }
       gleichungen(liste);
       heft.className = "heft";
-      if (a.typ !== "bild") feld.hidden = true;
+      if (a.typ !== "bild" && !detektiv) feld.hidden = true;
       $(".buehne").after(heft);
+      if (detektiv) { // Sockis Rechnung bleibt stehen, der Fehler ist rot markiert, darunter steht die Berichtigung
+        zeige();
+        heft.before(feld);
+        heft.insertAdjacentHTML("beforebegin", '<p class="leise berichtigung">So stimmt es:</p>');
+      }
       f.innerHTML = `<div class="zwei weiterlesen"><button class="knopf hell">Alles zeigen</button><button class="knopf">Nächster Schritt</button></div>`;
       const [alles, naechster] = $$(".knopf", f), socki = document.createElement("li");
       socki.className = "kommentar";
@@ -632,7 +707,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         });
         $$(".zeile", heft).forEach(x => x.classList.toggle("dran", !einzeln && !still && neu.includes(x)));
         if (k === liste.length) {
-          zeige(); // die richtige Antwort erst am Ende verraten
+          if (!detektiv) zeige(); // die richtige Antwort erst am Ende verraten
           $(".weiterlesen", f).outerHTML = '<button class="knopf">Weiter</button>' + merkKnopf;
           merkStand();
           const w = $(".knopf", f);
@@ -654,7 +729,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
       schritt();
     }
     function urteil(f, ok, loesung) {
-      f.innerHTML = `${figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? "Richtig!" : "Noch nicht ganz"}</span></h2>${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
+      f.innerHTML = `${detektiv ? "" : figur(ok ? "jubel" : "oje")}<div role="status"><h2><span class="marker">${ok ? detektiv ? "Gefunden!" : "Richtig!" : "Noch nicht ganz"}</span></h2>${ok && neu && a.eigen ? "<p>Neulich hat das noch nicht geklappt, jetzt kannst du es.</p>" : ""}${!ok && loesung ? `<p><b>Lösung:</b> ${loesung}</p>` : ""}<p>${satz(a.erklaerung)}</p></div><button class="knopf ${ok ? "gut" : "schlecht"}">Weiter</button>`;
       setze(f);
       $("button", f).onclick = weiter;
       $("button", f).focus({ preventScroll: true });
@@ -683,9 +758,50 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         bereit(() => {
           const ok = +b.dataset.i === a.richtig;
           b.classList.add(ok ? "ok" : "nein");
-          auswertung(ok, bild ? "das grün umrandete Bild." : satz(a.optionen[a.richtig]), () => karten.find(x => +x.dataset.i === a.richtig).classList.add("ok"));
+          auswertung(ok, bild ? "das grün umrandete Bild." : satz(a.optionen[a.richtig]), () => karten.find(x => +x.dataset.i === a.richtig).classList.add("ok"), a.rueck?.[b.dataset.i]);
         });
       });
+    } else if (detektiv) {
+      // Finde den Fehler: Socki schreibt eine Rechnung ins Heft, genau eine Zeile ist falsch. rechnung: Heftzeilen wie bei "weg", richtig: die Zeile mit dem Fehler
+      const block = [{ zeilen: [...a.rechnung] }], heft = document.createElement("ol"), stifte = [];
+      gleichungen(block);
+      heft.className = "heft suche";
+      heft.setAttribute("aria-label", "Sockis Rechnung");
+      feld.append(heft);
+      const maße = spalten(heft, block);
+      let offen = null, lauf = null;
+      const zeilen = block[0].zeilen.map((z, i) => {
+        const li = document.createElement("li");
+        li.className = "zeile";
+        li.dataset.i = i;
+        for (const [k, v] of [["role", "button"], ["tabindex", 0], ["aria-pressed", false], ["aria-label", `Zeile ${i + 1}: ${(z.links ? `${z.links} ${z.rechts}` : z).replace(/\$/g, "")}`]]) li.setAttribute(k, v);
+        if (z.links) { li.classList.add("gleichung"); for (const x in maße[z.block]) li.style.setProperty("--" + x, maße[z.block][x] + "px"); }
+        li.innerHTML = z.links ? gleichung(z) : satz(z);
+        $$("mi", li).forEach(m => m.setAttribute("mathvariant", "normal"));
+        heft.append(li);
+        if (offen) stifte.push(offen);
+        stifte.push(li);
+        offen = $(".strich", li);
+        return li;
+      });
+      feld.insertAdjacentHTML("beforeend", '<p class="hinweis">Tippe auf die Zeile mit dem Fehler.</p>');
+      zeilen.forEach((li, i) => {
+        li.onclick = () => {
+          if (geprueft) return;
+          zeilen.forEach(x => x.setAttribute("aria-pressed", x === li));
+          bereit(() => {
+            const ok = i === a.richtig, falsch = zeilen[a.richtig];
+            lauf?.sofort();
+            $(".hinweis", feld)?.remove();
+            zeilen.forEach(x => { x.removeAttribute("role"); x.removeAttribute("tabindex"); x.removeAttribute("aria-pressed"); });
+            li.classList.add(ok ? "ertappt" : "stimmt");
+            auswertung(ok, "", () => { li.classList.remove("stimmt"); falsch.classList.add("ertappt"); }, a.rueck?.[i] || (i > a.richtig ? "Der Fehler passiert schon weiter oben. Ab da rechne ich mit dem falschen Ergebnis weiter." : i ? "Diese Zeile stimmt noch. Der Fehler kommt erst danach." : "Das ist nur der Anfang, hier stimmt noch alles."));
+          });
+        };
+        li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); li.click(); } };
+      });
+      // Beim ersten Mal schreibt Socki die Rechnung zügig hin. Ein Tipp aufs Heft zeigt alles sofort
+      if (neu) { requestAnimationFrame(() => { if (heft.isConnected && !geprueft) lauf = schreibeAlle(stifte, .45); }); heft.addEventListener("click", () => lauf?.sofort()); }
     } else if (a.typ === "tippen") {
       // Stelle im Graphen oder Säule im Histogramm antippen. ziel: [x, y] oder [x, null], wenn nur die Stelle zählt
       const svg = $(".buehne .plot"), [zx, zy] = a.ziel, p = a.plot;
@@ -720,7 +836,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         if (geprueft) return;
         if (z === "⌫") t = t.slice(0, -1); else if (t.length < 10) t += z;
         $(".anzeige span").textContent = t || "\u00a0";
-        bereit(Number.isFinite(zahlAus(t)) ? () => auswertung(Math.abs(zahlAus(t) - a.antwort) <= (a.toleranz ?? 0.005) + 1e-9, satz(a.loesung || "$" + alsText(a.antwort).replace("−", "-") + "$") + (a.einheit ? " " + satz(a.einheit) : ""), () => {}) : null);
+        bereit(Number.isFinite(zahlAus(t)) ? () => auswertung(Math.abs(zahlAus(t) - a.antwort) <= (a.toleranz ?? 0.005) + 1e-9, satz(a.loesung || "$" + alsText(a.antwort).replace("−", "-") + "$") + (a.einheit ? " " + satz(a.einheit) : ""), () => {}, a.fallen?.find(([w]) => Math.abs(zahlAus(t) - w) <= .0051)?.[1]) : null);
       };
       $$(".tasten button", feld).forEach(b => b.onclick = () => taste(b.dataset.z));
     } else if (a.typ === "reihenfolge") {
@@ -804,7 +920,7 @@ app.addEventListener("click", e => {
 
 start();
 // Nur in der lokalen Vorschau: einzelne Aufgaben zum Ansehen öffnen
-if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, wiederholung, sicherungstext, leseSicherung, setze });
+if (/^(localhost)?$/.test(location.hostname)) Object.assign(window, { zeigeAufgaben: a => uebung(a, {}), tagesKleine, meineKleinen, fehlersuche, suchThemen, merkId, wiederholung, sicherungstext, leseSicherung, setze });
 if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker;
   let neueFassung = false;

@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Wie groß ist die Fläche unter $f(x)=\\frac{2}{x^2}$ ab $x=1$? Welche Zeile ist falsch?", "rechnung": ["$\\int_1^r \\frac{2}{x^2} \\,dx=[-\\frac{2}{x}]_1^r$","$=-\\frac{2}{r}+2$","Für $r \\to \\infty$ wird das unendlich."], "richtig": 2, "erklaerung": "$\\frac{2}{r}$ geht gegen 0, wenn $r$ wächst. Übrig bleibt die Fläche 2.", "weg": [["Für $r \\to \\infty$ geht $\\frac{2}{r}$ gegen 0.","2 Pizzen für immer mehr Leute: Jeder bekommt immer weniger, am Ende fast nichts. Ich habe geglaubt, dass mit $r$ auch das Ergebnis riesig wird."],["Die Fläche ist 2.","Das Gebiet reicht unendlich weit, wird aber so schnell so dünn, dass die Fläche nie über 2 kommt."]] }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Ich berechne das Volumen eines Spats. Welche Zeile kann nicht stimmen?", "rechnung": ["$\\vec{a} \\times \\vec{b}=\\vektor{0;0;4}$ und $\\vec{c}=\\vektor{1;2;-3}$","$\\vektor{0;0;4} \\circ \\vektor{1;2;-3}=-12$","Also ist $V=-12$."], "richtig": 2, "erklaerung": "Ein Volumen ist nie negativ. Mit dem Betrag wird $V=12$.", "weg": [["$V=|-12|=12$","Das Minus verrät nur, dass $\\vec{c}$ auf der anderen Seite der Grundfläche liegt. In die Kiste passt trotzdem gleich viel hinein."]] }
+  ]
+}

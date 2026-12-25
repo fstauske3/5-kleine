@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Ich berechne $4-2 \\cdot (-3)$. In welcher Zeile halte ich eine Regel nicht ein?", "rechnung": ["$4-2 \\cdot (-3)$","$=2 \\cdot (-3)$","$=-6$"], "richtig": 1, "erklaerung": "Punkt vor Strich: Erst $-2 \\cdot (-3)=6$, dann $4+6=10$.", "weg": [["$=4+6$","Erst wird multipliziert: $-2$ mal $-3$ ist $+6$. Ich habe zuerst $4-2$ gerechnet, das darf man nur, wenn dort eine Klammer steht."],["$=10$","Es wird etwas Negatives abgezogen, darum muss mehr als 4 herauskommen."]] }
+  ]
+}

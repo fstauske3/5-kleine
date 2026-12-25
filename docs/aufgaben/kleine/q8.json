@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Drei Ebenen, ein Schnittpunkt. Beim Rückwärtseinsetzen geht bei mir etwas schief.", "rechnung": ["III: $2x_3=6$, also $x_3=3$","II: $x_2+x_3=4$, also $x_2=1$","I: $x_1-2x_2=1$, also $x_1=-1$","$S(-1;1;3)$"], "richtig": 2, "erklaerung": "$x_1-2=1$ ergibt $x_1=3$. Der Schnittpunkt ist $S(3;1;3)$.", "weg": [["I: $x_1-2=1$, also $x_1=3$","Die 2 muss durch Addieren verschwinden, nicht durch Abziehen. Probe mit meinem Wert: $-1-2=-3$ und nicht 1."],["$S(3;1;3)$","Eingesetzt wird von unten nach oben, das war richtig."]] }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "fehler", "frage": "Es ist $f(x)=x^2-x$. Ich berechne $f(-3)$. Findest du die falsche Zeile?", "rechnung": ["$f(-3)=(-3)^2-(-3)$","$=9-(-3)$","$=6$","Der Graph geht durch $(-3|6)$."], "richtig": 2, "erklaerung": "Minus minus wird plus: $9+3=12$. Der Graph geht durch $(-3|12)$.", "weg": [["$=9+3=12$","Minus eine negative Zahl macht das Ergebnis größer. Wenn dir jemand 3 € Schulden wegnimmt, hast du 3 € mehr."],["Der Graph geht durch $(-3|12)$.","Die eingesetzte Zahl ist die x-Koordinate, das Ergebnis die Höhe."]] }
+  ]
+}

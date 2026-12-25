@@ -1,5 +1,6 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "frage": "Ein Punkt hat von einer Ebene den Abstand 7. Du spiegelst ihn an der Ebene. Wie weit ist er von seinem Spiegelpunkt entfernt?", "antwort": 14, "erklaerung": "Bis zur Ebene sind es 7, dahinter noch einmal 7.", "weg": [["$7+7=14$","Denk an dich vor dem Spiegel: Dein Bild steht so weit hinter dem Glas, wie du davor stehst. Der Weg führt senkrecht durch die Ebene, darum addieren sich beide Abstände."]] }
+    { "typ": "zahl", "frage": "Ein Punkt hat von einer Ebene den Abstand 7. Du spiegelst ihn an der Ebene. Wie weit ist er von seinem Spiegelpunkt entfernt?", "antwort": 14, "erklaerung": "Bis zur Ebene sind es 7, dahinter noch einmal 7.", "weg": [["$7+7=14$","Denk an dich vor dem Spiegel: Dein Bild steht so weit hinter dem Glas, wie du davor stehst. Der Weg führt senkrecht durch die Ebene, darum addieren sich beide Abstände."]] },
+    { "typ": "fehler", "frage": "Abstand von $P(3;1;2)$ zu $E: 2x_1+x_2+2x_3=2$. Am Ende stimmt etwas nicht.", "rechnung": ["$2 \\cdot 3+1+2 \\cdot 2-2=9$","$|\\vec{n}|=\\sqrt{4+1+4}=3$","$d=9 \\cdot 3=27$"], "richtig": 2, "erklaerung": "Durch die Länge des Normalenvektors wird geteilt: $d=\\frac{9}{3}=3$.", "weg": [["$d=\\frac{9}{3}=3$","Die 9 misst mit dem Normalenvektor als Maßstab, und der ist 3 lang. Erst nach dem Teilen durch 3 ist es ein echter Abstand in Längeneinheiten."]] }
   ]
 }

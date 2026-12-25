@@ -53,16 +53,16 @@ function spalten(heft, schritte) {
   return maße;
 }
 
-// Schreibt mehrere Zeilen nacheinander. sofort() zeigt den Rest ohne Schreiben
-function schreibeAlle(zeilen) {
+// Schreibt mehrere Zeilen nacheinander. sofort() zeigt den Rest ohne Schreiben. eile < 1 schreibt schneller
+function schreibeAlle(zeilen, eile = 1) {
   let lauf = null, abbruch = false;
   zeilen.slice(1).forEach(z => z.style.visibility = "hidden");
-  (async () => { for (const z of zeilen) { z.style.visibility = ""; if (abbruch) continue; lauf = schreibe(z); await lauf.fertig; } })();
+  (async () => { for (const z of zeilen) { z.style.visibility = ""; if (abbruch) continue; lauf = schreibe(z, eile); await lauf.fertig; } })();
   return { sofort() { abbruch = true; zeilen.forEach(z => z.style.visibility = ""); lauf?.sofort(); } };
 }
 
 // Schreibt eine Zeile Wort für Wort von links nach rechts, ein Bleistift fährt mit. Liefert { fertig, sofort }.
-function schreibe(zeile) {
+function schreibe(zeile, eile = 1) {
   const woerter = [];
   const zerlege = k => {
     for (const n of [...k.childNodes]) {
@@ -78,15 +78,15 @@ function schreibe(zeile) {
   zerlege(zeile);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !zeile.animate) return { fertig: Promise.resolve(), sofort() {} };
   const rand = zeile.getBoundingClientRect(), kaesten = woerter.map(w => w.getBoundingClientRect());
-  const breite = kaesten.reduce((s, r) => s + r.width, 0) || 1, tempo = Math.min(11, 3800 / breite), laeufe = [], weg = [];
+  const breite = kaesten.reduce((s, r) => s + r.width, 0) || 1, tempo = Math.min(11, 3800 / breite) * eile, laeufe = [], weg = [];
   let t = 0;
   woerter.forEach((w, k) => {
-    const r = kaesten[k], dauer = Math.max(110, r.width * tempo);
+    const r = kaesten[k], dauer = Math.max(110 * eile, r.width * tempo);
     laeufe.push(w.animate([{ clipPath: "inset(-30% 100% -30% -4%)" }, { clipPath: "inset(-30% -4% -30% -4%)" }], { duration: dauer, delay: t, fill: "backwards" }));
     // Der Stift wippt beim Schreiben, bei Brüchen und Vektoren über die ganze Höhe
     const n = Math.max(2, Math.round(r.width / 6));
     for (let i = 0; i <= n; i++) weg.push([t + dauer * i / n, r.left - rand.left + r.width * i / n, r.top - rand.top + r.height * (i % 2 ? .38 : .74)]);
-    t += dauer + 60;
+    t += dauer + 60 * eile;
   });
   const stift = document.createElement("span");
   stift.className = "stift"; stift.setAttribute("aria-hidden", "true");

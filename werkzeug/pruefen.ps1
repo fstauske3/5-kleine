@@ -60,8 +60,20 @@ foreach ($auftrag in $auftraege) {
           elseif ($a.plot.saeulen) { if ($a.ziel[0] -lt [int]$a.plot.ab -or $a.ziel[0] -ge [int]$a.plot.ab + @($a.plot.saeulen).Count) { [void]$fehler.Add("${hier}: Säule nicht im Histogramm") } }
           elseif ($a.ziel[0] -le $a.plot.x[0] -or $a.ziel[0] -ge $a.plot.x[1] -or ($null -ne $a.ziel[1] -and ($a.ziel[1] -le $a.plot.y[0] -or $a.ziel[1] -ge $a.plot.y[1]))) { [void]$fehler.Add("${hier}: Ziel außerhalb des Graphen") }
         }
+        'fehler' { # Finde den Fehler: genau eine falsche Zeile in Sockis Rechnung
+          $z = @($a.rechnung)
+          if ($z.Count -lt 3 -or $z.Count -gt 7 -or $null -eq $a.richtig -or $a.richtig -lt 0 -or $a.richtig -ge $z.Count) { [void]$fehler.Add("${hier}: Rechnung oder richtig ungültig") }
+          if (@($z | Select-Object -Unique).Count -ne $z.Count) { [void]$fehler.Add("${hier}: doppelte Zeile in der Rechnung") }
+          for ($q = 0; $q -lt $z.Count; $q++) { if ($z[$q] -match '^<' -and ($q -eq 0 -or $z[$q] -notmatch '^<[^>]*> \$[^$]*=' -or $z[$q - 1] -notmatch '=')) { [void]$fehler.Add("${hier}: Umformung '$($z[$q])' passt nicht") } }
+        }
         default { [void]$fehler.Add("${hier}: unbekannter Typ '$($a.typ)'") }
       }
+      # Rückmeldungen gehören zu falschen Antworten: rueck je Option oder Zeile, fallen je falscher Zahl
+      if ($a.rueck) {
+        $n = @(if ($a.typ -eq 'bild') { $a.bilder } elseif ($a.typ -eq 'fehler') { $a.rechnung } else { $a.optionen }).Count
+        if ($a.typ -notin 'wahl', 'bild', 'fehler' -or @($a.rueck).Count -gt $n -or @($a.rueck)[$a.richtig]) { [void]$fehler.Add("${hier}: Rückmeldungen passen nicht zu den Antworten") }
+      }
+      foreach ($w in @($a.fallen | Where-Object { $_ })) { if ($a.typ -ne 'zahl' -or -not $w[1] -or [math]::Abs($w[0] - $a.antwort) -le $(if ($null -ne $a.toleranz) { $a.toleranz } else { 0.005 })) { [void]$fehler.Add("${hier}: Rückmeldung zu $($w[0]) passt nicht") } }
       # Regler sind nur eine Hilfe bei Auswahlaufgaben mit Graph
       foreach ($r in @($a.regler | Where-Object { $_ })) {
         if ($a.typ -ne 'wahl' -or -not $a.plot -or -not $r.name -or $r.schritt -le 0 -or $r.start -lt $r.von -or $r.start -gt $r.bis) { [void]$fehler.Add("${hier}: Regler '$($r.name)' ungültig") }
@@ -78,7 +90,7 @@ foreach ($auftrag in $auftraege) {
         if ($s[0] -match '^<' -and ($s[0] -notmatch '^<[^>]*> \$[^$]*=' -or $davor -notmatch '=')) { [void]$fehler.Add("${hier}: Umformung '$($s[0])' passt nicht") }
         $davor = $s[0]
       }
-      foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ }) + @($a.weg | ForEach-Object { $_ })) {
+      foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ }) + @($a.weg | ForEach-Object { $_ }) + @($a.rechnung) + @($a.rueck) + @($a.fallen | Where-Object { $_ } | ForEach-Object { $_[1] })) {
         if (-not $t) { continue }
         if (([regex]::Matches($t, '\$').Count % 2) -ne 0) { [void]$fehler.Add("${hier}: ungerade Zahl von Dollarzeichen") }
         foreach ($m in [regex]::Matches($t, '\\([a-zA-Z]+)')) { if ($befehle -notcontains $m.Groups[1].Value) { [void]$fehler.Add("${hier}: unbekannter Formelbefehl \$($m.Groups[1].Value)") } }

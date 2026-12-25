@@ -1,5 +1,6 @@
 {
   "aufgaben": [
-    { "typ": "zahl", "frage": "Tarif A kostet 10 € im Monat, egal wie viel du surfst. Tarif B kostet 2 € und dazu 2 € pro GB. Bei wie vielen GB sind beide gleich teuer?", "antwort": 4, "einheit": "GB", "erklaerung": "$2x+2=10$ ergibt $x=4$.", "weg": [["$2x+2=10$","Links steht Tarif B mit $x$ GB, rechts Tarif A."],["<-2> $2x=8$","Diese 8 € bleiben für das Datenvolumen."],["<:2> $x=4$","Wer weniger surft, nimmt B. Wer mehr surft, nimmt A. Im Bild wäre das der Schnittpunkt zweier Geraden."]] }
+    { "typ": "zahl", "frage": "Tarif A kostet 10 € im Monat, egal wie viel du surfst. Tarif B kostet 2 € und dazu 2 € pro GB. Bei wie vielen GB sind beide gleich teuer?", "antwort": 4, "einheit": "GB", "erklaerung": "$2x+2=10$ ergibt $x=4$.", "weg": [["$2x+2=10$","Links steht Tarif B mit $x$ GB, rechts Tarif A."],["<-2> $2x=8$","Diese 8 € bleiben für das Datenvolumen."],["<:2> $x=4$","Wer weniger surft, nimmt B. Wer mehr surft, nimmt A. Im Bild wäre das der Schnittpunkt zweier Geraden."]] },
+    { "typ": "fehler", "frage": "Welche Gerade geht durch $A(2|1)$ und $B(4|5)$? Irgendwo kippt ein Vorzeichen.", "rechnung": ["$m=\\frac{5-1}{4-2}=2$","$1=2 \\cdot 2+b$","<-4> $3=b$","$y=2x+3$"], "richtig": 2, "erklaerung": "$1-4=-3$. Die Gerade ist $y=2x-3$.", "weg": [["$1=2 \\cdot 2+b$","$A$ liegt auf der Geraden, darum passt $x=2$ und $y=1$ in die Gleichung."],["<-4> $-3=b$","Von 1 aus 4 nach unten: Da landest du unter der Null."],["$y=2x-3$","Kontrolle mit $B$: $2 \\cdot 4-3=5$. Passt."]] }
   ]
 }
