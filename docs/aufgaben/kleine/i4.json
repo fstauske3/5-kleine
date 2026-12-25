@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Es ist $f(x)=x^3-4x$. Was ergibt $\\int_{-2}^2 f(x) \\,dx$?", "plot": {"flaeche":[-2,2],"graphen":[{"poly":[0,-4,0,1]}],"x":[-3,3],"y":[-4,4]}, "optionen": ["0","den ganzen Flächeninhalt","ein Flächenstück"], "richtig": 0, "erklaerung": "Ein Stück zählt positiv, das andere negativ. Zusammen ergibt das 0.", "weg": [["$\\int_{-2}^0 f(x) \\,dx=4$","Links liegt die Fläche über der x-Achse und zählt positiv."],["$\\int_0^2 f(x) \\,dx=-4$","Rechts liegt sie darunter und zählt negativ, wie Schulden."],["$4-4=0$","Willst du den Flächeninhalt, rechnest du die Stücke einzeln und ohne Vorzeichen: $4+4=8$."]] }
+  ]
+}

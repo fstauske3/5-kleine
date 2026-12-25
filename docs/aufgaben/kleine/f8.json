@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Es ist $h(x)=f(x) \\cdot g(x)$. Bekannt sind $f(3)=2$, $f'(3)=0$, $g(3)=4$ und $g'(3)=5$. Wie groß ist $h'(3)$?", "antwort": 10, "erklaerung": "Produktregel: $h'(3)=0 \\cdot 4+2 \\cdot 5=10$.", "weg": [["$h'(3)=f'(3) \\cdot g(3)+f(3) \\cdot g'(3)$","Die Funktionsterme brauchst du nicht. Die vier Werte an der Stelle 3 reichen aus."],["$=0 \\cdot 4+2 \\cdot 5=10$","Einfach $f'(3) \\cdot g'(3)$ ergäbe 0. Das ist falsch, denn $h$ wächst hier, weil $g$ wächst."]] }
+  ]
+}

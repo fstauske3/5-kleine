@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Ein Punkt hat von einer Ebene den Abstand 7. Du spiegelst ihn an der Ebene. Wie weit ist er von seinem Spiegelpunkt entfernt?", "antwort": 14, "erklaerung": "Bis zur Ebene sind es 7, dahinter noch einmal 7.", "weg": [["$7+7=14$","Denk an dich vor dem Spiegel: Dein Bild steht so weit hinter dem Glas, wie du davor stehst. Der Weg führt senkrecht durch die Ebene, darum addieren sich beide Abstände."]] }
+  ]
+}

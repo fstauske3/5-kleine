@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Ein Becken hat die Zuflussrate $f(t)=t \\cdot (4-t)$ in Litern pro Minute. Nach wie vielen Minuten ist es am vollsten?", "antwort": 4, "einheit": "min", "erklaerung": "Bis $t=4$ ist die Rate positiv, danach negativ. Also ist das Becken bei $t=4$ am vollsten.", "weg": [["$t \\cdot (4-t)=0$","Voller wird es, solange die Rate positiv ist. Du suchst also die Stelle, an der sie von plus zu minus wechselt."],["<> $t=0$ oder $t=4$",""],["$f(5)=-5$","Ab $t=4$ fließt Wasser ab. Bei $t=2$ strömt es am schnellsten, aber voller wird es auch danach noch."]] }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Du hast nur 2 Gleichungen für 3 Unbekannte. Was kann nicht passieren?", "optionen": ["genau eine Lösung","unendlich viele Lösungen","gar keine Lösung"], "richtig": 0, "erklaerung": "Zwei Gleichungen legen drei Unbekannte nie eindeutig fest. Es gibt keine oder unendlich viele Lösungen.", "weg": [["$x+y+z=1$","Jede solche Gleichung beschreibt eine Ebene. Lösungen sind die Punkte, die auf beiden Ebenen liegen."],["$x+y+z=2$","Diese Ebene ist parallel zur ersten, dann gibt es gar keinen gemeinsamen Punkt. Sonst treffen sich zwei Ebenen in einer ganzen Geraden, wie zwei Buchseiten am Buchrücken. Ein einzelner Punkt geht nicht."]] }
+  ]
+}

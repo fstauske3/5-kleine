@@ -1,0 +1,7 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Du leitest $f(x)=e^x+x^3$ genau 100-mal ab. Was kommt heraus?", "optionen": ["$e^x$","$0$","$100e^x$","$e^x+3x^2$"], "richtig": 0, "erklaerung": "$e^x$ bleibt immer gleich, $x^3$ ist nach vier Ableitungen verschwunden.", "weg": [["$f'(x)=e^x+3x^2$","Du musst nicht 100-mal rechnen. Schau dir an, was mit jedem Teil passiert."],["$f''(x)=e^x+6x$","Bei $x^3$ sinkt die Hochzahl jedes Mal um 1."],["$f'''(x)=e^x+6$",""],["$f''''(x)=e^x$","Ab hier ändert sich nichts mehr, auch nicht beim 100. Mal."]] },
+    { "typ": "zahl", "frage": "Die Tangente an $f(x)=e^x$ im Punkt $(0|1)$ schneidet die x-Achse. An welcher Stelle?", "antwort": -1, "erklaerung": "Die Tangente ist $y=x+1$. Sie ist bei $x=-1$ gleich 0.", "weg": [["$f'(0)=e^0=1$","Bei $e^x$ ist die Steigung immer so groß wie der Funktionswert, hier also 1."],["$y=x+1$","Steigung 1, und die Tangente geht durch $(0|1)$."],["$x+1=0$",""],["<-1> $x=-1$",""]] },
+    { "typ": "wahl", "frage": "Wie entsteht der Graph von $g(x)=e^{-2x}$ aus dem Graphen von $f(x)=e^{2x}$?", "optionen": ["Spiegeln an der y-Achse","Spiegeln an der x-Achse","Um 2 nach links schieben","Um 4 nach unten schieben"], "richtig": 0, "erklaerung": "$g(x)=f(-x)$: Links und rechts werden vertauscht.", "weg": [["$f(-x)=e^{2 \\cdot (-x)}=e^{-2x}$","Das Minus steht bei $x$. An der Stelle 1 hat $g$ den Wert, den $f$ bei $-1$ hat."],["$-f(x)=-e^{2x}$","So sähe die Spiegelung an der x-Achse aus. Dann steht das Minus vor dem ganzen Term."]] }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Ein Aufzug fährt mit $v(t)=4-2t$ (in m/s). Nach wie vielen Sekunden ist er wieder auf der Starthöhe?", "antwort": 4, "einheit": "s", "erklaerung": "$\\int_0^b (4-2t) \\,dt=4b-b^2$ ist für $b=4$ wieder 0.", "weg": [["$\\int_0^b (4-2t) \\,dt=[4t-t^2]_0^b$","Das Integral der Geschwindigkeit sagt, wie weit der Aufzug vom Start entfernt ist."],["$4b-b^2=0$","Auf Starthöhe heißt: Hinauf und hinunter heben sich genau auf."],["<> $b \\cdot (4-b)=0$",""],["<> $b=0$ oder $b=4$","$b=0$ ist der Start selbst. Bei $t=2$ dreht er nur um, zurück ist er erst nach 4 Sekunden."]] }
+  ]
+}
