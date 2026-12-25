@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "„In jedem 7. Ei steckt eine Figur.“ Du kaufst 7 Eier. Wie sicher ist mindestens eine Figur?", "optionen": ["Nicht sicher, etwa 66 %","Ganz sicher","Genau 50 %","Nur etwa 14 %"], "richtig": 0, "erklaerung": "Gar keine Figur kommt mit $(\\frac{6}{7})^7 \\approx 0,34$ vor. Also bleiben etwa 0,66.", "weg": [["$P(X=0)=(\\frac{6}{7})^7$","Bei „mindestens eine“ hilft das Gegenteil: 7-mal hintereinander Pech."],["$\\approx 0,34$","Das passiert ungefähr jedem Dritten."],["$1-0,34=0,66$","„Jedes 7. Ei“ gilt nur im Durchschnitt über sehr viele Eier, nicht für deine sieben."]] }
+  ]
+}

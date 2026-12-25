@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Schatzsuche: Du gehst $\\vektor{2;1}$, dann $\\vektor{-4;3}$ und willst mit einem dritten Vektor genau zum Start zurück. Mit welchem?", "optionen": ["$\\vektor{2;-4}$","$\\vektor{-2;4}$","$\\vektor{6;-2}$","$\\vektor{-6;2}$"], "richtig": 0, "erklaerung": "Die ersten beiden ergeben $\\vektor{-2;4}$. Zurück geht es mit dem Gegenvektor.", "weg": [["$\\vektor{2;1}+\\vektor{-4;3}=\\vektor{-2;4}$","So weit bist du vom Start entfernt: 2 nach links und 4 nach oben."],["$-\\vektor{-2;4}=\\vektor{2;-4}$","Zurück heißt: dieselbe Strecke andersherum. Alle drei Vektoren zusammen ergeben dann 0."]] }
+  ]
+}

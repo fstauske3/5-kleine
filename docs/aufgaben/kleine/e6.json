@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Ein Laser startet in $(0;0;6)$ und leuchtet in Richtung $\\vektor{1;2;-2}$. Wo trifft er den Boden ($x_3=0$)?", "optionen": ["$(3;6;0)$","$(1;2;0)$","$(6;12;0)$","$(0;0;0)$"], "richtig": 0, "erklaerung": "$6-2t=0$ ergibt $t=3$. Der Punkt ist $(3;6;0)$.", "weg": [["$6-2t=0$","Am Boden ist die Höhe 0. Schau also nur auf die dritte Koordinate."],["<+2t> $6=2t$",""],["<:2> $3=t$","Nach drei Schritten ist der Strahl unten."],["$(0;0;6)+3 \\cdot \\vektor{1;2;-2}=(3;6;0)$","Mit demselben $t$ findest du die anderen Koordinaten."]] }
+  ]
+}

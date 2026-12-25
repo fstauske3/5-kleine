@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Eine Drohne startet im Ursprung und kommt höchstens 10 weit. Welches Ziel erreicht sie nicht?", "optionen": ["$(8;7)$","$(6;8)$","$(-9;4)$","$(0;-10)$"], "richtig": 0, "erklaerung": "$\\sqrt{8^2+7^2}=\\sqrt{113}>10$. Die anderen Abstände sind höchstens 10.", "weg": [["$6^2+8^2=100$","Vergleiche die Quadrate mit $10^2=100$, dann brauchst du keine Wurzel. Dieses Ziel klappt gerade noch."],["$(-9)^2+4^2=97$","Klappt auch."],["$0^2+(-10)^2=100$","Genau am Rand der Reichweite."],["$8^2+7^2=113$","Das ist mehr als 100. Beide Zahlen sind kleiner als 10, aber schräg fliegen summiert sich."]] }
+  ]
+}

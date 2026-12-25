@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Zwei Maschinen füllen im Mittel 500 ml ab. Bei Maschine 1 ist $\\sigma=2$, bei Maschine 2 ist $\\sigma=10$. Bei welcher gibt es mehr Flaschen unter 480 ml?", "optionen": ["Bei Maschine 2","Bei Maschine 1","Bei beiden gleich viele","Bei keiner, der Mittelwert ist 500."], "richtig": 0, "erklaerung": "Für Maschine 2 sind 480 ml nur $2\\sigma$ entfernt, für Maschine 1 ganze $10\\sigma$.", "weg": [["$500-2 \\cdot 10=480$","$\\sigma$ sagt, wie stark die Werte streuen. Bei Maschine 2 liegt 480 genau am Rand der $2\\sigma$-Umgebung. Etwa 2 von 100 Flaschen liegen darunter."],["$500-10 \\cdot 2=480$","Bei Maschine 1 sind es zehn Sigma. So weit weg landet praktisch keine Flasche. Gleicher Mittelwert heißt also nicht gleiche Qualität."]] }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Die Flugbahnen zweier Flugzeuge schneiden sich in $P$. Das erste ist nach 2 Minuten dort, das zweite nach 5 Minuten. Stoßen sie zusammen?", "optionen": ["Nein, sie sind zu verschiedenen Zeiten dort.","Ja, denn die Geraden schneiden sich.","Nein, denn die Geraden sind windschief.","Ja, nach 7 Minuten."], "richtig": 0, "erklaerung": "Ein Schnittpunkt der Bahnen heißt nur: Beide kommen dort vorbei, aber nicht unbedingt gleichzeitig.", "weg": [["","Denk an eine Kreuzung: Zwei Autos fahren über dieselbe Stelle, aber das eine ist längst weg, wenn das andere kommt. Zum Unfall gehören derselbe Ort und dieselbe Zeit."]] }
+  ]
+}

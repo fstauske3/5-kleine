@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Tarif A kostet 10 € im Monat, egal wie viel du surfst. Tarif B kostet 2 € und dazu 2 € pro GB. Bei wie vielen GB sind beide gleich teuer?", "antwort": 4, "einheit": "GB", "erklaerung": "$2x+2=10$ ergibt $x=4$.", "weg": [["$2x+2=10$","Links steht Tarif B mit $x$ GB, rechts Tarif A."],["<-2> $2x=8$","Diese 8 € bleiben für das Datenvolumen."],["<:2> $x=4$","Wer weniger surft, nimmt B. Wer mehr surft, nimmt A. Im Bild wäre das der Schnittpunkt zweier Geraden."]] }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Du fährst diese Straße von links nach rechts. Was passiert am Wendepunkt?", "plot": {"graphen":[{"term":"0.5*x^3-2x"}],"marken":[[0,0,"W"]],"x":[-3,3],"y":[-4,4]}, "optionen": ["Du lenkst von rechts nach links um.","Du lenkst von links nach rechts um.","Du hältst kurz an."], "richtig": 0, "erklaerung": "Vorher ist es eine Rechtskurve, danach eine Linkskurve. Genau bei $W$ steht das Lenkrad gerade.", "weg": [["","Fahr die Straße mit dem Finger nach. Bis $W$ biegt sie sich nach rechts, danach nach links. Am Wendepunkt steht dein Lenkrad für einen Moment genau gerade."]] }
+  ]
+}

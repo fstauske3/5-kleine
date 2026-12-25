@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Am Samstag regnet es mit 50 %, am Sonntag unabhängig davon auch mit 50 %. Wie wahrscheinlich ist Regen am Wochenende?", "optionen": ["75 %","100 %","50 %","25 %"], "richtig": 0, "erklaerung": "Ganz trocken bleibt es mit $0,5 \\cdot 0,5=0,25$. Also regnet es mit 75 % mindestens einmal.", "weg": [["$0,5 \\cdot 0,5=0,25$","Addieren geht schief, sonst wäre Regen ganz sicher. Leichter ist das Gegenteil: beide Tage trocken."],["$1-0,25=0,75$","In allen anderen Fällen wirst du mindestens einmal nass."]] }
+  ]
+}

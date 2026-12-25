@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Mit 20 m Zaun baust du ein rechteckiges Gehege an einer Mauer. Für die Seite $x$ an der Mauer entlang bleibt $20-2x$, die Fläche ist $A(x)=20x-2x^2$. Bei welchem $x$ ist sie am größten?", "antwort": 5, "einheit": "m", "erklaerung": "$A'(x)=20-4x=0$ liefert $x=5$.", "weg": [["$A'(x)=20-4x$","Am größten heißt Hochpunkt von $A$. Dort ist die Steigung 0."],["$20-4x=0$",""],["<+4x> $20=4x$",""],["<:4> $5=x$","Das Gehege wird 5 m tief und 10 m breit, also kein Quadrat. Die Mauer schenkt dir ja eine Seite."],["$A''(x)=-4<0$","Rechtskurve, also ist es wirklich ein Maximum."]] }
+  ]
+}

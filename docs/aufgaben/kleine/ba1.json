@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Zahlentrick: Denk dir eine Zahl. Addiere 3, verdopple, zieh 6 ab und halbiere. Was kommt heraus?", "optionen": ["Immer deine Zahl","Immer 3","Das Doppelte deiner Zahl","Deine Zahl plus 3"], "richtig": 0, "erklaerung": "$\\frac{2 \\cdot (x+3)-6}{2}=\\frac{2x}{2}=x$.", "weg": [["$2 \\cdot (x+3)=2x+6$","Nenn deine Zahl $x$, dann kannst du den Trick für alle Zahlen auf einmal durchschauen."],["$2x+6-6=2x$","Die 6 ist genau das, was die verdoppelte 3 beigetragen hat."],["$2x:2=x$","Alles wird rückgängig gemacht. Deshalb klappt der Trick mit jeder Zahl."]] }
+  ]
+}

@@ -197,18 +197,19 @@ async function ersatzAktuell(tag) {
 }
 const allePfade = () => PFADE[KURS[code[0]]].filter(j => j !== "Basics" || KURS[code[0]] === "E").flatMap(j => bausteineVon(j));
 const ohneTag = tag => !setsBis(tag).some(s => s.datum === tag);
-// Verweise aus dem Plan: "f3#4" ist Aufgabe 4 im Baustein f3, "E/2026-12-21#0" kommt aus der Tagesdatei
+// Verweise aus dem Plan: "f3#4" ist Aufgabe 4 im Baustein f3, "E/2026-12-21#0" kommt aus der Tagesdatei,
+// "kleine/f3#2" ist eine Extra-Aufgabe zu f3, die es nur in den 5 Kleinen gibt
 async function ausPlan(liste) {
   return Promise.all(liste.map(async (v, k) => {
-    const [ort, i] = v.split("#"), b = ort.includes("/") ? null : Object.values(verzeichnis.bausteine).flat().find(b => b.id === ort);
-    const a = (await hole((b ? "skript/" : "") + ort + ".json")).aufgaben.filter(a => a.typ);
-    return { ...a[i % a.length], ...(b && { skript: b.seiten?.length ? ort : undefined }), rueckblick: k < 2 ? "" : titelVon(b) };
+    const [ort, i] = v.split("#"), id = ort.replace("kleine/", ""), b = id.includes("/") ? null : Object.values(verzeichnis.bausteine).flat().find(b => b.id === id);
+    const a = (await hole((b && id === ort ? "skript/" : "") + ort + ".json")).aufgaben.filter(a => a.typ);
+    return { ...a[i % a.length], ...(b && { skript: b.seiten?.length ? id : undefined }), rueckblick: k < 2 ? "" : titelVon(b) };
   }));
 }
 async function tagesKleine(tag) {
   const liste = plan[KURS[code[0]]]?.[tag], ea = new Set(Object.values(verzeichnis.bausteine).flat().filter(b => b.ea).map(b => b.id));
   // Grundkurse bekommen nie eA-Aufgaben. Stünde doch eine im Plan, gilt der Ersatz unten
-  const erlaubt = liste?.length === 5 && !(KURS[code[0]].endsWith("gA") && liste.some(v => ea.has(v.split("#")[0])));
+  const erlaubt = liste?.length === 5 && !(KURS[code[0]].endsWith("gA") && liste.some(v => ea.has(v.replace("kleine/", "").split("#")[0])));
   if (erlaubt) try { return await ausPlan(liste); } catch (e) { console.warn(e); }
   const neu = (ohneTag(tag) ? await ersatzAktuell(tag) : (await setVon(tag)).slice(0, 2)).map(a => ({ ...a, rueckblick: "" }));
   const alt = (await Promise.all(wiederholung(tag).map(async ({ b, i }) => {
@@ -275,7 +276,7 @@ function merke(a) {
 }
 const merkBaustein = m => {
   // Eine Tagesdatei wie "E/2026-12-21" gehört zu dem Baustein, der dort eingetragen ist
-  const [kurs, tag] = m.ort.split("/"), id = kurs === "skript" ? tag : verzeichnis.kurse[kurs]?.tage.find(t => t.datum === tag)?.bausteine?.[0];
+  const [kurs, tag] = m.ort.split("/"), id = kurs === "skript" || kurs === "kleine" ? tag : verzeichnis.kurse[kurs]?.tage.find(t => t.datum === tag)?.bausteine?.[0];
   return Object.values(verzeichnis.bausteine || {}).flat().find(b => b.id === id);
 };
 const merkHerkunft = m => { const b = merkBaustein(m); return b ? titelVon(b) : "5 Kleine"; };

@@ -1,0 +1,6 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Bei einem Quiz mit 20 Fragen gibt es je 4 Antworten, eine ist richtig. Du rätst nur. Wie viele richtige Antworten kannst du erwarten?", "antwort": 5, "erklaerung": "$E(X)=n \\cdot p=20 \\cdot \\frac{1}{4}=5$.", "weg": [["$n=20$ und $p=\\frac{1}{4}$","Jede Frage ist ein eigener kleiner Zufallsversuch mit denselben Chancen."],["$E(X)=20 \\cdot \\frac{1}{4}=5$","Im Schnitt triffst du jede vierte Frage. Genau 5 werden es nicht jedes Mal, aber meistens landest du in der Nähe."]] },
+    { "typ": "wahl", "frage": "Vier faire Münzen werden geworfen. Wie wahrscheinlich ist genau zweimal Kopf?", "optionen": ["weniger als 50 %","genau 50 %","mehr als 50 %","genau 25 %"], "richtig": 0, "erklaerung": "6 von 16 Ergebnissen haben genau zweimal Kopf, das sind 37,5 %.", "weg": [["$\\binom{4}{2}=6$","So viele Möglichkeiten gibt es, zwei der vier Münzen für Kopf auszusuchen."],["$2^4=16$","So viele Ergebnisse gibt es insgesamt."],["$\\frac{6}{16}=0,375$","Zweimal Kopf ist zwar am häufigsten, aber die anderen Anzahlen zusammen kommen öfter vor. Erwartungswert heißt eben nicht: meistens genau so."]] }
+  ]
+}

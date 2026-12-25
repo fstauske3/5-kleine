@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Ein Spiel kostet 3 € Einsatz. Du gewinnst mit $p=\\frac{1}{4}$. Wie viel muss dann ausgezahlt werden, damit das Spiel fair ist?", "antwort": 12, "einheit": "€", "erklaerung": "$\\frac{1}{4} \\cdot a=3$ ergibt $a=12$.", "weg": [["$\\frac{1}{4} \\cdot a=3$","Fair heißt: Auf lange Sicht kommt genau der Einsatz zurück. $a$ ist die Auszahlung."],["<\\cdot 4> $a=12$","Bei 4 Spielen zahlst du 12 € ein und gewinnst im Schnitt einmal. Dieser eine Gewinn muss alles wieder hereinholen."]] }
+  ]
+}

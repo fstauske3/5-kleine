@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Von einer Funktion kennst du die Ableitung $f'(x)=2x$ und den Punkt $(0|5)$. Welche ist es?", "optionen": ["$f(x)=x^2+5$","$f(x)=x^2$","$f(x)=2x+5$","$f(x)=x^2+5x$"], "richtig": 0, "erklaerung": "$x^2+5$ hat die Ableitung $2x$, und $f(0)=5$.", "weg": [["$x^2 \\to 2x$","Welche Funktion wird beim Ableiten zu $2x$? $x^2$ passt, aber auch $x^2$ plus eine beliebige Zahl."],["$f(0)=0^2+5=5$","Der Punkt verrät die Zahl. Die Ableitung kennt nur die Form des Graphen, der Punkt nagelt ihn in der richtigen Höhe fest."]] }
+  ]
+}

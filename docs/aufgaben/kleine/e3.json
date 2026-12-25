@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Du wanderst geradeaus von $A(0;0)$ nach $B(9;6)$. Zwei Pausen teilen den Weg in drei gleiche Teile. Wo ist die erste Pause?", "optionen": ["$(3;2)$","$(4,5;3)$","$(6;4)$","$(3;3)$"], "richtig": 0, "erklaerung": "$A+\\frac{1}{3} \\cdot \\vec{AB}=(3;2)$.", "weg": [["$\\vec{AB}=\\vektor{9;6}$","Das ist der ganze Weg."],["$\\frac{1}{3} \\cdot \\vektor{9;6}=\\vektor{3;2}$","Zwei Pausen ergeben drei Stücke, nicht zwei. Bis zur ersten Pause gehst du also ein Drittel."],["$(0;0)+\\vektor{3;2}=(3;2)$","Bei $(4,5;3)$ wäre die Mitte und bei $(6;4)$ die zweite Pause."]] }
+  ]
+}

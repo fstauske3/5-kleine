@@ -73,6 +73,7 @@
       { "id": "v1", "nr": 1, "bereich": "Stochastik", "titel": "Stetige Verteilung und Sigma-Regeln", "anzahl": 15, "seiten": ["t07"] }
     ]
   },
+  "kleine": ["ba1", "ba4", "ba6", "bs2", "bs3", "bs4", "e2", "e3", "e4", "e6", "e7", "f1", "f2", "f3", "f4", "f5", "f6", "f9", "i2", "i5", "i7", "q1", "q4", "s2", "s3", "t1", "t2", "u1", "u3", "u4", "v1"],
   "kurse": {
     "E": {
       "name": "E-Jahrgang",

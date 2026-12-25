@@ -16,6 +16,8 @@ foreach ($jahr in $index.bausteine.PSObject.Properties) {
     foreach ($s in $b.seiten) { if (-not (Test-Path (Join-Path $ordner "..\skript\$s.jpg"))) { [void]$fehler.Add("skript/$($b.id): Bild $s fehlt") } }
   }
 }
+# Extra-Aufgaben, die es nur in den 5 Kleinen gibt
+foreach ($b in $index.kleine) { if ($bausteinIds -notcontains $b) { [void]$fehler.Add("kleine/${b}: Baustein gibt es nicht") }; [void]$auftraege.Add(@{ ort = "kleine/$b"; soll = 0 }) }
 foreach ($kurs in $index.kurse.PSObject.Properties) {
   foreach ($doppelt in ($kurs.Value.tage | Group-Object datum | Where-Object Count -gt 1)) { [void]$fehler.Add("$($kurs.Name): $($doppelt.Name) steht doppelt im Index") }
   foreach ($tag in $kurs.Value.tage) {
@@ -30,7 +32,7 @@ foreach ($auftrag in $auftraege) {
     $datei = Join-Path $ordner "$ort.json"
     if (-not (Test-Path $datei)) { [void]$fehler.Add("${ort}: Datei fehlt"); return }
     try { $liste = @((Read-Json $datei).aufgaben) } catch { [void]$fehler.Add("${ort}: kein gültiges JSON"); return }
-    if ($liste.Count -ne $auftrag.soll) { [void]$fehler.Add("${ort}: $($liste.Count) statt $($auftrag.soll) Aufgaben") }
+    if ($auftrag.soll -and $liste.Count -ne $auftrag.soll) { [void]$fehler.Add("${ort}: $($liste.Count) statt $($auftrag.soll) Aufgaben") }
     for ($i = 0; $i -lt $liste.Count; $i++) {
       $a = $liste[$i]; $script:anzahl++; $hier = "$ort Aufgabe $($i + 1)"
       if (-not $a.frage -or -not $a.erklaerung) { [void]$fehler.Add("${hier}: Frage oder Erklärung fehlt") }
@@ -95,7 +97,7 @@ foreach ($k in 'E', 'Q1gA', 'Q1eA', 'Q2gA') {
   foreach ($t in $plan.$k.PSObject.Properties) {
     if (@($t.Value | Select-Object -Unique).Count -ne 5) { [void]$fehler.Add("Plan ${k} $($t.Name): nicht 5 verschiedene Aufgaben") }
     foreach ($v in $t.Value) {
-      $q, $n = $v -split '#'; if ($k -like '*gA' -and $eaIds -contains $q) { [void]$fehler.Add("Plan ${k} $($t.Name): $v ist eine eA-Aufgabe") }; $pfadZu = if ($q -match '/') { "$q.json" } else { "skript/$q.json" }
+      $q, $n = $v -split '#'; if ($k -like '*gA' -and $eaIds -contains ($q -replace '^kleine/')) { [void]$fehler.Add("Plan ${k} $($t.Name): $v ist eine eA-Aufgabe") }; $pfadZu = if ($q -match '/') { "$q.json" } else { "skript/$q.json" }
       if (-not $laengen.ContainsKey($q)) { $d = Join-Path $ordner $pfadZu; $laengen[$q] = if (Test-Path $d) { @((Read-Json $d).aufgaben).Count } else { 0 } }
       if ([int]$n -ge $laengen[$q]) { [void]$fehler.Add("Plan ${k} $($t.Name): $v gibt es nicht") }
     }

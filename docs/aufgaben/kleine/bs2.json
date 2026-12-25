@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Im Ausverkauf gibt es 20 % Rabatt, an der Kasse noch einmal 20 % auf den neuen Preis. Wie viel sparst du insgesamt?", "optionen": ["36 %","40 %","20 %","44 %"], "richtig": 0, "erklaerung": "Du zahlst $0,8 \\cdot 0,8=0,64$, also 64 %.", "weg": [["$100 \\cdot 0,8=80$","Rechne mit 100 €. Nach dem ersten Rabatt sind es 80 €."],["$80 \\cdot 0,8=64$","Der zweite Rabatt gilt nur noch für 80 €, das sind 16 € weniger."],["$100-64=36$","Du sparst 36 €, also 36 %. Der zweite Rabatt ist kleiner, weil der Preis schon kleiner ist."]] }
+  ]
+}

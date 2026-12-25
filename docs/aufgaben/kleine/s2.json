@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Der Graph von $f(x)=x^2$ ist ein lächelnder Mund. Mit welchem Term wird er traurig?", "optionen": ["$-f(x)$","$f(-x)$","$f(x)-3$","$f(x-3)$"], "richtig": 0, "erklaerung": "Das Minus vor $f(x)$ spiegelt an der x-Achse. Die Mundwinkel zeigen nach unten.", "weg": [["$-f(x)=-x^2$","Das Minus außen dreht jede Höhe um: Oben wird unten. Der Mund kippt."],["$f(-x)=(-x)^2=x^2$","Das Minus innen vertauscht nur links und rechts. Ein Lächeln sieht im Spiegel genauso fröhlich aus. Verschieben ändert die Laune auch nicht."]] }
+  ]
+}

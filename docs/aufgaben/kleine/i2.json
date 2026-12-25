@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Berechne mit einem Trick: $\\int_{-3}^3 (x^3+2) \\,dx$", "antwort": 12, "erklaerung": "$x^3$ hebt sich links und rechts der y-Achse auf. Übrig bleibt $2 \\cdot 6=12$.", "weg": [["$\\int_{-3}^3 x^3 \\,dx=0$","Links liegt die Fläche unter der Achse, rechts dieselbe darüber. Sie heben sich auf, wie 5 Schritte vor und 5 zurück."],["$\\int_{-3}^3 2 \\,dx=2 \\cdot 6$","Übrig bleibt ein Rechteck, 2 hoch und 6 breit."],["$0+12=12$",""]] }
+  ]
+}

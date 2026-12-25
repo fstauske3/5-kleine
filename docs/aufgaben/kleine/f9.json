@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Zahlenrätsel: Das Quadrat einer Zahl ist genauso groß wie ihr Fünffaches. Welche Zahlen passen?", "optionen": ["0 und 5","nur 5","$-5$ und 5","0 und 25"], "richtig": 0, "erklaerung": "$x^2=5x$ wird zu $x \\cdot (x-5)=0$.", "weg": [["$x^2=5x$","Übersetze den Satz in eine Gleichung."],["<-5x> $x^2-5x=0$","Nicht durch $x$ teilen, sonst geht dir eine Lösung verloren."],["<> $x \\cdot (x-5)=0$","Ausgeklammert siehst du beide Faktoren."],["<> $x=0$ oder $x=5$","Die 0 vergisst man leicht: Ihr Quadrat ist 0, und ihr Fünffaches auch."]] }
+  ]
+}

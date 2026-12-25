@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "wahl", "frage": "Auf dem Hinweg fährst du 60 km/h, auf dem gleich langen Rückweg nur 30 km/h. Wie hoch ist dein Durchschnittstempo?", "optionen": ["40 km/h","45 km/h","50 km/h","35 km/h"], "richtig": 0, "erklaerung": "Bei 60 km je Weg brauchst du 1 h und 2 h, zusammen 3 h für 120 km.", "weg": [["$60:60=1$ und $60:30=2$","Die Streckenlänge ist egal, nimm zum Beispiel 60 km. Hin brauchst du 1 Stunde, zurück 2 Stunden."],["$\\frac{120}{3}=40$","Der ganze Weg geteilt durch die ganze Zeit. Auf 45 kommt nur, wer die Zeiten vergisst: Du bist viel länger langsam unterwegs als schnell."]] }
+  ]
+}

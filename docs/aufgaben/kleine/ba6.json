@@ -1,0 +1,5 @@
+{
+  "aufgaben": [
+    { "typ": "zahl", "frage": "Du faltest ein Blatt Papier immer wieder in der Mitte. Wie viele Lagen liegen nach 6-mal Falten übereinander?", "antwort": 64, "erklaerung": "Jedes Falten verdoppelt: $2^6=64$.", "weg": [["$1 \\to 2 \\to 4 \\to 8$","Jedes Falten verdoppelt die Lagen. Das ist exponentielles Wachstum mit dem Faktor 2."],["$2^6=64$","Sechs Verdopplungen. Es werden so schnell mehr, dass du ein Blatt kaum öfter als 7-mal falten kannst."]] }
+  ]
+}
