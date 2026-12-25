@@ -680,7 +680,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
             for (const x in maße[z.block]) li.style.setProperty("--" + x, maße[z.block][x] + "px");
           }
           li.innerHTML = z?.links ? gleichung(z) : z === null ? `<span class="marker">Lösung:</span> ${loesung}` : satz(z);
-          $$("mi", li).forEach(m => m.setAttribute("mathvariant", "normal")); // aufrecht, sonst fehlt die Handschrift
+          handschrift(li);
           heft.append(li);
           setze(li);
           if (offen) { offen.style.visibility = ""; stifte.push(offen); }
@@ -763,7 +763,7 @@ function uebung(aufgaben, { tag, set, hilfe }) {
         for (const [k, v] of [["role", "button"], ["tabindex", 0], ["aria-pressed", false], ["aria-label", `Zeile ${i + 1}: ${(z.links ? `${z.links} ${z.rechts}` : z).replace(/\$/g, "")}`]]) li.setAttribute(k, v);
         if (z.links) { li.classList.add("gleichung"); for (const x in maße[z.block]) li.style.setProperty("--" + x, maße[z.block][x] + "px"); }
         li.innerHTML = z.links ? gleichung(z) : satz(z);
-        $$("mi", li).forEach(m => m.setAttribute("mathvariant", "normal"));
+        handschrift(li);
         heft.append(li);
         if (offen) stifte.push(offen);
         stifte.push(li);

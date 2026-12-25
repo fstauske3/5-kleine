@@ -36,6 +36,21 @@ const rechenbefehl = b => {
   const w = /^\\sqrt(?:\[(\d)\])?\{\}$/.exec(b);
   return w ? `<span class="f wurzel" role="img" aria-label="${w[1] ? w[1] + ". " : ""}Wurzel">${w[1] ? `<sup>${w[1]}</sup>` : ""}<svg viewBox="0 0 26 22" aria-hidden="true"><path d="M1.500 13 L5 11 L9.500 20 L14 2.500 Q19 1.500 24.500 2.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : satz(`$${b}$`);
 };
+// Macht eine gesetzte Heftzeile zur Handschrift: Buchstaben aufrecht, sonst fehlt die Schrift. Das Integralzeichen wird gezeichnet
+// und steht zwischen zwei Formelteilen, denn auf manchen Handys fehlt es im Formelsatz der Handschrift.
+const INTEGRAL = '<svg viewBox="0 0 17 44" role="img" aria-label="Integral"><path d="M15.500 7 Q13.500 1 10.500 4.500 Q8.500 8 8.500 21 Q8.500 35 6.500 39 Q4 43.500 1.500 37.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function handschrift(zeile) {
+  zeile.querySelectorAll("mi").forEach(m => m.setAttribute("mathvariant", "normal"));
+  const formel = teile => { const m = document.createElementNS("http://www.w3.org/1998/Math/MathML", "math"), r = document.createElementNS(m.namespaceURI, "mrow"); r.setAttribute("displaystyle", "true"); r.append(...teile); m.append(r); return m; };
+  for (const zeichen of [...zeile.querySelectorAll("mo")].filter(m => m.textContent === "∫")) {
+    const term = zeichen.parentNode.localName === "msubsup" ? zeichen.parentNode : zeichen, reihe = term.parentNode, math = reihe.parentNode;
+    if (math.localName !== "math") continue; // steckt in einem Bruch oder Ähnlichem
+    const alle = [...reihe.childNodes], k = alle.indexOf(term), davor = alle.slice(0, k), danach = alle.slice(k + 1), box = document.createElement("span");
+    box.className = "integral"; box.innerHTML = INTEGRAL;
+    if (term !== zeichen) { const g = document.createElement("span"), [, unten, oben] = term.children; g.append(formel([oben]), formel([unten])); box.append(g); }
+    math.replaceWith(...(davor.length ? [formel(davor)] : []), box, ...(danach.length ? [formel(danach)] : []));
+  }
+}
 const gleichung = g => `<span class="marke">${g.marke === null ? PFEIL : esc(g.marke)}</span><span class="links">${satz(g.links)}</span><span class="rechts">${satz(g.rechts)}</span>${g.strich ? `<span class="strich"><i>|</i> ${rechenbefehl(g.strich)}</span>` : ""}`;
 // Gleichheitszeichen und Umformungsstriche eines Blocks stehen untereinander. Misst alle Zeilen vorab, damit später nichts verrutscht.
 function spalten(heft, schritte) {
@@ -44,7 +59,7 @@ function spalten(heft, schritte) {
   heft.append(probe);
   for (const g of schritte.flatMap(s => s.zeilen)) if (g?.links) {
     probe.innerHTML = gleichung(g);
-    probe.querySelectorAll("mi").forEach(m => m.setAttribute("mathvariant", "normal"));
+    handschrift(probe);
     const b = k => Math.ceil(probe.querySelector(k)?.getBoundingClientRect().width || 0), m = maße[g.block] ??= { links: 0, rechts: 0, strich: 0 };
     m.links = Math.max(m.links, b(".links")); m.strich = Math.max(m.strich, b(".strich"));
     if (g.strich) m.rechts = Math.max(m.rechts, b(".rechts"));
