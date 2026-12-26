@@ -845,16 +845,28 @@ function uebung(aufgaben, { tag, set, merk, hilfe }) {
         });
       };
     } else if (a.typ === "zahl") {
-      let t = "";
-      feld.innerHTML = `<div class="anzeige" aria-live="polite"><span>&nbsp;</span>${a.einheit ? `<small>${satz(a.einheit)}</small>` : ""}</div>
+      let t = "", notiz = null; // notiz: angetipptes Feld der Vierfeldertafel, sonst schreiben die Tasten in die Antwort
+      feld.innerHTML = `${a.plot?.notiz ? '<p class="leise notizhilfe">Tafel als Notiz: Feld antippen und ausfüllen</p>' : ""}<div class="anzeige" aria-live="polite"><span>&nbsp;</span>${a.einheit ? `<small>${satz(a.einheit)}</small>` : ""}</div>
       <div class="tasten">${["7", "8", "9", "−", "⌫", "4", "5", "6", ",", "/", "1", "2", "3", "0"].map(z => `<button class="${z === "0" ? "doppelt" : ""}" aria-label="${{ "⌫": "Löschen", "/": "Bruchstrich", "−": "Minus", ",": "Komma" }[z] || z}" data-z="${z}">${z}</button>`).join("")}</div>`;
       taste = z => {
         if (geprueft) return;
+        if (notiz) {
+          const n = notiz.textContent.trim();
+          notiz.textContent = (z === "⌫" ? n.slice(0, -1) : n.length < 5 ? n + z : n) || "\u00a0";
+          return;
+        }
         if (z === "⌫") t = t.slice(0, -1); else if (t.length < 10) t += z;
         $(".anzeige span").textContent = t || "\u00a0";
         bereit(Number.isFinite(zahlAus(t)) ? () => auswertung(Math.abs(zahlAus(t) - a.antwort) <= (a.toleranz ?? 0.005) + 1e-9, satz(a.loesung || "$" + alsText(a.antwort).replace("−", "-") + "$") + (a.einheit ? " " + satz(a.einheit) : ""), () => {}, a.fallen?.find(([w]) => Math.abs(zahlAus(t) - w) <= .0051)?.[1]) : null);
       };
       $$(".tasten button", feld).forEach(b => b.onclick = () => taste(b.dataset.z));
+      const felder = $$(".buehne .notiz button");
+      if (felder.length) {
+        const waehle = f => { if (geprueft) return; notiz = f; felder.forEach(x => x.setAttribute("aria-pressed", x === f)); $(".anzeige", feld).classList.toggle("aktiv", !f); };
+        felder.forEach(f => f.onclick = () => waehle(f === notiz ? null : f));
+        $(".anzeige", feld).onclick = () => waehle(null);
+        waehle(null);
+      }
     } else if (a.typ === "reihenfolge") {
       const soll = a.schritte, gelegt = [], vorrat = mische(soll.map((_, i) => i));
       const male = () => {

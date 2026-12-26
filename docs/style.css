@@ -163,6 +163,8 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .baum text { font-size: 17px; } .baum .name { font-size: 22px; } .baum .ast { paint-order: stroke; stroke: var(--papier); stroke-width: 7px; }
 .tafel { align-self: center; border-collapse: collapse; background: var(--papier); font-size: 19px; text-align: center; }
 .tafel td, .tafel th { padding: 7px 11px; border: 1.5px solid var(--ink); font-weight: normal; } .tafel th { background: var(--blau); } .tafel .gesucht { background: var(--gelb); }
+.tafel.notiz td { min-width: 58px; padding: 0; } .tafel.notiz th { padding: 2px 11px; } .notiz button { display: block; width: 100%; height: 40px; padding: 0 4px; border: 0; background: none; font: inherit; color: var(--link); } .notiz button[aria-pressed=true], .anzeige.aktiv { background: var(--gelb); }
+.notizhilfe { margin: 0; text-align: center; }
 .optionen { display: grid; gap: 12px; }
 .optionen.zweispaltig { grid-template-columns: 1fr 1fr; } .zweispaltig .karte { text-align: center; }
 .karte { width: 100%; min-height: 56px; padding: 9px 16px; border: 2px solid var(--ink); border-radius: var(--rund); background: var(--papier); text-align: left; font-size: 20px; line-height: 1.3; overflow-x: auto; }
@@ -227,6 +229,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
   .heft { font-size: 21px; gap: 8px; } .aufgabe:has(.heft:not(.suche)) .frage { font-size: 18px; } .aufgabe:has(.heft) .bild .plot { max-width: 215px; }
   .aufgabe { gap: 10px; padding: 4px 20px 12px; } .aufgabe:has(.tasten) .plot { max-width: 205px; } .frage { font-size: 21px; line-height: 1.3; }
   .karte { min-height: 48px; padding: 7px 14px; } .optionen { gap: 8px; } .ablage { min-height: 64px; padding: 8px; } .vorrat { gap: 6px; } .buehne { gap: 10px; } .aufgabe:has(.optionen) .bild .plot { max-width: 270px; } .aufgabe:has(.regler) .bild .plot { max-width: 200px; } .aufgabe:has(.tasten, .regler) .plot:not(.raum, .baum) text:not(.name) { font-size: 18px; } .aufgabe:has(.optionen):not(:has(.regler)) .plot:not(.raum, .baum) text:not(.name) { font-size: 16px; } .regler input { height: 30px; } .regler .wert { font-size: 20px; line-height: 1.1; }
+  .notiz button { height: 36px; } .notizhilfe { margin-top: -6px; }
   .anzeige { min-height: 46px; font-size: 27px; } .tasten { gap: 6px; } .tasten button { min-height: 44px; }
   .fuss { padding-top: 10px; padding-bottom: calc(env(safe-area-inset-bottom) + 12px); } .fuss .figur { width: 70px; }
   .tag { padding: 6px 20px 8px; } .tag > .figur { width: 78px; } .tag .zettel { padding: 10px 18px 14px; gap: 6px; } .woche { margin-top: 10px; } .belohnung { margin-top: 6px; padding: 4px 12px; min-height: 52px; } .belohnung .figur { width: 38px; } .login .figur { width: 165px; } .login > p { margin-bottom: 14px; }

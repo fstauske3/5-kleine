@@ -168,7 +168,8 @@ function raum([a, b, c], name) {
   return `<svg class="plot raum" viewBox="0 0 340 240" role="img" aria-label="Schrägbild mit Punkt ${esc(name)}">${s}</svg>`;
 }
 // Tabelle, zum Beispiel Vierfeldertafel oder Wahrscheinlichkeitsverteilung. Ein Fragezeichen wird hervorgehoben.
-const tafel = z => `<table class="tafel">${z.map((r, i) => `<tr>${r.map((c, k) => { const art = i && k ? "td" : "th"; return `<${art}${c === "?" ? ' class="gesucht"' : ""}>${c === "" ? "" : satz("$" + c + "$")}</${art}>`; }).join("")}</tr>`).join("")}</table>`;
+// notiz: leere Felder lassen sich antippen und ausfüllen, bewertet werden sie nicht
+const tafel = (z, notiz) => `<table class="tafel${notiz ? " notiz" : ""}">${z.map((r, i) => `<tr>${r.map((c, k) => { const art = i && k ? "td" : "th"; return `<${art}${c === "?" ? ' class="gesucht"' : ""}>${c === "" ? notiz && i && k ? `<button aria-label="Notizfeld Zeile ${i}, Spalte ${k}" aria-pressed="false">&nbsp;</button>` : "" : satz("$" + c + "$")}</${art}>`; }).join("")}</tr>`).join("")}</table>`;
 // Histogramm: Säulen der Breite 1 um jeden Wert k
 function saeulen(p) {
   const w = p.saeulen, ab = p.ab || 0, B = 340, H = 240, l = 46, u = 34, o = 30, st = Math.max(...w) > .3 ? .1 : .05, max = Math.ceil(Math.max(...w) / st - 1e-9) * st;
@@ -193,7 +194,7 @@ function baum(p) {
   return `<svg class="plot baum" viewBox="0 0 340 252" role="img" aria-label="Baumdiagramm zur Aufgabe">${s}</svg>`;
 }
 function plot(p) {
-  if (p.tafel) return tafel(p.tafel);
+  if (p.tafel) return tafel(p.tafel, p.notiz);
   if (p.saeulen) return saeulen(p);
   if (p.baum) return baum(p.baum);
   if (p.raum) return raum(p.raum, p.name || "P");
