@@ -105,6 +105,8 @@ $plan = Read-Json (Join-Path $ordner 'plan.json'); $laengen = @{}
 $eaIds = @($index.bausteine.PSObject.Properties | ForEach-Object { $_.Value } | Where-Object { $_.ea } | ForEach-Object { $_.id })
 foreach ($k in 'Q1gA', 'Q2gA') { foreach ($x in @($index.kurse.$k.aktuell) + @($index.kurse.$k.tage | ForEach-Object { $_.bausteine })) { if ($eaIds -contains $x) { [void]$fehler.Add("${k}: $x ist eA, darf im Grundkurs nicht vorkommen") } } }
 foreach ($k in 'E', 'Q1gA', 'Q1eA', 'Q2gA') {
+  # Die Lernpfade reichen bis zum Lernstand, ohne Eintrag wären alle Themen sichtbar
+  if (-not $index.kurse.$k.stand -or -not $index.kurse.$k.behandelt) { [void]$fehler.Add("${k}: kein Lernstand eingetragen, stand.pl ausführen") }
   if (-not $plan.$k.((Get-Date).AddDays(7).ToString('yyyy-MM-dd'))) { [void]$fehler.Add("Plan ${k}: reicht keine 7 Tage voraus, plan.pl ausführen") }
   foreach ($t in $plan.$k.PSObject.Properties) {
     if (@($t.Value | Select-Object -Unique).Count -ne 5) { [void]$fehler.Add("Plan ${k} $($t.Name): nicht 5 verschiedene Aufgaben") }

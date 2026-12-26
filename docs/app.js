@@ -449,10 +449,11 @@ function zeigeSkript(b, danach) {
 }
 
 // Nur die Bausteine zum Skript, je Nummer einer. Die Tages-Sets gibt es allein in den 5 Kleinen.
-// Die eA-Themen sieht der grundlegende Q1-Kurs nicht.
+// Frühere Jahrgänge ganz, der eigene nur bis zum Lernstand der Lehrkraft (behandelt und stand im Index). Was danach kommt, ist nirgends zu sehen.
 // Im Lernpfad sieht jeder Kurs auch die eA-Bausteine (markiert). Zufallsaufgaben, Mix und Fortschritt im Profil
 // nutzen in grundlegenden Kursen nur die Bausteine ohne eA.
-const bausteineVon = (kurs, alle) => (verzeichnis.bausteine?.[jahrVon(kurs)] || []).filter(b => alle || !b.ea || !KURS[code[0]].endsWith("gA"));
+const erreicht = (kurs, b) => { const e = verzeichnis.kurse[KURS[code[0]]]; return kurs !== KURS[code[0]] || !e.stand || b.id === e.stand || e.behandelt.includes(b.id); };
+const bausteineVon = (kurs, alle) => (verzeichnis.bausteine?.[jahrVon(kurs)] || []).filter(b => erreicht(kurs, b) && (alle || !b.ea || !KURS[code[0]].endsWith("gA")));
 // Ein durchgehender Lernpfad je Themenbereich über alle Jahrgänge des Kurses: das Neueste oben,
 // gestrichelte Linien zeigen, welcher Jahrgang beginnt.
 function zeigePfade() {
@@ -464,7 +465,7 @@ function zeigePfade() {
   const punkte = gruppen.flatMap(g => g.liste).map(b => ({ b, set: "skript/" + b.id, datei: `skript/${b.id}.json`, titel: (b.nr != null ? b.nr + ": " : "") + b.titel, unter: b.anzahl + " Aufgaben" }));
   let i = 0;
   const eintrag = p => { const s = stand.sets[p.set], k = i++; return `<li style="--v:${versatz[k % 7]}">
-    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${k}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel)}${p.b.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span>${p.b.seiten?.length ? `<button class="nachsehen" data-k="${k}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button>` : ""}</div></li>`; };
+    <button class="punkt ${s ? "" : "leer"}" ${s ? kreis(s) : ""} data-k="${k}" aria-label="${esc(p.titel)}, ${s ? `${prozent(s)} richtig` : "noch nicht gemacht"}">${s ? prozent(s) : ""}</button><div><b>${esc(p.titel).replace("Exponentialf", "Exponential&shy;f")}${p.b.ea ? ' <span class="ea">eA</span>' : ""}</b><span class="leise">${p.unter}</span>${p.b.seiten?.length ? `<button class="nachsehen" data-k="${k}">${p.b.videos ? "Skript und Videos" : "Skript ansehen"}</button>` : ""}</div></li>`; };
   app.innerHTML = `${kopf(true)}<div class="bereiche" role="group" aria-label="Themenbereich">${bereiche.map(b => `<button aria-pressed="${b === bereich}">${esc(b).replace(" ", "<br>")}</button>`).join("")}</div>
   <ul class="pfad">${gruppen.map(g => `<li class="trenner" role="separator"><span>${g.jahr}</span></li>${g.liste.map(b => eintrag(punkte[i])).join("")}`).join("")}</ul>
   <div class="mix">${skript.length ? `<button class="knopf blau" id="mix">Wiederholungsmix starten</button><p class="leise">Fünf zufällige Aufgaben aus allen Themenbereichen</p>` : "<p>Hier gibt es noch keine Bausteine.</p>"}</div>${leisteUnten()}`;
