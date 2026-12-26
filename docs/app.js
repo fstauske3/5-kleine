@@ -654,12 +654,12 @@ function uebung(aufgaben, { tag, set, merk, hilfe }) {
       male();
     }
     // Lösung zum Mitlesen: ein Schritt nach dem anderen wird ins Heft geschrieben. Socki wandert mit und erklärt direkt unter der Zeile, warum man das macht.
-    // a.weg: [[Heftzeile, Erklärung], …]. Wissensfragen haben nur einen Schritt, da steht die Antwort sofort da
+    // a.weg: [[Heftzeile, Erklärung, Bild], …]. Wissensfragen haben nur einen Schritt, da steht die Antwort sofort da
     function vorrechnen(f, loesung, zeige) {
       const liste = loesungsschritte(a), heft = document.createElement("ol"), einzeln = liste.length === 1;
       if (a.typ !== "reihenfolge" && !detektiv) { // null: die Zeile mit der Lösung. Steht die Antwort schon genauso da, wird sie nicht wiederholt
-        const ende = liste.at(-1).zeilen;
-        if (a.optionen && ende.at(-1) === a.optionen[a.richtig]) ende.pop();
+        const ende = liste.at(-1).zeilen, letzte = ende.findLastIndex(z => !z.bild);
+        if (a.optionen && letzte >= 0 && ende[letzte] === a.optionen[a.richtig]) ende.splice(letzte, 1);
         ende.push(null);
       }
       gleichungen(liste);
@@ -705,6 +705,14 @@ function uebung(aufgaben, { tag, set, merk, hilfe }) {
         const s = liste[k++], stifte = [], neu = s.zeilen.map(z => {
           const li = document.createElement("li");
           li.className = "zeile";
+          if (z?.bild) { // Zeichnung zum Schritt
+            li.classList.add("bild");
+            li.innerHTML = plot({ ...z.bild, grob: true });
+            heft.append(li);
+            stifte.push(li);
+            if (!einzeln) li.onclick = () => { sage(s.sagt, neu); $$(".zeile", heft).forEach(x => x.classList.toggle("dran", neu.includes(x))); };
+            return li;
+          }
           if (z?.links) {
             li.classList.add("gleichung");
             for (const x in maße[z.block]) li.style.setProperty("--" + x, maße[z.block][x] + "px");

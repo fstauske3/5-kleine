@@ -197,6 +197,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 .heft { list-style: none; margin: 0; padding: 2px 0 10px; display: grid; gap: 12px; font-size: 24px; line-height: 1.4; }
 .heft li { position: relative; } .heft li:nth-child(3n + 1 of .zeile) { transform: rotate(-.5deg); } .heft li:nth-child(3n of .zeile) { transform: rotate(.4deg); }
 .heft li.dran::before { content: ""; position: absolute; left: -11px; top: .15em; bottom: .15em; width: 5px; border-radius: 3px; background: var(--gelb); }
+.heft li.zeile.bild { transform: none; } .heft .bild .plot { max-width: 320px; } .heft .plot text { font-size: 17px; paint-order: stroke; stroke: var(--papier); stroke-width: 4px; stroke-linejoin: round; } .heft .plot .name { font-size: 23px; } .heft .plot.baum .name { font-size: 24px; } .heft .baum .ast { stroke-width: 7px; }
 .heft .wort { display: inline-block; } .heft li { text-wrap: pretty; }
 /* Gleichungsumformung wie im Heft: Pfeil, linke Seite, rechte Seite ab dem Gleichheitszeichen, roter Strich mit dem Rechenbefehl */
 .heft .gleichung { display: grid; grid-template-columns: 30px var(--links) minmax(var(--rechts), auto) minmax(var(--strich), 1fr); align-items: baseline; column-gap: 6px; transform: none; }
@@ -226,7 +227,7 @@ button.punkt:active { transform: translate(3px, 5px); box-shadow: none; }
 @media (max-width: 380px) { .leiste { gap: 6px; padding-inline: 10px; } .leiste button { width: 40px; } }
 @media (max-width: 350px) { .aufgabe .heft { font-size: 17.5px; } .heft .gleichung { column-gap: 3px; } .strich { padding-left: 8px; } }
 @media (max-height: 740px) {
-  .heft { font-size: 21px; gap: 8px; } .aufgabe:has(.heft:not(.suche)) .frage { font-size: 18px; } .aufgabe:has(.heft) .bild .plot { max-width: 215px; }
+  .heft { font-size: 21px; gap: 8px; } .aufgabe:has(.heft:not(.suche)) .frage { font-size: 18px; } .aufgabe:has(.heft) .bild .plot { max-width: 215px; } .aufgabe .heft .bild .plot { max-width: 255px; }
   .aufgabe { gap: 10px; padding: 4px 20px 12px; } .aufgabe:has(.tasten) .plot { max-width: 205px; } .frage { font-size: 21px; line-height: 1.3; }
   .karte { min-height: 48px; padding: 7px 14px; } .optionen { gap: 8px; } .ablage { min-height: 64px; padding: 8px; } .vorrat { gap: 6px; } .buehne { gap: 10px; } .aufgabe:has(.optionen) .bild .plot { max-width: 270px; } .aufgabe:has(.regler) .bild .plot { max-width: 200px; } .aufgabe:has(.tasten, .regler) .plot:not(.raum, .baum) text:not(.name) { font-size: 18px; } .aufgabe:has(.optionen):not(:has(.regler)) .plot:not(.raum, .baum) text:not(.name) { font-size: 16px; } .regler input { height: 30px; } .regler .wert { font-size: 20px; line-height: 1.1; }
   .notiz button { height: 36px; } .notizhilfe { margin-top: -6px; }

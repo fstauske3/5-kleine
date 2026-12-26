@@ -1,15 +1,15 @@
 // Lösung Schritt für Schritt: Rechnungen stehen handgeschrieben im Heft, Socki erklärt in der Sprechblase die Idee dahinter.
-// Jede Aufgabe bringt ihren Lösungsweg mit: "weg": [[Heftzeile, Erklärung], …]
+// Jede Aufgabe bringt ihren Lösungsweg mit: "weg": [[Heftzeile, Erklärung, Bild], …]. Das Bild (Angaben wie bei plot) ist freiwillig und wird unter die Zeile gezeichnet.
 "use strict";
 
 // Liefert [{ zeilen, sagt }]. Zeilen ohne eigene Erklärung erscheinen zusammen mit der Zeile davor, am Anfang mit der danach.
 function loesungsschritte(a) {
   const weg = a.weg?.length ? a.weg : [["", a.erklaerung]], folge = a.typ === "reihenfolge", schritte = [];
   // Bei Reihenfolge-Aufgaben stehen die geordneten Schritte im Heft: jeder mit eigener Erklärung oder alle auf einmal
-  const zeilen = folge ? a.schritte.map((s, k) => [`${k + 1}. ${s}`, weg.length > 1 ? weg[k][1] : k ? "" : weg[0][1]]) : weg;
+  const zeilen = folge ? a.schritte.map((s, k) => [`${k + 1}. ${s}`, weg.length > 1 ? weg[k][1] : k ? "" : weg[0][1], weg.length > 1 ? weg[k][2] : null]) : weg;
   let vorweg = [];
-  for (const [zeile, sagt] of zeilen) {
-    const neu = zeile ? [zeile] : [];
+  for (const [zeile, sagt, bild] of zeilen) {
+    const neu = [...(zeile ? [zeile] : []), ...(bild ? [{ bild }] : [])];
     if (sagt) { schritte.push({ zeilen: [...vorweg, ...neu], sagt }); vorweg = []; }
     else if (schritte.length) schritte.at(-1).zeilen.push(...neu);
     else vorweg.push(...neu);
@@ -20,9 +20,10 @@ function loesungsschritte(a) {
 // Gleichungsumformungen: "<-5> $3x=15$" heißt, dass die Zeile durch -5 auf beiden Seiten aus der Zeile davor entsteht, "<>" steht für Umformen ohne Rechenbefehl.
 // Macht aus diesen Zeilen { marke, links, rechts, strich, block }. Der Rechenbefehl gehört wie im Heft hinter die Zeile davor.
 function gleichungen(schritte) {
-  const alle = schritte.flatMap(s => s.zeilen), befehl = z => /^<(.*?)> /.exec(z || "")?.[1];
+  const alle = schritte.flatMap(s => s.zeilen).filter(z => !z?.bild), befehl = z => /^<(.*?)> /.exec(z || "")?.[1];
   let i = 0, block = 0;
   for (const s of schritte) s.zeilen = s.zeilen.map(z => {
+    if (z?.bild) return z;
     const davor = befehl(z), danach = befehl(alle[++i]);
     if (davor === undefined && danach === undefined) return z;
     if (davor === undefined) block++;
@@ -78,6 +79,11 @@ function schreibeAlle(zeilen, eile = 1) {
 
 // Schreibt eine Zeile Wort für Wort von links nach rechts, ein Bleistift fährt mit. Liefert { fertig, sofort }.
 function schreibe(zeile, eile = 1) {
+  if (zeile.matches(".bild")) { // Bilder werden von links nach rechts aufgedeckt
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !zeile.animate) return { fertig: Promise.resolve(), sofort() {} };
+    const l = zeile.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 900 * eile, easing: "ease-in-out" });
+    return { fertig: Promise.race([l.finished.catch(() => {}), new Promise(r => setTimeout(r, 900 * eile + 600))]), sofort() { l.finish(); } };
+  }
   const woerter = [];
   const zerlege = k => {
     for (const n of [...k.childNodes]) {

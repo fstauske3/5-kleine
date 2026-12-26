@@ -88,9 +88,10 @@ foreach ($auftrag in $auftraege) {
       $davor = ''
       foreach ($s in @($a.weg | Where-Object { $_ })) {
         if ($s[0] -match '^<' -and ($s[0] -notmatch '^<[^>]*> \$[^$]*=' -or $davor -notmatch '=')) { [void]$fehler.Add("${hier}: Umformung '$($s[0])' passt nicht") }
+        if (@($s).Count -gt 2 -and $s[2] -isnot [pscustomobject]) { [void]$fehler.Add("${hier}: Bild im Lösungsweg ungültig") }
         $davor = $s[0]
       }
-      foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ }) + @($a.weg | ForEach-Object { $_ }) + @($a.rechnung) + @($a.rueck) + @($a.fallen | Where-Object { $_ } | ForEach-Object { $_[1] })) {
+      foreach ($t in @($a.frage, $a.erklaerung, $a.loesung, $a.einheit) + @($a.optionen) + @($a.schritte) + @($a.paare | ForEach-Object { $_ }) + @($a.weg | ForEach-Object { $_ } | Where-Object { $_ -is [string] }) + @($a.rechnung) + @($a.rueck) + @($a.fallen | Where-Object { $_ } | ForEach-Object { $_[1] })) {
         if (-not $t) { continue }
         if (([regex]::Matches($t, '\$').Count % 2) -ne 0) { [void]$fehler.Add("${hier}: ungerade Zahl von Dollarzeichen") }
         foreach ($m in [regex]::Matches($t, '\\([a-zA-Z]+)')) { if ($befehle -notcontains $m.Groups[1].Value) { [void]$fehler.Add("${hier}: unbekannter Formelbefehl \$($m.Groups[1].Value)") } }
